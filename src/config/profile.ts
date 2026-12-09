@@ -84,7 +84,7 @@ export const profile: Profile = {
   // enterprise" is public today (Substack profile). Confirm and restore if wanted.
   bio: [
     "I've built software and products for more than 10 years, in startups and in large companies.",
-    'Today I work AI-first, every day.',
+    'Today I build with AI every day.',
     'I write about what I learn in Modern Builder.',
   ],
   image: {
