@@ -163,7 +163,7 @@ export const profile: Profile = {
     name: 'Modern Builder',
     cadence: 'A new essay every second Sunday.',
     pitch:
-      'Field notes on AI, software, business and the decisions behind them.',
+      'Field notes on building with AI: software, products and the business decisions behind them.',
   },
   workWithMe: {
     intro:
@@ -184,7 +184,9 @@ export const profile: Profile = {
       },
     ],
     callToAction: 'Start with a free 30-minute call.',
-    // TODO(ali): booking link. Swap this mailto for the booking page once it exists.
+    // TODO(ali): booking link. You already have https://cal.com/alialfredji/15min
+    // (it was commented out before). Make a 30-min event and use it here, or use
+    // the 15-min one and change callToAction to "Start with a free 15-minute call."
     button: { label: 'Book a call', href: `mailto:${email}?subject=Call` },
   },
 };
