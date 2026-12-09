@@ -22,12 +22,21 @@ export interface SocialLink {
   icon: { path: string };
 }
 
-export interface PrimaryLink {
-  id: string;
-  label: string;
-  href?: string;
-  /** Renders an inline panel below the row instead of navigating away. */
-  expands?: 'newsletter';
+export type PrimaryLink =
+  | { id: string; label: string; note?: string; href: string }
+  | {
+      id: string;
+      label: string;
+      note?: string;
+      /** Renders an inline panel below the row instead of navigating away. */
+      expands: 'newsletter';
+    };
+
+export interface WorkWithMe {
+  intro: string;
+  services: readonly { title: string; description: string }[];
+  callToAction: string;
+  button: { label: string; href: string };
 }
 
 export interface Newsletter {
@@ -40,12 +49,16 @@ export interface Newsletter {
    * JSON, so an in-page subscribe is not possible from another origin.
    */
   subscribeUrl: string;
+  name: string;
+  cadence: string;
   pitch: string;
 }
 
 export interface Profile {
   name: string;
+  /** The positioning line shown first, under the name. */
   headline: string;
+  subline: string;
   email: string;
   bio?: readonly string[];
   image: ProfileImage;
@@ -53,6 +66,7 @@ export interface Profile {
   socials: readonly SocialLink[];
   links: readonly PrimaryLink[];
   newsletter: Newsletter;
+  workWithMe: WorkWithMe;
 }
 
 const email = 'alfredjiali@gmail.com';
@@ -62,11 +76,17 @@ const linkedinIcon = {
 
 export const profile: Profile = {
   name: 'Ali Alfredji',
-  headline: `Tech Entrepreneur & Software Engineer`,
+  headline: 'I build AI systems and products that fix real business problems.',
+  subline: 'Tech entrepreneur and engineer, for people, teams and companies.',
   email: email,
-  // bio: [
-  //   '10+ years building scalable products and systems across startups and enterprises. I help businesses operate better with AI, and apply the same practices to products, workflows, and internal systems.',
-  // ],
+  // TODO(ali): the first draft said "I've started my own companies and worked
+  // as a senior engineer on large systems". Only "10+ years across startups and
+  // enterprise" is public today (Substack profile). Confirm and restore if wanted.
+  bio: [
+    "I've built software and products for more than 10 years, in startups and in large companies.",
+    'Today I work AI-first, every day.',
+    'I write about what I learn in Modern Builder.',
+  ],
   image: {
     src: profilePic,
     alt: 'Ali Alfredji portrait photo',
@@ -122,7 +142,8 @@ export const profile: Profile = {
   links: [
     {
       id: 'newsletter',
-      label: 'Join my community',
+      label: 'Subscribe to Modern Builder',
+      note: 'A new essay every second Sunday',
       expands: 'newsletter',
     },
     {
@@ -135,24 +156,35 @@ export const profile: Profile = {
       label: 'Email me',
       href: `mailto:${email}`,
     },
-    // {
-    //   id: 'book-call',
-    //   label: 'Book a 15-min call',
-    //   href: 'https://cal.com/alialfredji/15min',
-    // },
-    {
-      id: 'portfolio',
-      label: 'Portfolio',
-    },
-    {
-      id: 'about',
-      label: 'About me',
-    },
   ],
   newsletter: {
     publicationUrl: 'https://alialf.substack.com',
     subscribeUrl: 'https://alialf.substack.com/subscribe',
+    name: 'Modern Builder',
+    cadence: 'A new essay every second Sunday.',
     pitch:
-      'Practical field notes on building software, products, and workflows with AI. Future proof yourself to be relevant.',
+      'Field notes on AI, software, business and the decisions behind them.',
+  },
+  workWithMe: {
+    intro:
+      'I help people, teams and business owners use AI and software to fix real problems.',
+    services: [
+      {
+        title: 'AI setup',
+        description:
+          'Get your team working with AI tools that fit how you already work.',
+      },
+      {
+        title: 'Automation',
+        description: 'Take the routine work off your plate.',
+      },
+      {
+        title: 'Custom systems and products',
+        description: 'From idea to something that runs.',
+      },
+    ],
+    callToAction: 'Start with a free 30-minute call.',
+    // TODO(ali): booking link. Swap this mailto for the booking page once it exists.
+    button: { label: 'Book a call', href: `mailto:${email}?subject=Call` },
   },
 };

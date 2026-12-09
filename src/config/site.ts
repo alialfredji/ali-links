@@ -3,12 +3,16 @@ import { profile } from './profile';
 export const siteConfig = {
   name: profile.name,
   shortName: profile.name,
-  title: 'Ali Alfredji - Tech Entrepreneur & Software Engineer',
+  title:
+    'Ali Alfredji - AI systems and products that fix real business problems',
   description:
-    'Ali Alfredji is a tech entrepreneur, software engineer, and product builder helping people and businesses build & operate better with AI.',
+    'Ali Alfredji builds AI systems and products that fix real business problems. Tech entrepreneur and engineer, for people, teams and companies.',
   email: profile.email,
-  socialImage: profile.image.src.src,
-  socialImageAlt: profile.image.alt,
+  // 1200x630 card made by scripts/generate-social-image.mjs.
+  socialImage: '/og-image.png',
+  socialImageWidth: 1200,
+  socialImageHeight: 630,
+  socialImageAlt: `${profile.name}. ${profile.headline}`,
   languageTag: 'en',
   openGraphLocale: 'en_US',
   productionHostname: 'ali.alfredji.com',

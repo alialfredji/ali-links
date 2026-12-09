@@ -15,7 +15,9 @@ const { id, newsletter } = Astro.props;
 
 <div class="newsletter-panel" id={id} data-newsletter-panel hidden>
   <div class="newsletter-panel__inner">
-    <p class="newsletter-panel__pitch">{newsletter.pitch}</p>
+    <p class="newsletter-panel__pitch">
+      {`${newsletter.name}. ${newsletter.pitch} ${newsletter.cadence}`}
+    </p>
 
     <form
       class="newsletter-form"

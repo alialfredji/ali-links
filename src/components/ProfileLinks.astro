@@ -6,6 +6,7 @@ import SocialLinks from './SocialLinks.astro';
 import StyleControls from './StyleControls.astro';
 
 const currentYear = new Date().getFullYear();
+const { workWithMe } = profile;
 ---
 
 <div class="profile-shell">
@@ -14,7 +15,7 @@ const currentYear = new Date().getFullYear();
     <StyleControls />
   </header>
 
-  <section class="profile-sheet" aria-label="Profile panel">
+  <div class="profile-sheet">
     <main id="main" class="profile-page">
       <header class="profile-header">
         <div class="profile-hero">
@@ -25,79 +26,69 @@ const currentYear = new Date().getFullYear();
             widths={[76, 104, 152, 208, 304]}
             priority
           />
-          <div class="profile-identity">
-            <h1>{profile.name}</h1>
+          <h1 class="profile-name">{profile.name}</h1>
+          <div class="profile-intro">
             <p class="profile-headline">{profile.headline}</p>
+            <p class="profile-subline">{profile.subline}</p>
           </div>
         </div>
 
-        {
-          profile.bio ? (
-            <p class="profile-bio">{profile.bio.join(' ')}</p>
-          ) : null
-        }
-
         <SocialLinks items={profile.socials} />
       </header>
+
+      {
+        profile.bio ? (
+          <section class="profile-section" aria-labelledby="about-title">
+            <h2 class="profile-section__label" id="about-title">
+              About
+            </h2>
+            <p class="profile-bio">{profile.bio.join(' ')}</p>
+          </section>
+        ) : null
+      }
+
+      <section
+        class="profile-section work-with-me"
+        aria-labelledby="work-title"
+      >
+        <h2 class="profile-section__label" id="work-title">Work with me</h2>
+        <p class="work-with-me__intro">{workWithMe.intro}</p>
+        <ul class="work-with-me__services">
+          {
+            workWithMe.services.map((service, index) => (
+              <li class="work-with-me__service">
+                <span class="work-with-me__index" aria-hidden="true">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <span>
+                  <strong>{service.title}</strong>
+                  <span class="work-with-me__description">
+                    {service.description}
+                  </span>
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="work-with-me__action">
+          <p>{workWithMe.callToAction}</p>
+          <a
+            class="work-with-me__button"
+            href={workWithMe.button.href}
+            data-link="book-call"
+          >
+            {workWithMe.button.label}
+          </a>
+        </div>
+      </section>
 
       <nav class="primary-navigation" aria-label="Primary links">
         <LinkList items={profile.links} newsletter={profile.newsletter} />
       </nav>
 
       <footer class="profile-footer">
-        <span>© {currentYear} {profile.name} · Tech Entrepreneur</span>
+        <span>© {currentYear} {profile.name}</span>
       </footer>
-
-      <dialog class="unavailable-dialog" data-unavailable-dialog>
-        <div class="unavailable-dialog__content">
-          <p class="unavailable-dialog__status" aria-hidden="true">
-            status: not-ready
-          </p>
-          <h2 data-dialog-title>This isn’t ready yet.</h2>
-          <p>
-            I’m still putting the finishing touches on it. Please check back
-            soon.
-          </p>
-          <button
-            type="button"
-            class="unavailable-dialog__close"
-            data-dialog-close
-          >
-            Close
-          </button>
-        </div>
-      </dialog>
     </main>
-  </section>
+  </div>
 </div>
-
-<script>
-  const dialog = document.querySelector<HTMLDialogElement>(
-    '[data-unavailable-dialog]',
-  );
-  const unavailableActions = document.querySelectorAll<HTMLButtonElement>(
-    '[data-unavailable-action]',
-  );
-  const closeButton = dialog?.querySelector<HTMLButtonElement>(
-    '[data-dialog-close]',
-  );
-  const dialogTitle = dialog?.querySelector<HTMLElement>('[data-dialog-title]');
-  let lastTrigger: HTMLButtonElement | null = null;
-
-  unavailableActions.forEach((button) => {
-    button.addEventListener('click', () => {
-      lastTrigger = button;
-      const label = button.querySelector<HTMLElement>('.primary-link__label');
-      if (dialogTitle && label) {
-        dialogTitle.textContent = `${label.textContent} isn’t ready yet.`;
-      }
-      dialog?.showModal();
-    });
-  });
-
-  closeButton?.addEventListener('click', () => dialog?.close());
-  dialog?.addEventListener('click', (event) => {
-    if (event.target === dialog) dialog.close();
-  });
-  dialog?.addEventListener('close', () => lastTrigger?.focus());
-</script>
