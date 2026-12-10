@@ -22,12 +22,21 @@ export interface SocialLink {
   icon: { path: string };
 }
 
-export interface PrimaryLink {
-  id: string;
-  label: string;
-  href?: string;
-  /** Renders an inline panel below the row instead of navigating away. */
-  expands?: 'newsletter';
+export type PrimaryLink =
+  | { id: string; label: string; note?: string; href: string }
+  | {
+      id: string;
+      label: string;
+      note?: string;
+      /** Renders an inline panel below the row instead of navigating away. */
+      expands: 'newsletter';
+    };
+
+export interface WorkWithMe {
+  intro: string;
+  services: readonly { title: string; description: string }[];
+  callToAction: string;
+  button: { label: string; href: string };
 }
 
 export interface Newsletter {
@@ -40,12 +49,16 @@ export interface Newsletter {
    * JSON, so an in-page subscribe is not possible from another origin.
    */
   subscribeUrl: string;
+  name: string;
+  cadence: string;
   pitch: string;
 }
 
 export interface Profile {
   name: string;
+  /** The positioning line shown first, under the name. */
   headline: string;
+  subline: string;
   email: string;
   bio?: readonly string[];
   image: ProfileImage;
@@ -53,6 +66,7 @@ export interface Profile {
   socials: readonly SocialLink[];
   links: readonly PrimaryLink[];
   newsletter: Newsletter;
+  workWithMe: WorkWithMe;
 }
 
 const email = 'alfredjiali@gmail.com';
@@ -62,11 +76,15 @@ const linkedinIcon = {
 
 export const profile: Profile = {
   name: 'Ali Alfredji',
-  headline: `Tech Entrepreneur & Software Engineer`,
+  headline: 'Software engineer and founder. I build with AI every day.',
+  subline:
+    'I write about what works in Modern Builder, and I help small business owners hand their weekly admin to AI.',
   email: email,
-  // bio: [
-  //   '10+ years building scalable products and systems across startups and enterprises. I help businesses operate better with AI, and apply the same practices to products, workflows, and internal systems.',
-  // ],
+  bio: [
+    "I've built software and products for more than 10 years, in startups and in large companies.",
+    'In 2015 I started a business with my brother without knowing how to code, so I learned to build it myself.',
+    'Today most of my work happens together with AI, and I write down what I learn.',
+  ],
   image: {
     src: profilePic,
     alt: 'Ali Alfredji portrait photo',
@@ -122,7 +140,8 @@ export const profile: Profile = {
   links: [
     {
       id: 'newsletter',
-      label: 'Join my community',
+      label: 'Subscribe to Modern Builder',
+      note: 'A new essay every second Sunday',
       expands: 'newsletter',
     },
     {
@@ -135,24 +154,37 @@ export const profile: Profile = {
       label: 'Email me',
       href: `mailto:${email}`,
     },
-    // {
-    //   id: 'book-call',
-    //   label: 'Book a 15-min call',
-    //   href: 'https://cal.com/alialfredji/15min',
-    // },
-    {
-      id: 'portfolio',
-      label: 'Portfolio',
-    },
-    {
-      id: 'about',
-      label: 'About me',
-    },
   ],
   newsletter: {
     publicationUrl: 'https://alialf.substack.com',
     subscribeUrl: 'https://alialf.substack.com/subscribe',
+    name: 'Modern Builder',
+    cadence: 'A new essay every second Sunday.',
     pitch:
-      'Practical field notes on building software, products, and workflows with AI. Future proof yourself to be relevant.',
+      'How I build software and products with AI, what works and what breaks.',
+  },
+  workWithMe: {
+    intro:
+      'For owners of small businesses, 5 to 100 people. If someone on your team retypes the same things every week, AI can probably take that part. I set it up with you, and you decide what changes.',
+    services: [
+      {
+        title: 'Get started with AI',
+        description:
+          'Pick the right tool, set it up properly and get your first routine running, like a short brief from your email every morning.',
+      },
+      {
+        title: 'Hand over the weekly admin',
+        description:
+          'Supplier price lists, product pages, the same emails. AI does the typing, and a person checks it before anything goes live.',
+      },
+      {
+        title: "Build what's missing",
+        description: 'Tools, integrations and websites around your own data.',
+      },
+    ],
+    callToAction:
+      'Start with a free 30-minute call. Bring one task that eats your week.',
+    // TODO(ali): swap to the ZAYL Tech site once zayl.tech is live.
+    button: { label: 'Book a call', href: 'https://cal.com/alialfredji/30min' },
   },
 };

@@ -14,7 +14,7 @@ const indexOf = (index: number) => String(index + 1).padStart(2, '0');
 <ul class="link-list">
   {
     items.map((item, index) =>
-      item.expands === 'newsletter' ? (
+      'expands' in item ? (
         <li class="link-list__item link-list__item--expandable">
           <button
             type="button"
@@ -28,7 +28,12 @@ const indexOf = (index: number) => String(index + 1).padStart(2, '0');
             <span class="primary-link__index" aria-hidden="true">
               {indexOf(index)}
             </span>
-            <span class="primary-link__label">{item.label}</span>
+            <span class="primary-link__label">
+              {item.label}
+              {item.note ? (
+                <span class="primary-link__note">{item.note}</span>
+              ) : null}
+            </span>
             <span class="primary-link__toggle" aria-hidden="true">
               <span class="primary-link__toggle-bar" />
               <span class="primary-link__toggle-bar" />
@@ -48,40 +53,28 @@ const indexOf = (index: number) => String(index + 1).padStart(2, '0');
         </li>
       ) : (
         <li class="link-list__item">
-          {item.href ? (
-            <a
-              class="primary-link"
-              href={item.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-link={item.id}
-              data-index={indexOf(index)}
-            >
-              <span class="primary-link__index" aria-hidden="true">
-                {indexOf(index)}
-              </span>
-              <span class="primary-link__label">{item.label}</span>
-              <span class="primary-link__arrow" aria-hidden="true">
-                ↗
-              </span>
-            </a>
-          ) : (
-            <button
-              type="button"
-              class="primary-link"
-              data-unavailable-action
-              data-link={item.id}
-              data-index={indexOf(index)}
-            >
-              <span class="primary-link__index" aria-hidden="true">
-                {indexOf(index)}
-              </span>
-              <span class="primary-link__label">{item.label}</span>
-              <span class="primary-link__soon" aria-hidden="true">
-                soon
-              </span>
-            </button>
-          )}
+          <a
+            class="primary-link"
+            href={item.href}
+            {...(item.href.startsWith('mailto:')
+              ? {}
+              : { target: '_blank', rel: 'noopener noreferrer' })}
+            data-link={item.id}
+            data-index={indexOf(index)}
+          >
+            <span class="primary-link__index" aria-hidden="true">
+              {indexOf(index)}
+            </span>
+            <span class="primary-link__label">
+              {item.label}
+              {item.note ? (
+                <span class="primary-link__note">{item.note}</span>
+              ) : null}
+            </span>
+            <span class="primary-link__arrow" aria-hidden="true">
+              ↗
+            </span>
+          </a>
         </li>
       ),
     )
