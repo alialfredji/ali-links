@@ -23,7 +23,7 @@ export const GET: APIRoute = ({ site }) => {
       (service) => `- ${service.title}: ${service.description}`,
     ),
     ``,
-    `${workWithMe.callToAction} Contact: ${siteConfig.email}`,
+    `${workWithMe.callToAction} Book a call: ${workWithMe.button.href} Email: ${siteConfig.email}`,
     ``,
     `## Links`,
     ``,

@@ -3,10 +3,9 @@ import { profile } from './profile';
 export const siteConfig = {
   name: profile.name,
   shortName: profile.name,
-  title:
-    'Ali Alfredji - AI systems and products that fix real business problems',
+  title: 'Ali Alfredji - Software engineer and founder',
   description:
-    'Ali Alfredji builds AI systems and products that fix real business problems. Tech entrepreneur and engineer, for people, teams and companies.',
+    'Ali Alfredji is a software engineer and founder who builds with AI every day. He writes Modern Builder and helps small business owners hand their weekly admin to AI.',
   email: profile.email,
   // 1200x630 card made by scripts/generate-social-image.mjs.
   socialImage: '/og-image.png',
@@ -17,7 +16,8 @@ export const siteConfig = {
   openGraphLocale: 'en_US',
   productionHostname: 'ali.alfredji.com',
   analytics: {
-    // Public GA4 measurement id; it ships in the page HTML by design.
-    googleMeasurementId: 'G-0H1WJFH61B',
+    // Cloudflare Web Analytics: no cookies, so no consent banner needed.
+    // The site token is public; it ships in the page HTML by design.
+    cloudflareToken: 'fe528b654fb4405c857c17df756ddb8b',
   },
 } as const;

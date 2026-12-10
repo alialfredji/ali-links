@@ -76,16 +76,14 @@ const linkedinIcon = {
 
 export const profile: Profile = {
   name: 'Ali Alfredji',
-  headline: 'I build AI systems and products that fix real business problems.',
-  subline: 'Tech entrepreneur and engineer, for people, teams and companies.',
+  headline: 'Software engineer and founder. I build with AI every day.',
+  subline:
+    'I write about what works in Modern Builder, and I help small business owners hand their weekly admin to AI.',
   email: email,
-  // TODO(ali): the first draft said "I've started my own companies and worked
-  // as a senior engineer on large systems". Only "10+ years across startups and
-  // enterprise" is public today (Substack profile). Confirm and restore if wanted.
   bio: [
     "I've built software and products for more than 10 years, in startups and in large companies.",
-    'Today I build with AI every day.',
-    'I write about what I learn in Modern Builder.',
+    'In 2015 I started a business with my brother without knowing how to code, so I learned to build it myself.',
+    'Today most of my work happens together with AI, and I write down what I learn.',
   ],
   image: {
     src: profilePic,
@@ -163,30 +161,30 @@ export const profile: Profile = {
     name: 'Modern Builder',
     cadence: 'A new essay every second Sunday.',
     pitch:
-      'Field notes on building with AI: software, products and the business decisions behind them.',
+      'How I build software and products with AI, what works and what breaks.',
   },
   workWithMe: {
     intro:
-      'I help people, teams and business owners use AI and software to fix real problems.',
+      'For owners of small businesses, 5 to 100 people. If someone on your team retypes the same things every week, AI can probably take that part. I set it up with you, and you decide what changes.',
     services: [
       {
-        title: 'AI setup',
+        title: 'Get started with AI',
         description:
-          'Get your team working with AI tools that fit how you already work.',
+          'Pick the right tool, set it up properly and get your first routine running, like a short brief from your email every morning.',
       },
       {
-        title: 'Automation',
-        description: 'Take the routine work off your plate.',
+        title: 'Hand over the weekly admin',
+        description:
+          'Supplier price lists, product pages, the same emails. AI does the typing, and a person checks it before anything goes live.',
       },
       {
-        title: 'Custom systems and products',
-        description: 'From idea to something that runs.',
+        title: "Build what's missing",
+        description: 'Tools, integrations and websites around your own data.',
       },
     ],
-    callToAction: 'Start with a free 30-minute call.',
-    // TODO(ali): booking link. You already have https://cal.com/alialfredji/15min
-    // (it was commented out before). Make a 30-min event and use it here, or use
-    // the 15-min one and change callToAction to "Start with a free 15-minute call."
-    button: { label: 'Book a call', href: `mailto:${email}?subject=Call` },
+    callToAction:
+      'Start with a free 30-minute call. Bring one task that eats your week.',
+    // TODO(ali): swap to the ZAYL Tech site once zayl.tech is live.
+    button: { label: 'Book a call', href: 'https://cal.com/alialfredji/30min' },
   },
 };

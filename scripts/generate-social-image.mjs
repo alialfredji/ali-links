@@ -35,12 +35,12 @@ const text = `<svg width="${width}" height="${height}" xmlns="http://www.w3.org/
   <text x="100" y="108" font-family="${mono}" font-size="22" fill="#777e87">~/profile</text>
   <text x="460" y="222" font-family="${sans}" font-size="68" font-weight="700" letter-spacing="-2" fill="#f4f5f7">Ali Alfredji</text>
   <text font-family="${sans}" font-size="38" font-weight="500" letter-spacing="-0.5" fill="#f4f5f7">
-    <tspan x="460" y="300">I build AI systems and products</tspan>
-    <tspan x="460" y="348">that fix real business problems.</tspan>
+    <tspan x="460" y="300">Software engineer and founder.</tspan>
+    <tspan x="460" y="348">I build with AI every day.</tspan>
   </text>
   <text font-family="${sans}" font-size="26" fill="#b9bec6">
-    <tspan x="460" y="412">Tech entrepreneur and engineer,</tspan>
-    <tspan x="460" y="448">for people, teams and companies.</tspan>
+    <tspan x="460" y="412">Writing Modern Builder,</tspan>
+    <tspan x="460" y="448">a new essay every second Sunday.</tspan>
   </text>
   <text x="460" y="526" font-family="${mono}" font-size="22" fill="#c8ff66">ali.alfredji.com</text>
 </svg>`;
