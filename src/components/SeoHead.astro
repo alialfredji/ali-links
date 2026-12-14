@@ -31,6 +31,11 @@ const structuredData = {
       email: siteConfig.email,
       image: socialImage?.href,
       sameAs: profile.socials.map((social) => social.href),
+      worksFor: {
+        '@type': 'Organization',
+        name: profile.company.name,
+        url: profile.company.url,
+      },
     },
     {
       '@type': 'WebSite',
