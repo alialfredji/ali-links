@@ -146,9 +146,16 @@ const options = [{ id: 'all', label: 'All' }, ...filters];
     padding: 3px;
     border-radius: var(--r-md);
     background: var(--bg-hover);
+    /* many topics on a small phone: the control scrolls, the page doesn't */
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .v6-seg::-webkit-scrollbar {
+    display: none;
   }
   .v6-seg button {
-    flex: 1;
+    flex: 1 0 auto;
     min-block-size: 44px;
     padding: 0 10px;
     border: 0;

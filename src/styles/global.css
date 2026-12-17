@@ -498,3 +498,10 @@ button {
     text-decoration: var(--shiki-dark-text-decoration) !important;
   }
 }
+
+/* A long line in a code block scrolls inside the block instead of
+   stretching the column it sits in. */
+.astro-code {
+  contain: inline-size;
+  overflow-x: auto;
+}
