@@ -3,7 +3,7 @@ import { Picture } from 'astro:assets';
 import ThemeToggle from '../../components/ThemeToggle.astro';
 import { profile } from '../../config/profile';
 import { withBase } from '../../lib/paths';
-import { links, person } from '../content';
+import { person, shop, workWithMe } from '../content';
 import type { Section } from './lib';
 
 interface Props {
@@ -12,12 +12,21 @@ interface Props {
 }
 const { current } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const nav: { id: Section; label: string; path: string }[] = [
-  { id: 'projects', label: 'Projects', path: '/v2/#projects' },
+/** `wide` links only show from 820px; the footer carries them on a phone. */
+const nav: { id: Section; label: string; path: string; wide?: boolean }[] = [
+  { id: 'projects', label: 'Projects', path: '/v2/projects/', wide: true },
   { id: 'notes', label: 'Notes', path: '/v2/notes/' },
   { id: 'log', label: 'Log', path: '/v2/log/' },
   { id: 'about', label: 'About', path: '/v2/about/' },
+  { id: 'shop', label: shop.title, path: '/v2/shop/', wide: true },
+  {
+    id: 'work',
+    label: workWithMe.title,
+    path: '/v2/work-with-me/',
+    wide: true,
+  },
 ];
+const here = Astro.url.pathname;
 ---
 
 <header class="v2-head v2-wrap">
@@ -41,28 +50,25 @@ const nav: { id: Section; label: string; path: string }[] = [
   </a>
   <nav class="v2-head__nav" aria-label="Main">
     {
-      nav.map((item) => (
-        <a
-          href={withBase(item.path, base)}
-          aria-current={
-            current === item.id
-              ? item.path.endsWith('/')
-                ? 'page'
-                : 'true'
-              : undefined
-          }
-          class:list={[item.id === 'projects' && 'v2-head__wide']}
-        >
-          {item.label}
-        </a>
-      ))
+      nav.map((item) => {
+        const path = withBase(item.path, base);
+        return (
+          <a
+            href={path}
+            aria-current={
+              current === item.id
+                ? here === path
+                  ? 'page'
+                  : 'true'
+                : undefined
+            }
+            class:list={[item.wide && 'v2-head__wide']}
+          >
+            {item.label}
+          </a>
+        );
+      })
     }
-    <a
-      class="v2-head__wide"
-      href={links.studio}
-      target="_blank"
-      rel="noopener noreferrer">Work with me</a
-    >
   </nav>
   <ThemeToggle />
 </header>
@@ -136,7 +142,7 @@ const nav: { id: Section; label: string; path: string }[] = [
     margin-inline-end: -10px;
   }
 
-  /* a phone keeps the three sections; the face already goes home to the projects */
+  /* a phone keeps three sections; the face goes home to the projects, the footer has the rest */
   .v2-head__nav a.v2-head__wide {
     display: none;
   }

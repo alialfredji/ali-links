@@ -1,7 +1,7 @@
 ---
 /** Thin outline icons (Lucide paths). The stroke renders about 1.2px at any size. */
 interface Props {
-  name: 'right' | 'out' | 'left';
+  name: 'right' | 'out' | 'left' | 'check';
   size?: number;
 }
 const { name, size = 16 } = Astro.props;
@@ -9,6 +9,7 @@ const paths = {
   right: 'M5 12h14M13 6l6 6-6 6',
   out: 'M7 17 17 7M8 7h9v9',
   left: 'M19 12H5M11 6l-6 6 6 6',
+  check: 'M20 6 9 17l-5-5',
 };
 ---
 

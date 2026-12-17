@@ -1,0 +1,274 @@
+---
+import { workWithMe } from '../../../versions/content';
+import Concept from '../../../versions/v2/Concept.astro';
+import Icon from '../../../versions/v2/Icon.astro';
+import Layout from '../../../versions/v2/Layout.astro';
+
+const open = workWithMe.offers.filter((offer) => offer.status === 'open');
+const later = workWithMe.offers.filter((offer) => offer.status !== 'open');
+const external = (url: string) =>
+  url.startsWith('http')
+    ? { target: '_blank', rel: 'noopener noreferrer' }
+    : undefined;
+---
+
+<Layout
+  title={`${workWithMe.title}. ${workWithMe.headline}`}
+  description={workWithMe.lead}
+  path="/v2/work-with-me/"
+  current="work"
+>
+  <div class="v2-wrap v2-top">
+    <Concept text={workWithMe.concept} />
+    <div class="v2-top__text">
+      <h1 class="v2-h1">
+        <span class="muted">{workWithMe.title}.</span>{' '}
+        {workWithMe.headline}
+      </h1>
+      <p class="v2-lead">{workWithMe.lead}</p>
+    </div>
+  </div>
+
+  <div class="v2-wrap v2-offers">
+    {
+      open.map((offer) => (
+        <article class="v2-offer" aria-labelledby={`v2-offer-${offer.id}`}>
+          <div class="v2-offer__main">
+            <p class="v2-status v2-status--open">
+              <i aria-hidden="true" />
+              {offer.statusLabel}
+            </p>
+            <h2 class="v2-h2" id={`v2-offer-${offer.id}`}>
+              <span class="muted">{offer.name}.</span> {offer.for}
+            </h2>
+          </div>
+          <div class="v2-offer__side">
+            <p class="v2-offer__body">{offer.body}</p>
+            <div class="v2-offer__actions">
+              <a
+                class="v2-btn v2-btn--primary"
+                href={offer.cta.href}
+                {...external(offer.cta.href)}
+              >
+                {offer.cta.label}
+                <Icon name="out" size={16} />
+              </a>
+              {offer.secondary && (
+                <a
+                  class="v2-btn v2-offer__second"
+                  href={offer.secondary.href}
+                  {...external(offer.secondary.href)}
+                >
+                  {offer.secondary.label}
+                  <Icon name="out" size={16} />
+                </a>
+              )}
+            </div>
+          </div>
+        </article>
+      ))
+    }
+
+    <ul class="v2-later">
+      {
+        later.map((offer) => (
+          <li class="v2-later__item">
+            <p class="v2-status">
+              <i aria-hidden="true" />
+              {offer.statusLabel}
+            </p>
+            <h2 class="v2-later__name">{offer.name}</h2>
+            <p class="v2-later__for">{offer.for}</p>
+            <p class="v2-later__body">{offer.body}</p>
+            <a
+              class="v2-more v2-later__cta"
+              href={offer.cta.href}
+              {...external(offer.cta.href)}
+            >
+              <span class="v2-uline">{offer.cta.label}</span>
+              <Icon name="out" size={16} />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <section class="v2-section">
+    <div class="v2-wrap v2-split">
+      <h2 class="v2-h2">{workWithMe.help}</h2>
+      <div>
+        <a class="v2-btn" href={workWithMe.helpCta.href}>
+          {workWithMe.helpCta.label}
+          <Icon name="out" size={16} />
+        </a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .v2-top {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-6);
+    padding-block: var(--s-8) var(--s-10);
+  }
+  .v2-top__text {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .v2-top h1 {
+    max-inline-size: 16em;
+  }
+
+  /* open now or coming later: the same dot language as the log */
+  .v2-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--fg-2);
+    font: var(--t-small);
+    font-weight: 500;
+  }
+  .v2-status i {
+    inline-size: 10px;
+    block-size: 10px;
+    flex: none;
+    border: 1px solid color-mix(in srgb, var(--fg) 45%, transparent);
+    border-radius: 50%;
+  }
+  .v2-status--open {
+    color: var(--fg);
+  }
+  .v2-status--open i {
+    background: var(--accent);
+  }
+
+  .v2-offers {
+    display: grid;
+    gap: var(--s-10);
+    padding-block-end: clamp(64px, 8vw, 112px);
+  }
+
+  /* the one open offer: a white panel with the page's main action */
+  .v2-offer {
+    display: grid;
+    gap: var(--s-8);
+    padding: var(--s-6) var(--s-5);
+    border-radius: var(--r-xl);
+    background: var(--bg-subtle);
+  }
+  .v2-offer__main {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-4);
+  }
+  .v2-offer h2 {
+    text-wrap: pretty;
+  }
+  .v2-offer__side {
+    display: grid;
+    align-content: end;
+    gap: var(--s-6);
+  }
+  .v2-offer__body {
+    max-inline-size: 40ch;
+    font: 400 18px/27px var(--font-sans);
+    text-wrap: pretty;
+  }
+  .v2-offer__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .v2-offer__actions .v2-btn {
+    flex: 1 1 auto;
+  }
+  .v2-offer__second {
+    background: var(--bg);
+  }
+
+  /* the ideas for later: no panel, muted text, a plain link */
+  .v2-later {
+    display: grid;
+  }
+  .v2-later__item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-2);
+    padding-block: var(--s-6);
+    border-block-start: 1px solid var(--border);
+  }
+  .v2-later__name {
+    margin-block-start: var(--s-2);
+    font: var(--t-h1);
+  }
+  .v2-later__for {
+    color: var(--fg-2);
+    font: 500 16px/24px var(--font-sans);
+  }
+  .v2-later__body {
+    max-inline-size: 44ch;
+    color: var(--fg-2);
+    font: var(--t-body);
+    text-wrap: pretty;
+  }
+  /* the links line up at the bottom, however long the text above them */
+  .v2-later__cta {
+    margin-block-start: auto;
+    padding-block-start: var(--s-1);
+  }
+  .v2-later__cta :global(.v2-icon) {
+    color: var(--fg-2);
+  }
+
+  @media (min-width: 700px) {
+    .v2-offer {
+      padding: var(--s-8);
+    }
+    .v2-offer__actions .v2-btn {
+      flex: none;
+    }
+    .v2-later {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-6);
+    }
+    .v2-later__item {
+      padding-block-end: 0;
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .v2-top {
+      gap: var(--s-8);
+      padding-block: var(--s-16);
+    }
+    .v2-top__text {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: end;
+      gap: var(--s-12);
+    }
+    .v2-top .v2-lead {
+      padding-block-end: 0.35em;
+    }
+    .v2-offer {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--s-12);
+      padding: var(--s-12);
+    }
+    .v2-offers {
+      gap: var(--s-12);
+    }
+  }
+
+  @media (hover: hover) {
+    .v2-offer__second:hover {
+      background: var(--bg-hover);
+    }
+    .v2-later__cta:hover :global(.v2-icon) {
+      translate: 2px -2px;
+    }
+  }
+</style>
