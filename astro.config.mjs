@@ -15,4 +15,10 @@ export default defineConfig({
     },
   },
   integrations: [sitemap()],
+  markdown: {
+    // Code in notes follows the site's light and dark mode (see global.css).
+    shikiConfig: {
+      themes: { light: 'github-light', dark: 'github-dark' },
+    },
+  },
 });
