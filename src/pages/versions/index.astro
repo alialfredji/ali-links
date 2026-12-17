@@ -18,6 +18,8 @@ const versions = [
       ['A note', '/v1/notes/why-i-built-lidrun/'],
       ['A project', '/v1/projects/lidrun/'],
       ['Uses', '/v1/uses/'],
+      ['Work with me', '/v1/work-with-me/'],
+      ['Shop', '/v1/shop/'],
     ],
   },
   {
@@ -31,6 +33,8 @@ const versions = [
       ['A project', '/v2/projects/lidrun/'],
       ['About', '/v2/about/'],
       ['Log', '/v2/log/'],
+      ['Work with me', '/v2/work-with-me/'],
+      ['Shop', '/v2/shop/'],
     ],
   },
   {
@@ -43,7 +47,9 @@ const versions = [
       ['A note', '/v3/notes/why-i-built-lidrun/'],
       ['A project', '/v3/projects/lidrun/'],
       ['Writing', '/v3/writing/'],
-      ['Work with me', '/v3/work/'],
+      ['Work', '/v3/work/'],
+      ['Work with me', '/v3/work-with-me/'],
+      ['Shop', '/v3/shop/'],
     ],
   },
   {
@@ -55,6 +61,8 @@ const versions = [
       ['A note', '/v6/notes/why-i-built-lidrun/'],
       ['A project', '/v6/projects/lidrun/'],
       ['About', '/v6/about/'],
+      ['Work with me', '/v6/work-with-me/'],
+      ['Shop', '/v6/shop/'],
     ],
   },
   {
@@ -66,8 +74,29 @@ const versions = [
       ['A note', '/v7/notes/why-i-built-lidrun/'],
       ['A project', '/v7/projects/lidrun/'],
       ['About', '/v7/about/'],
+      ['Work with me', '/v7/work-with-me/'],
+      ['Shop', '/v7/shop/'],
     ],
   },
+] as const;
+
+const news = [
+  [
+    'Your projects',
+    '19 projects now, 11 of them new. These are the repos you just made public, like Browser History, Ask Claude for Raycast, base-design and Reading Shelf.',
+  ],
+  [
+    'Work with me',
+    'One page with every way to work with you. The studio is open today. The 1:1 call, coaching and workshops are marked Coming later.',
+  ],
+  [
+    'Shop (concept)',
+    'How selling digital things could look. Three free items you get by subscribing, three paid ones, and a page for each. Nothing can be bought, and the prices are placeholders.',
+  ],
+  [
+    'More notes',
+    'New drafts about the projects you made public, written from your voice notes and AI sessions. Every draft has a Draft tag.',
+  ],
 ] as const;
 
 const how = [
@@ -84,6 +113,10 @@ const how = [
     'Drafts stay on your Mac and never go to GitHub. On this preview every draft has a Draft tag.',
   ],
   [
+    'Open the admin',
+    'In the site folder on your Mac, run pnpm admin, then open http://127.0.0.1:4401/ in the browser. It runs only on your Mac, so it can’t open from this preview.',
+  ],
+  [
     'Always current',
     'Every night the site pulls your releases from GitHub and your essays from Substack. You only pick which projects show.',
   ],
@@ -91,7 +124,7 @@ const how = [
 ---
 
 <BaseLayout
-  title="Round 4 of ali.alfredji.com"
+  title="Round 5 of ali.alfredji.com"
   description="Prototype gallery"
   {canonicalPath}
   noindex
@@ -99,15 +132,15 @@ const how = [
   <main id="main" class="vg">
     <header class="vg-top">
       <h1 class="vg-title">
-        <span class="muted">Round 4.</span> Five versions, now with notes.
+        <span class="muted">Round 5.</span> Your projects, and ways to work with you.
       </h1>
       <ThemeToggle />
     </header>
     <p class="vg-lead">
-      Signal, Workshop and Story are back with notes, a page for every project
-      and a clearer About. Notebook and Index are new. Every version uses the
-      same words and the same live data. Use the bar at the bottom of each page
-      to jump between versions.
+      The same five versions as round 4, now with the projects you made public,
+      a Work with me page with every option, and a first look at a shop. Every
+      version uses the same words and the same live data. Use the bar at the
+      bottom of each page to jump between versions.
     </p>
 
     <ol class="vg-list">
@@ -140,6 +173,22 @@ const how = [
         ))
       }
     </ol>
+
+    <section class="vg-ideas" aria-labelledby="vg-new-title">
+      <h2 id="vg-new-title" class="vg-h2">
+        <span class="muted">New in round 5.</span> Same in every version.
+      </h2>
+      <ul class="vg-table">
+        {
+          news.map(([name, what]) => (
+            <li>
+              <span class="vg-cell-name">{name}</span>
+              <span class="vg-cell-what">{what}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
 
     <section class="vg-ideas" aria-labelledby="vg-ideas-title">
       <h2 id="vg-ideas-title" class="vg-h2">
