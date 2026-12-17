@@ -1,0 +1,939 @@
+#!/usr/bin/env node
+/**
+ * Notes admin: a small local server to write, edit and publish notes, and to
+ * ask Claude Code to draft a note from Ali's voice notes and coding sessions.
+ *
+ * Local only (127.0.0.1). No auth here: in production it sits behind
+ * Cloudflare Access. Every write checks the Origin header, so a web page
+ * can't post to it.
+ *
+ *   pnpm admin
+ *
+ * Env: ADMIN_PORT (4401), REPO_DIR, DRAFTS_DIR, VOICENOTES_DIR, ADMIN_ORIGIN.
+ */
+import http from 'node:http';
+import fs from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import crypto from 'node:crypto';
+import { execFile } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import YAML from 'yaml';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const home = (p) =>
+  p.startsWith('~/') ? path.join(os.homedir(), p.slice(2)) : p;
+
+const REPO = path.resolve(home(process.env.REPO_DIR || path.join(HERE, '..')));
+const DRAFTS = path.resolve(
+  home(process.env.DRAFTS_DIR || path.join(REPO, 'drafts/notes')),
+);
+const PUBLISHED = path.join(REPO, 'src/content/notes');
+const VOICE = path.resolve(
+  home(process.env.VOICENOTES_DIR || '~/Obsidian/Default/daily-voicenotes'),
+);
+const PORT = Number(process.env.ADMIN_PORT || 4401);
+const HOST = '127.0.0.1';
+const UI = path.join(HERE, 'ui');
+
+const ORIGINS = new Set([
+  `http://127.0.0.1:${PORT}`,
+  `http://localhost:${PORT}`,
+]);
+if (process.env.ADMIN_ORIGIN)
+  ORIGINS.add(process.env.ADMIN_ORIGIN.replace(/\/$/, ''));
+const HOSTS = new Set([...ORIGINS].map((o) => new URL(o).host));
+
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const KINDS = ['note', 'story'];
+const TOPICS = ['Building', 'Tools', 'Business', 'Writing', 'Life'];
+const JOB_TIMEOUT = 8 * 60 * 1000;
+const FIELD_ORDER = [
+  'title',
+  'date',
+  'summary',
+  'kind',
+  'project',
+  'topics',
+  'origin',
+  'link',
+  'sources',
+];
+
+/* ── errors ──────────────────────────────────────────────── */
+class HttpError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+const bad = (msg) => new HttpError(400, msg);
+const notFound = (msg = 'Not found.') => new HttpError(404, msg);
+
+/* ── markdown files ──────────────────────────────────────── */
+const today = () => {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+};
+const asDate = (v) =>
+  v instanceof Date ? v.toISOString().slice(0, 10) : v == null ? '' : String(v);
+
+function parseFile(text) {
+  const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(text);
+  if (!m) return { data: {}, body: text };
+  const data = YAML.parse(m[1]) || {};
+  if (typeof data !== 'object' || Array.isArray(data))
+    throw new Error('frontmatter is not a map');
+  return { data, body: m[2].replace(/^\r?\n/, '') };
+}
+
+const scalar = (v) => YAML.stringify(String(v), { lineWidth: 0 }).trimEnd();
+
+function serialize(data, body) {
+  const lines = ['---'];
+  for (const key of FIELD_ORDER) {
+    const v = data[key];
+    if (
+      v == null ||
+      v === '' ||
+      (Array.isArray(v) && !v.length && key !== 'topics')
+    )
+      continue;
+    if (key === 'topics') lines.push(`topics: [${v.map(scalar).join(', ')}]`);
+    else if (key === 'sources') {
+      lines.push('sources:');
+      for (const s of v) {
+        const keys = ['type', 'label', 'date', 'ref'].filter((k) => s[k]);
+        keys.forEach((k, i) =>
+          lines.push(`${i ? '    ' : '  - '}${k}: ${scalar(s[k])}`),
+        );
+      }
+    } else lines.push(`${key}: ${scalar(v)}`);
+  }
+  lines.push('---', '');
+  return lines.join('\n') + '\n' + String(body || '').trim() + '\n';
+}
+
+let projectCache = null;
+async function projects() {
+  if (projectCache) return projectCache;
+  const src = await fs
+    .readFile(path.join(REPO, 'src/data/showcase.ts'), 'utf8')
+    .catch(() => '');
+  const start = src.indexOf('export const showcase');
+  const block = start < 0 ? '' : src.slice(start, src.indexOf('\n];', start));
+  projectCache = [
+    ...block.matchAll(/slug:\s*'([^']+)',\s*name:\s*'([^']+)'/g),
+  ].map((m) => ({
+    slug: m[1],
+    name: m[2],
+  }));
+  return projectCache;
+}
+
+/** Clean and check frontmatter. Throws a plain-words error. */
+async function cleanData(input, { draft }) {
+  const d = input || {};
+  const out = {};
+  const title = String(d.title ?? '').trim();
+  if (!title) throw bad('The note needs a title.');
+  out.title = title.slice(0, 200);
+  const date = asDate(d.date).trim();
+  if (!DATE.test(date) || Number.isNaN(Date.parse(date)))
+    throw bad('The date must look like 2026-12-17.');
+  out.date = date;
+  const kind = String(d.kind || 'note');
+  if (!KINDS.includes(kind)) throw bad('Kind must be note or story.');
+  out.kind = kind;
+  for (const k of ['summary', 'origin']) {
+    const v = String(d[k] ?? '').trim();
+    if (v) out[k] = v.slice(0, 400);
+  }
+  const project = String(d.project ?? '').trim();
+  if (project) {
+    if (!(await projects()).some((p) => p.slug === project))
+      throw bad(`Unknown project "${project}".`);
+    out.project = project;
+  }
+  const topics = Array.isArray(d.topics)
+    ? d.topics
+        .map(String)
+        .map((t) => t.trim())
+        .filter(Boolean)
+    : [];
+  out.topics = [...new Set(topics)];
+  const link = String(d.link ?? '').trim();
+  if (link) {
+    let u;
+    try {
+      u = new URL(link);
+    } catch {
+      throw bad('The link must be a full URL, starting with https://');
+    }
+    if (!/^https?:$/.test(u.protocol))
+      throw bad('The link must start with https://');
+    out.link = link;
+  }
+  if (draft && Array.isArray(d.sources) && d.sources.length) {
+    out.sources = d.sources
+      .filter((s) => s && typeof s === 'object')
+      .map((s) => {
+        const o = {
+          type: String(s.type ?? '').trim(),
+          label: String(s.label ?? '').trim(),
+        };
+        const sd = asDate(s.date).trim();
+        if (DATE.test(sd)) o.date = sd;
+        if (s.ref) o.ref = String(s.ref).trim();
+        return o;
+      })
+      .filter((s) => s.type && s.label);
+  }
+  return out;
+}
+
+/* ── posts on disk ───────────────────────────────────────── */
+function fileFor(slug, draft) {
+  if (typeof slug !== 'string' || !SLUG.test(slug) || slug.length > 120)
+    throw bad('That is not a valid note name.');
+  const dir = draft ? DRAFTS : PUBLISHED;
+  const file = path.join(dir, `${slug}.md`);
+  if (path.dirname(file) !== dir) throw bad('That is not a valid note name.');
+  return file;
+}
+
+async function readPost(slug, draft) {
+  const file = fileFor(slug, draft);
+  let text, stat;
+  try {
+    [text, stat] = await Promise.all([
+      fs.readFile(file, 'utf8'),
+      fs.stat(file),
+    ]);
+  } catch {
+    return null;
+  }
+  let data = {},
+    body = text,
+    error;
+  try {
+    ({ data, body } = parseFile(text));
+  } catch (e) {
+    error = `The frontmatter could not be read: ${e.message}`;
+  }
+  return {
+    slug,
+    draft,
+    data: { ...data, date: asDate(data.date) },
+    body,
+    mtime: stat.mtimeMs,
+    ...(error ? { error } : {}),
+  };
+}
+
+/** Find a post in drafts first, then published. */
+async function findPost(slug) {
+  return (await readPost(slug, true)) || (await readPost(slug, false)) || null;
+}
+
+const words = (s) =>
+  String(s || '')
+    .split(/\s+/)
+    .filter(Boolean).length;
+
+async function listPosts() {
+  const out = [];
+  for (const draft of [true, false]) {
+    const dir = draft ? DRAFTS : PUBLISHED;
+    const names = await fs.readdir(dir).catch(() => []);
+    for (const name of names) {
+      if (!name.endsWith('.md')) continue;
+      const slug = name.slice(0, -3);
+      if (!SLUG.test(slug)) continue;
+      const p = await readPost(slug, draft);
+      if (!p) continue;
+      out.push({
+        slug,
+        draft,
+        title: p.data.title || slug,
+        date: p.data.date || '',
+        kind: p.data.kind || 'note',
+        project: p.data.project || '',
+        topics: Array.isArray(p.data.topics) ? p.data.topics : [],
+        summary: p.data.summary || '',
+        words: words(p.body),
+        sources: Array.isArray(p.data.sources) ? p.data.sources.length : 0,
+        sourceTypes: Array.isArray(p.data.sources)
+          ? p.data.sources.map((s) => s?.type || '')
+          : [],
+        mtime: p.mtime,
+        ...(p.error ? { error: p.error } : {}),
+      });
+    }
+  }
+  return out.sort(
+    (a, b) => (b.date || '').localeCompare(a.date || '') || b.mtime - a.mtime,
+  );
+}
+
+async function slugTaken(slug) {
+  return existsSync(fileFor(slug, true)) || existsSync(fileFor(slug, false));
+}
+
+function slugify(title) {
+  let s = String(title)
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  if (s.length > 60) s = s.slice(0, 60).replace(/-[^-]*$/, '');
+  return s || 'note';
+}
+
+async function uniqueSlug(title) {
+  const base = slugify(title);
+  let slug = base;
+  for (let i = 2; await slugTaken(slug); i++) slug = `${base}-${i}`;
+  return slug;
+}
+
+async function writeAtomic(file, text) {
+  await fs.mkdir(path.dirname(file), { recursive: true });
+  const tmp = `${file}.${process.pid}.tmp`;
+  await fs.writeFile(tmp, text, 'utf8');
+  await fs.rename(tmp, file);
+}
+
+/* ── sources: voice notes ────────────────────────────────── */
+const voiceCache = new Map(); // file -> { mtime, note }
+
+function parseVoice(file, text) {
+  let data = {},
+    body = text;
+  try {
+    ({ data, body } = parseFile(text));
+  } catch {}
+  const title = (
+    /^#\s+(.+)$/m.exec(body)?.[1] ||
+    file.replace(/\.md$/, '').replace(/^\d{4}-\d{2}-\d{2}\s*/, '')
+  ).trim();
+  const date =
+    asDate(data.created_at) || /^(\d{4}-\d{2}-\d{2})/.exec(file)?.[1] || '';
+  const tIdx = body.search(/^##\s+Transcript/m);
+  const transcript = (
+    tIdx >= 0 ? body.slice(tIdx).replace(/^##\s+Transcript\s*/, '') : body
+  )
+    .replace(/\s+/g, ' ')
+    .trim();
+  return { file, date, title, transcript };
+}
+
+async function voiceNotes() {
+  const names = (await fs.readdir(VOICE).catch(() => [])).filter((n) =>
+    n.endsWith('.md'),
+  );
+  const out = [];
+  await Promise.all(
+    names.map(async (file) => {
+      const full = path.join(VOICE, file);
+      const stat = await fs.stat(full).catch(() => null);
+      if (!stat?.isFile()) return;
+      let c = voiceCache.get(file);
+      if (!c || c.mtime !== stat.mtimeMs) {
+        c = {
+          mtime: stat.mtimeMs,
+          note: parseVoice(file, await fs.readFile(full, 'utf8')),
+        };
+        voiceCache.set(file, c);
+      }
+      out.push(c.note);
+    }),
+  );
+  return out;
+}
+
+function snippetAround(text, terms, len = 180) {
+  const lower = text.toLowerCase();
+  let at = -1;
+  for (const t of terms) {
+    at = lower.indexOf(t);
+    if (at >= 0) break;
+  }
+  if (at < 0) return text.slice(0, len) + (text.length > len ? '…' : '');
+  const start = Math.max(0, at - 60);
+  return (
+    (start ? '…' : '') +
+    text.slice(start, start + len).trim() +
+    (start + len < text.length ? '…' : '')
+  );
+}
+
+async function searchVoice(q) {
+  const terms = String(q || '')
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 8);
+  const all = await voiceNotes();
+  const hits = all.filter((n) => {
+    if (!terms.length) return true;
+    const hay = `${n.file} ${n.title} ${n.transcript}`.toLowerCase();
+    return terms.every((t) => hay.includes(t));
+  });
+  hits.sort(
+    (a, b) => b.date.localeCompare(a.date) || b.file.localeCompare(a.file),
+  );
+  return hits.slice(0, 20).map((n) => ({
+    file: n.file,
+    date: n.date,
+    title: n.title,
+    snippet: snippetAround(n.transcript, terms),
+  }));
+}
+
+function voicePath(file) {
+  if (
+    typeof file !== 'string' ||
+    !file.endsWith('.md') ||
+    file.includes('/') ||
+    file.includes('\\') ||
+    file.startsWith('.')
+  )
+    throw bad('That voice note name is not valid.');
+  const full = path.join(VOICE, file);
+  if (path.dirname(full) !== VOICE || !existsSync(full))
+    throw bad(`Voice note not found: ${file}`);
+  return full;
+}
+
+/* ── sources: coding sessions (convos) ───────────────────── */
+function run(cmd, args, opts = {}) {
+  return new Promise((resolve, reject) => {
+    execFile(
+      cmd,
+      args,
+      { maxBuffer: 64 * 1024 * 1024, env: process.env, ...opts },
+      (err, stdout, stderr) => {
+        if (err) {
+          err.stdout = stdout;
+          err.stderr = stderr;
+          reject(err);
+        } else resolve({ stdout, stderr });
+      },
+    );
+  });
+}
+
+const iso = (ms) => (ms ? new Date(ms).toISOString().slice(0, 10) : '');
+const SESSION_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{3,127}$/;
+
+async function searchSessions(q) {
+  // A query must never be read as a flag, and never goes through a shell.
+  const query = String(q || '')
+    .trim()
+    .replace(/^-+/, '')
+    .slice(0, 200);
+  let rows;
+  try {
+    if (query) {
+      const { stdout } = await run(
+        'convos',
+        ['search', query, '--json', '--no-refresh'],
+        { timeout: 60_000 },
+      );
+      rows = JSON.parse(stdout).hits || [];
+    } else {
+      const { stdout } = await run(
+        'convos',
+        ['list', '--json', '--limit', '20'],
+        { timeout: 60_000 },
+      );
+      const j = JSON.parse(stdout);
+      rows = Array.isArray(j) ? j : j.sessions || j.items || [];
+    }
+  } catch (e) {
+    if (e.code === 'ENOENT')
+      throw new HttpError(
+        500,
+        'The convos command is not installed on this computer.',
+      );
+    throw new HttpError(500, 'Could not search sessions. Try again.');
+  }
+  return rows.slice(0, 20).map((r) => ({
+    id: r.id,
+    title: r.title || (r.firstPrompt || '').slice(0, 80) || 'Untitled session',
+    date: iso(r.start || r.end),
+    dir: r.dir || '',
+    tool: r.tool || '',
+    // A hit inside a tool call ("StrReplace(/Users/...)") says little; show the first prompt instead.
+    snippet: (r.snippet && !/^…?\s*[A-Z]\w+\(/.test(r.snippet)
+      ? r.snippet
+      : r.firstPrompt || r.snippet || ''
+    )
+      .replace(/\s+/g, ' ')
+      .slice(0, 220),
+  }));
+}
+
+/* ── Draft with Claude jobs ──────────────────────────────── */
+const jobs = new Map();
+
+async function readIf(file) {
+  return fs.readFile(file, 'utf8').catch(() => null);
+}
+
+async function buildPrompt({ ask, kind, project, voice, sessions }) {
+  const parts = [await fs.readFile(path.join(HERE, 'draft-prompt.md'), 'utf8')];
+  const rules =
+    (await readIf(path.join(path.dirname(DRAFTS), 'PRIVATE-RULES.md'))) ||
+    (await readIf(path.join(REPO, 'drafts/PRIVATE-RULES.md')));
+  if (rules)
+    parts.push('# Private rules (follow them, never quote them)\n\n' + rules);
+  const guide = await readIf(path.join(HERE, 'voice-guide.md'));
+  if (guide) parts.push("# Ali's voice guide\n\n" + guide);
+  const proj = project
+    ? (await projects()).find((p) => p.slug === project)
+    : null;
+  const job = [
+    '# This job',
+    '',
+    `Today's date: ${today()}`,
+    `Kind: ${kind}`,
+    proj
+      ? `Project: ${proj.slug} (${proj.name})`
+      : 'Project: none. Leave the project line out.',
+    '',
+    "Ali's ask, in his words:",
+    '',
+    ask
+      .split('\n')
+      .map((l) => `> ${l}`)
+      .join('\n'),
+    '',
+    '## Sources',
+    '',
+  ];
+  if (voice.length) {
+    job.push(
+      'Voice notes (read each with the Read tool; use the file name as `ref`):',
+      '',
+    );
+    for (const v of voice)
+      job.push(
+        `- ${v.full}`,
+        `  file name: ${v.file}`,
+        `  title: ${v.title}`,
+        `  date: ${v.date}`,
+      );
+    job.push('');
+  }
+  if (sessions.length) {
+    job.push(
+      'Coding sessions (read each with `convos show <id> --format digest --transcript`; use the id as `ref`):',
+      '',
+    );
+    for (const s of sessions) job.push(`- ${s}`);
+    job.push('');
+  }
+  job.push(
+    'Now read the sources and reply with the complete Markdown file only.',
+  );
+  parts.push(job.join('\n'));
+  return parts.join('\n\n---\n\n');
+}
+
+/** Pull the Markdown file out of Claude's final message. */
+function extractMarkdown(text) {
+  let t = String(text || '').trim();
+  const fence = /```(?:markdown|md)?\s*\n(---\n[\s\S]*?)\n```/.exec(t);
+  if (fence) t = fence[1];
+  const at = t.search(/^---\s*$/m);
+  if (at < 0) return null;
+  return t.slice(at).trim();
+}
+
+function styleFlags(body) {
+  const flags = [];
+  if (/[—–]/.test(body)) flags.push('long dash');
+  if (/here'?s the thing/i.test(body)) flags.push('"Here\'s the thing"');
+  if (/\bit'?s not\b[^.]{0,60}\bit'?s\b/i.test(body))
+    flags.push('"It\'s not X, it\'s Y"');
+  const buzz = body.match(
+    /\b(leverag\w*|unlock\w*|unleash\w*|delv\w*|journey|seamless\w*|game-changer)\b/gi,
+  );
+  if (buzz) flags.push(...new Set(buzz.map((w) => w.toLowerCase())));
+  if (/#[A-Za-z]\w+/.test(body.replace(/^#+\s/gm, ''))) flags.push('hashtag');
+  if (/\p{Extended_Pictographic}/u.test(body)) flags.push('emoji');
+  return flags;
+}
+
+async function runJob(job, input) {
+  const prompt = await buildPrompt(input);
+  const args = [
+    '-p',
+    prompt,
+    '--model',
+    'opus',
+    '--output-format',
+    'json',
+    '--permission-mode',
+    'dontAsk',
+    '--tools',
+    'Read,Grep,Glob,Bash',
+    '--allowedTools',
+    'Read,Grep,Glob,Bash(convos search:*),Bash(convos show:*)',
+    '--disallowedTools',
+    'Write,Edit,NotebookEdit,WebFetch,WebSearch',
+    // Skip user hooks and plugins (they rewrite tool output) and MCP servers.
+    '--setting-sources',
+    'project,local',
+    '--strict-mcp-config',
+    '--no-session-persistence',
+    '--add-dir',
+    VOICE,
+  ];
+  let stdout;
+  try {
+    ({ stdout } = await run('claude', args, {
+      cwd: REPO,
+      timeout: JOB_TIMEOUT,
+      killSignal: 'SIGTERM',
+    }));
+  } catch (e) {
+    if (e.code === 'ENOENT')
+      throw new Error('The claude command is not installed on this computer.');
+    if (e.killed || e.signal)
+      throw new Error(
+        'Claude took longer than 8 minutes, so the draft was stopped. Try fewer sources.',
+      );
+    let msg = '';
+    try {
+      msg = JSON.parse(e.stdout).result || '';
+    } catch {}
+    throw new Error(
+      `Claude stopped with an error. ${String(msg || e.stderr || e.message).slice(0, 300)}`.trim(),
+    );
+  }
+  let result;
+  try {
+    result = JSON.parse(stdout);
+  } catch {
+    throw new Error('Claude answered, but not in the expected format.');
+  }
+  if (result.is_error)
+    throw new Error(
+      `Claude stopped with an error. ${String(result.result || '').slice(0, 300)}`,
+    );
+  job.cost = result.total_cost_usd;
+
+  const md = extractMarkdown(result.result);
+  if (!md)
+    throw new Error('Claude answered without a Markdown file. Try again.');
+  let parsed;
+  try {
+    parsed = parseFile(md);
+  } catch (e) {
+    throw new Error(
+      `Claude's frontmatter could not be read (${e.message}). Try again.`,
+    );
+  }
+  const raw = { ...parsed.data, kind: parsed.data.kind || input.kind };
+  if (input.project) raw.project = input.project;
+  else delete raw.project;
+  if (!raw.date) raw.date = today();
+  raw.topics = (Array.isArray(raw.topics) ? raw.topics : []).filter((t) =>
+    TOPICS.includes(t),
+  );
+  let data;
+  try {
+    data = await cleanData(raw, { draft: true });
+  } catch (e) {
+    throw new Error(`Claude's draft was not valid: ${e.message}`);
+  }
+  // Sources must name what was used, and only what Ali picked.
+  const allowed = new Map();
+  for (const v of input.voice)
+    allowed.set(v.file, {
+      type: 'voice note',
+      label: v.title,
+      date: v.date,
+      ref: v.file,
+    });
+  for (const s of input.sessions)
+    allowed.set(s, { type: 'session', label: s, ref: s });
+  const used = (data.sources || [])
+    .map((s) => {
+      const ref = String(s.ref || '').replace(/^.*\//, '');
+      const known = allowed.get(ref);
+      return known ? { ...known, ...s, ref, type: known.type } : null;
+    })
+    .filter(Boolean);
+  if (!used.length)
+    throw new Error(
+      'Claude did not list which sources it used, so the draft was not saved. Try again.',
+    );
+  data.sources = [...new Map(used.map((s) => [s.ref, s])).values()];
+  const body = parsed.body.trim();
+  if (words(body) < 20)
+    throw new Error(
+      'Claude wrote almost nothing. Try a clearer ask or other sources.',
+    );
+
+  const slug = await uniqueSlug(data.title);
+  await writeAtomic(fileFor(slug, true), serialize(data, body));
+  job.slug = slug;
+  job.title = data.title;
+  job.flags = styleFlags(body);
+}
+
+async function startJob(body) {
+  const ask = String(body?.ask || '').trim();
+  if (!ask) throw bad('Say what the note should be about.');
+  if (ask.length > 4000)
+    throw bad('The ask is too long. Keep it under 4000 characters.');
+  const kind = KINDS.includes(body.kind) ? body.kind : 'note';
+  const project = String(body.project || '').trim();
+  if (project && !(await projects()).some((p) => p.slug === project))
+    throw bad(`Unknown project "${project}".`);
+  const vn = Array.isArray(body.voicenotes) ? body.voicenotes : [];
+  const ss = Array.isArray(body.sessions) ? body.sessions : [];
+  if (!vn.length && !ss.length)
+    throw bad('Pick at least one voice note or session.');
+  if (vn.length > 10 || ss.length > 10)
+    throw bad('Pick at most 10 voice notes and 10 sessions.');
+  const all = await voiceNotes();
+  const voice = vn.map((file) => {
+    const full = voicePath(file);
+    const n = all.find((x) => x.file === file);
+    return { file, full, title: n?.title || file, date: n?.date || '' };
+  });
+  const sessions = ss.map(String);
+  for (const s of sessions)
+    if (!SESSION_ID.test(s)) throw bad('A session id is not valid.');
+  if ([...jobs.values()].filter((j) => j.status === 'running').length >= 2)
+    throw new HttpError(
+      429,
+      'Two drafts are already being written. Wait for one to finish.',
+    );
+
+  const job = {
+    id: crypto.randomUUID(),
+    status: 'running',
+    startedAt: Date.now(),
+    ask,
+  };
+  jobs.set(job.id, job);
+  runJob(job, { ask, kind, project, voice, sessions })
+    .then(() => (job.status = 'done'))
+    .catch((e) => {
+      job.status = 'failed';
+      job.error = e.message || 'Something went wrong.';
+      console.error(`[draft ${job.id}]`, e);
+    })
+    .finally(() => (job.finishedAt = Date.now()));
+  return job;
+}
+
+const jobView = (j) => ({
+  id: j.id,
+  status: j.status,
+  startedAt: j.startedAt,
+  finishedAt: j.finishedAt || null,
+  seconds: Math.round(((j.finishedAt || Date.now()) - j.startedAt) / 1000),
+  ...(j.slug ? { slug: j.slug, title: j.title, flags: j.flags || [] } : {}),
+  ...(j.error ? { error: j.error } : {}),
+});
+
+/* ── HTTP ────────────────────────────────────────────────── */
+const STATIC = {
+  '/': [path.join(UI, 'index.html'), 'text/html; charset=utf-8'],
+  '/index.html': [path.join(UI, 'index.html'), 'text/html; charset=utf-8'],
+  '/app.css': [path.join(UI, 'app.css'), 'text/css; charset=utf-8'],
+  '/app.js': [path.join(UI, 'app.js'), 'text/javascript; charset=utf-8'],
+  '/kit.css': [path.join(UI, 'kit.css'), 'text/css; charset=utf-8'],
+  '/kit.js': [path.join(UI, 'kit.js'), 'text/javascript; charset=utf-8'],
+  '/tokens.css': [
+    path.join(REPO, 'src/styles/tokens.css'),
+    'text/css; charset=utf-8',
+  ],
+  '/font.woff2': [
+    path.join(
+      REPO,
+      'node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2',
+    ),
+    'font/woff2',
+  ],
+};
+
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'no-referrer',
+  'Content-Security-Policy':
+    "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+};
+
+function send(res, status, body, type = 'application/json; charset=utf-8') {
+  const buf = Buffer.isBuffer(body)
+    ? body
+    : Buffer.from(typeof body === 'string' ? body : JSON.stringify(body));
+  res.writeHead(status, {
+    'Content-Type': type,
+    'Content-Length': buf.length,
+    'Cache-Control': 'no-store',
+    ...SECURITY_HEADERS,
+  });
+  res.end(buf);
+}
+
+async function readJson(req) {
+  if (!/^application\/json\b/i.test(req.headers['content-type'] || ''))
+    throw new HttpError(415, 'Send JSON.');
+  let size = 0;
+  const chunks = [];
+  for await (const c of req) {
+    size += c.length;
+    if (size > 1_000_000) throw new HttpError(413, 'That is too large.');
+    chunks.push(c);
+  }
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+  } catch {
+    throw bad('The request was not valid JSON.');
+  }
+}
+
+async function handleApi(req, res, url) {
+  const parts = url.pathname.split('/').filter(Boolean).slice(1); // after "api"
+  const m = req.method;
+
+  if (parts[0] === 'posts') {
+    if (parts.length === 1 && m === 'GET')
+      return send(res, 200, { posts: await listPosts() });
+    if (parts.length === 1 && m === 'POST') {
+      const body = await readJson(req);
+      const title = String(body.title || '').trim();
+      if (!title) throw bad('Give the note a title.');
+      const data = await cleanData(
+        { title, date: today(), kind: body.kind || 'note', topics: [] },
+        { draft: true },
+      );
+      const slug = await uniqueSlug(title);
+      await writeAtomic(fileFor(slug, true), serialize(data, ''));
+      return send(res, 201, await readPost(slug, true));
+    }
+    const slug = parts[1];
+    fileFor(slug, true); // validates the slug
+    if (parts.length === 2 && m === 'GET') {
+      const p = await findPost(slug);
+      if (!p) throw notFound('That note does not exist.');
+      return send(res, 200, p);
+    }
+    if (parts.length === 2 && m === 'PUT') {
+      const p = await findPost(slug);
+      if (!p) throw notFound('That note does not exist.');
+      const body = await readJson(req);
+      const data = await cleanData(body.data, { draft: p.draft });
+      if (typeof body.body !== 'string') throw bad('The note body is missing.');
+      await writeAtomic(fileFor(slug, p.draft), serialize(data, body.body));
+      return send(res, 200, await readPost(slug, p.draft));
+    }
+    if (parts.length === 2 && m === 'DELETE') {
+      const p = await readPost(slug, true);
+      if (!p) {
+        if (await readPost(slug, false))
+          throw bad('Published notes can not be deleted. Unpublish it first.');
+        throw notFound('That draft does not exist.');
+      }
+      await fs.unlink(fileFor(slug, true));
+      return send(res, 200, { ok: true });
+    }
+    if (parts.length === 3 && m === 'POST' && parts[2] === 'publish') {
+      const p = await readPost(slug, true);
+      if (!p) throw notFound('That draft does not exist.');
+      if (p.error) throw bad(p.error);
+      if (existsSync(fileFor(slug, false)))
+        throw bad('A published note already has this name.');
+      const data = await cleanData(p.data, { draft: false }); // drops sources
+      await writeAtomic(fileFor(slug, false), serialize(data, p.body));
+      await fs.unlink(fileFor(slug, true));
+      return send(res, 200, await readPost(slug, false));
+    }
+    if (parts.length === 3 && m === 'POST' && parts[2] === 'unpublish') {
+      const p = await readPost(slug, false);
+      if (!p) throw notFound('That published note does not exist.');
+      if (existsSync(fileFor(slug, true)))
+        throw bad('A draft already has this name.');
+      await writeAtomic(
+        fileFor(slug, true),
+        await fs.readFile(fileFor(slug, false), 'utf8'),
+      );
+      await fs.unlink(fileFor(slug, false));
+      return send(res, 200, await readPost(slug, true));
+    }
+  }
+  if (parts[0] === 'projects' && parts.length === 1 && m === 'GET')
+    return send(res, 200, { projects: await projects() });
+  if (parts[0] === 'sources' && m === 'GET' && parts.length === 2) {
+    const q = url.searchParams.get('q') || '';
+    if (parts[1] === 'voicenotes')
+      return send(res, 200, { results: await searchVoice(q) });
+    if (parts[1] === 'sessions')
+      return send(res, 200, { results: await searchSessions(q) });
+  }
+  if (parts[0] === 'draft' && parts.length === 1 && m === 'POST') {
+    const job = await startJob(await readJson(req));
+    return send(res, 202, jobView(job));
+  }
+  if (parts[0] === 'jobs' && parts.length === 2 && m === 'GET') {
+    const job = jobs.get(parts[1]);
+    if (!job)
+      throw notFound('That job is gone. The server may have restarted.');
+    return send(res, 200, jobView(job));
+  }
+  throw notFound();
+}
+
+const server = http.createServer(async (req, res) => {
+  try {
+    // Only answer to our own host name (blocks DNS rebinding).
+    if (!HOSTS.has(req.headers.host || ''))
+      throw new HttpError(403, 'Wrong host.');
+    const url = new URL(req.url, `http://${req.headers.host}`);
+    if (!['GET', 'HEAD'].includes(req.method)) {
+      // A web page elsewhere must not be able to change anything here.
+      if (!ORIGINS.has(req.headers.origin || ''))
+        throw new HttpError(403, 'Requests from other sites are not allowed.');
+    }
+    if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url);
+    if (req.method !== 'GET' && req.method !== 'HEAD')
+      throw new HttpError(405, 'Method not allowed.');
+    const hit = STATIC[url.pathname];
+    if (!hit) throw notFound();
+    const buf = await fs.readFile(hit[0]).catch(() => null);
+    if (!buf) throw notFound();
+    return send(res, 200, buf, hit[1]);
+  } catch (e) {
+    const status = e instanceof HttpError ? e.status : 500;
+    if (status === 500) console.error(e);
+    send(res, status, {
+      error:
+        e instanceof HttpError
+          ? e.message
+          : 'Something went wrong on the server.',
+    });
+  }
+});
+
+server.listen(PORT, HOST, () => {
+  console.log(`Notes admin on http://${HOST}:${PORT}/`);
+  console.log(`  repo      ${REPO}`);
+  console.log(`  drafts    ${DRAFTS}`);
+  console.log(`  published ${PUBLISHED}`);
+  console.log(`  voice     ${VOICE}`);
+});
