@@ -43,9 +43,11 @@ const notes = defineCollection({
   schema: note,
 });
 
+// Drafts are not even read unless this is a preview build, so their text
+// can't end up in a public build's files.
 const drafts = defineCollection({
   loader: glob({
-    pattern: '**/*.md',
+    pattern: process.env.SHOW_DRAFTS === '1' ? '**/*.md' : '_no-drafts/*.md',
     base: process.env.DRAFTS_DIR || './drafts/notes',
   }),
   schema: note,
