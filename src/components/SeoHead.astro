@@ -29,7 +29,7 @@ const structuredData = {
       name: siteConfig.name,
       url: siteRoot.href,
       email: siteConfig.email,
-      description: `${profile.headline}. ${profile.lead}`,
+      description: profile.lead,
       image: socialImage?.href,
       sameAs: profile.socials.map((social) => social.href),
       worksFor: {

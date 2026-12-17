@@ -6,7 +6,6 @@ import SocialLinks from './SocialLinks.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
 const currentYear = new Date().getFullYear();
-const { workWithMe } = profile;
 ---
 
 <main id="main" class="profile">
@@ -14,8 +13,8 @@ const { workWithMe } = profile;
   <ResponsiveImage
     class="profile__portrait"
     {...profile.image}
-    sizes="(min-width: 960px) min(44vw, 560px), 200px"
-    widths={[144, 288, 432, 560, 720, 880, 1024]}
+    sizes="112px"
+    widths={[112, 224, 336]}
     quality={82}
     priority
   />
@@ -33,37 +32,6 @@ const { workWithMe } = profile;
     <nav aria-label="Primary links">
       <LinkList items={profile.links} newsletter={profile.newsletter} />
     </nav>
-
-    {
-      profile.bio ? (
-        <section class="section" aria-labelledby="about-title">
-          <h2 class="section__label" id="about-title">
-            About
-          </h2>
-          <p class="section__text">{profile.bio.join(' ')}</p>
-        </section>
-      ) : null
-    }
-
-    <section class="section" aria-labelledby="work-title">
-      <h2 class="section__label" id="work-title">Work with me</h2>
-      <p class="section__text">{workWithMe.intro}</p>
-      <div class="work__action">
-        <p>{workWithMe.callToAction}</p>
-        <a
-          class="btn btn--primary"
-          href={workWithMe.button.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-link="book-call"
-        >
-          {workWithMe.button.label}
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M7 17 17 7M8 7h9v9"></path>
-          </svg>
-        </a>
-      </div>
-    </section>
 
     <footer class="profile__footer">© {currentYear} {profile.name}</footer>
   </div>

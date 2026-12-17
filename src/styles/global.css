@@ -98,7 +98,7 @@ button {
 
 .profile__portrait {
   position: relative;
-  inline-size: 160px;
+  inline-size: 112px;
   aspect-ratio: 1;
   overflow: hidden;
   border-radius: var(--r-xl);
@@ -139,34 +139,6 @@ button {
   text-wrap: pretty;
 }
 
-/* ---------- about and work with me ---------- */
-
-.section {
-  display: grid;
-  gap: var(--s-3);
-  padding-block-start: var(--s-6);
-  border-block-start: 1px solid var(--border);
-}
-.section__label {
-  color: var(--fg-3);
-  font: var(--t-label);
-}
-.section__text {
-  text-wrap: pretty;
-}
-.work__action {
-  display: grid;
-  gap: var(--s-4);
-  justify-items: start;
-  margin-block-start: var(--s-2);
-  padding: var(--s-5);
-  border-radius: var(--r-lg);
-  background: var(--bg-subtle);
-}
-.work__action p {
-  color: var(--fg-2);
-}
-
 .profile__footer {
   color: var(--fg-3);
   font: var(--t-small);
@@ -174,28 +146,8 @@ button {
 
 @media (min-width: 960px) {
   .profile {
-    --gutter: 48px;
-    grid-template-columns: minmax(0, 560px) minmax(0, 520px);
-    gap: var(--s-24);
-    align-items: center;
-    justify-content: center;
-    max-inline-size: var(--wrap);
+    align-content: center;
     min-block-size: 100dvh;
-    padding-block: var(--s-12);
-  }
-
-  .profile__portrait {
-    position: sticky;
-    inset-block-start: var(--s-12);
-    inline-size: 100%;
-    aspect-ratio: 4 / 5;
-  }
-  .profile .profile__portrait picture img {
-    scale: 1;
-  }
-
-  .profile__body {
-    gap: var(--s-10);
   }
 }
 
@@ -316,16 +268,6 @@ button {
 }
 
 /* ---------- newsletter ---------- */
-
-.newsletter__label {
-  display: grid;
-  gap: 2px;
-  text-align: start;
-}
-.newsletter__note {
-  opacity: 0.7;
-  font: var(--t-small);
-}
 
 .newsletter__plus {
   transition: rotate var(--t-med) var(--ease-out);

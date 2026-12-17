@@ -34,13 +34,13 @@ const x = 540;
 const text = `<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
   <rect width="${width}" height="${height}" fill="#f7f7f7"/>
   <text font-family="${sans}" font-size="60" font-weight="600" letter-spacing="-1.8">
-    <tspan x="${x}" y="200" fill="#6f6f71">Ali Alfredji.</tspan>
-    <tspan x="${x}" y="272" fill="#171717">Software engineer</tspan>
-    <tspan x="${x}" y="344" fill="#171717">and founder.</tspan>
+    <tspan x="${x}" y="168" fill="#6f6f71">Ali Alfredji.</tspan>
+    <tspan x="${x}" y="240" fill="#171717">I build software</tspan>
+    <tspan x="${x}" y="312" fill="#171717">and the businesses</tspan>
+    <tspan x="${x}" y="384" fill="#171717">around it.</tspan>
   </text>
   <text font-family="${sans}" font-size="28" fill="#6f6f71">
-    <tspan x="${x}" y="420">I build with AI every day.</tspan>
-    <tspan x="${x}" y="458">I write Modern Builder.</tspan>
+    <tspan x="${x}" y="452">Engineer and founder. ZAYL Tech.</tspan>
   </text>
   <rect x="${x}" y="508" width="226" height="44" rx="22" fill="#ffd426"/>
   <text x="${x + 113}" y="537" text-anchor="middle" font-family="${sans}" font-size="20" font-weight="500" fill="#171717">ali.alfredji.com</text>
