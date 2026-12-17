@@ -8,16 +8,21 @@ export const prerender = true;
 export const GET: APIRoute = ({ site }) => {
   const origin = site ?? new URL('https://example.com');
   const profileUrl = new URL(withBase('/', import.meta.env.BASE_URL), origin);
+  const { newsletter, company } = profile;
   const body = [
     `# ${siteConfig.name}`,
     ``,
     `> ${siteConfig.description}`,
     ``,
-    profile.bio,
+    profile.lead,
     ``,
-    `## Profile`,
+    `## Links`,
     ``,
     `- [Profile links](${profileUrl.href}): ${siteConfig.description}`,
+    `- [${company.name}](${company.url}): product and systems studio. Book a call: https://cal.com/zayltech/30min`,
+    `- [${newsletter.name}](${newsletter.publicationUrl}): ${newsletter.pitch} ${newsletter.cadence}`,
+    `- [Email](mailto:${siteConfig.email})`,
+    ...profile.socials.map((social) => `- [${social.label}](${social.href})`),
     ``,
   ].join('\n');
 

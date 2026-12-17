@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { shouldLoadAnalytics } from '../src/lib/analytics';
 
 const productionHostname = 'ali.alfredji.com';
-const measurementId = 'G-0H1WJFH61B';
+const token = 'fe528b654fb4405c857c17df756ddb8b';
 
 describe('shouldLoadAnalytics', () => {
   it('loads on the production host in a production build', () => {
@@ -12,7 +12,7 @@ describe('shouldLoadAnalytics', () => {
         isProduction: true,
         hostname: productionHostname,
         productionHostname,
-        measurementId,
+        token,
       }),
     ).toBe(true);
   });
@@ -23,7 +23,7 @@ describe('shouldLoadAnalytics', () => {
         isProduction: false,
         hostname: productionHostname,
         productionHostname,
-        measurementId,
+        token,
       }),
     ).toBe(false);
   });
@@ -35,19 +35,19 @@ describe('shouldLoadAnalytics', () => {
           isProduction: true,
           hostname,
           productionHostname,
-          measurementId,
+          token,
         }),
       ).toBe(false);
     }
   });
 
-  it('stays off when no measurement id is configured', () => {
+  it('stays off when no token is configured', () => {
     expect(
       shouldLoadAnalytics({
         isProduction: true,
         hostname: productionHostname,
         productionHostname,
-        measurementId: '',
+        token: '',
       }),
     ).toBe(false);
   });

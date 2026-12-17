@@ -22,13 +22,14 @@ export interface SocialLink {
   icon: { path: string };
 }
 
-export interface PrimaryLink {
-  id: string;
-  label: string;
-  href?: string;
-  /** Renders an inline panel below the row instead of navigating away. */
-  expands?: 'newsletter';
-}
+export type PrimaryLink =
+  | { id: string; label: string; href: string }
+  | {
+      id: string;
+      label: string;
+      /** Renders an inline panel below the button instead of navigating away. */
+      expands: 'newsletter';
+    };
 
 export interface Newsletter {
   /** Publication home. */
@@ -40,7 +41,9 @@ export interface Newsletter {
    * JSON, so an in-page subscribe is not possible from another origin.
    */
   subscribeUrl: string;
+  name: string;
   pitch: string;
+  cadence: string;
 }
 
 export interface Company {
@@ -50,11 +53,13 @@ export interface Company {
 
 export interface Profile {
   name: string;
+  /** Shown big, after the name. No closing period; the page adds it. */
   headline: string;
+  /** The intro under the headline. Doubles as the About text. */
+  lead: string;
   email: string;
   /** The studio Ali runs. Shown as a link and used in JSON-LD (`worksFor`). */
   company: Company;
-  bio?: readonly string[];
   image: ProfileImage;
   // banner: ProfileImage;
   socials: readonly SocialLink[];
@@ -70,12 +75,10 @@ const linkedinIcon = {
 
 export const profile: Profile = {
   name: 'Ali Alfredji',
-  headline: `Tech Entrepreneur & Software Engineer`,
+  headline: 'I build software and the businesses around it',
+  lead: "I taught myself to code to build a startup with my brother, and I've been shipping products ever since. Today I run ZAYL Tech, a product and systems studio in Malmö, and write about what I'm learning in Modern Builder.",
   email: email,
   company,
-  // bio: [
-  //   '10+ years building scalable products and systems across startups and enterprises. I help businesses operate better with AI, and apply the same practices to products, workflows, and internal systems.',
-  // ],
   image: {
     src: profilePic,
     alt: 'Ali Alfredji, black and white portrait',
@@ -131,37 +134,30 @@ export const profile: Profile = {
   links: [
     {
       id: 'newsletter',
-      label: 'Join my community',
+      label: 'Subscribe to Modern Builder',
       expands: 'newsletter',
     },
     {
       id: 'studio',
-      label: `My studio: ${company.name}`,
+      label: `Work with me at ${company.name}`,
       href: company.url,
+    },
+    {
+      id: 'book-call',
+      label: 'Book a 30-minute call',
+      href: 'https://cal.com/zayltech/30min',
     },
     {
       id: 'contact',
       label: 'Email me',
       href: `mailto:${email}`,
     },
-    // {
-    //   id: 'book-call',
-    //   label: 'Book a 15-min call',
-    //   href: 'https://cal.com/alialfredji/15min',
-    // },
-    {
-      id: 'portfolio',
-      label: 'Portfolio',
-    },
-    {
-      id: 'about',
-      label: 'About me',
-    },
   ],
   newsletter: {
     publicationUrl: 'https://alialf.substack.com',
     subscribeUrl: 'https://alialf.substack.com/subscribe',
-    pitch:
-      'Practical field notes on building software, products, and workflows with AI. Future proof yourself to be relevant.',
+    name: 'Modern Builder',
+    pitch: 'Field notes on software, business and the decisions behind them.',
+    cadence: 'A new essay every second Sunday.',
   },
 };

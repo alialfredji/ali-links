@@ -13,8 +13,8 @@ const currentYear = new Date().getFullYear();
   <ResponsiveImage
     class="profile__portrait"
     {...profile.image}
-    sizes="(min-width: 960px) min(44vw, 560px), 200px"
-    widths={[144, 288, 432, 560, 720, 880, 1024]}
+    sizes="112px"
+    widths={[112, 224, 336]}
     quality={82}
     priority
   />
@@ -25,6 +25,7 @@ const currentYear = new Date().getFullYear();
         <span class="muted">{profile.name}.</span>{' '}
         {profile.headline}.
       </h1>
+      <p class="profile__lead">{profile.lead}</p>
       <SocialLinks items={profile.socials} />
     </header>
 
@@ -34,43 +35,4 @@ const currentYear = new Date().getFullYear();
 
     <footer class="profile__footer">© {currentYear} {profile.name}</footer>
   </div>
-
-  <dialog class="soon-dialog" data-unavailable-dialog>
-    <div class="soon-dialog__inner">
-      <h2 data-dialog-title>This isn’t ready yet.</h2>
-      <p>I’m still putting the finishing touches on it. Check back soon.</p>
-      <button type="button" class="btn btn--primary" data-dialog-close>
-        Close
-      </button>
-    </div>
-  </dialog>
 </main>
-
-<script>
-  const dialog = document.querySelector<HTMLDialogElement>(
-    '[data-unavailable-dialog]',
-  );
-  const dialogTitle = dialog?.querySelector<HTMLElement>('[data-dialog-title]');
-  let lastTrigger: HTMLButtonElement | null = null;
-
-  document
-    .querySelectorAll<HTMLButtonElement>('[data-unavailable-action]')
-    .forEach((button) => {
-      button.addEventListener('click', () => {
-        lastTrigger = button;
-        const label = button.querySelector<HTMLElement>('.link-row__label');
-        if (dialogTitle && label) {
-          dialogTitle.textContent = `${label.textContent} isn’t ready yet.`;
-        }
-        dialog?.showModal();
-      });
-    });
-
-  dialog
-    ?.querySelector('[data-dialog-close]')
-    ?.addEventListener('click', () => dialog.close());
-  dialog?.addEventListener('click', (event) => {
-    if (event.target === dialog) dialog.close();
-  });
-  dialog?.addEventListener('close', () => lastTrigger?.focus());
-</script>

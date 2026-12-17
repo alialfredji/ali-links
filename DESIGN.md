@@ -5,8 +5,8 @@ Derives from base-design v2 (`~/.agents/skills/base-design`, the significa.co lo
 
 Decisions:
 
-1. Primary screen: one page. Portrait, two-tone name headline, socials, links.
-2. Primary action: "Join my community" (ink button, opens the newsletter form inline).
-3. Secondary: "not ready" links open a dialog (bottom sheet on phone).
+1. Primary screen: one centred column. Small portrait, two-tone headline, one intro paragraph, socials, links. Few levels: no extra sections or labels.
+2. Primary action: "Subscribe to Modern Builder" (ink button, opens the newsletter form inline).
+3. Secondary: one grouped list of plain link rows. No "coming soon" rows.
 4. Theme follows the system setting. No manual toggle.
-5. Portrait: B&W, large on desktop (4:5, sticky), 160px on phone, zoomed slightly so the face reads.
+5. Portrait: B&W, 112px rounded square on every screen size, zoomed slightly so the face reads.
