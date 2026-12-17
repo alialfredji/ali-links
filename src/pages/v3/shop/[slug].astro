@@ -1,0 +1,218 @@
+---
+/**
+ * One shop item, laid out like a project page: the kind in the grey left
+ * column, the name and the buy block on the right. Nothing is for sale yet, so
+ * a paid item's button is disabled and says so right under it.
+ */
+import { withBase } from '../../../lib/paths';
+import {
+  links,
+  shop,
+  showcase,
+  type ShopItem,
+} from '../../../versions/content';
+import Arrow from '../../../versions/v3/Arrow.astro';
+import Layout from '../../../versions/v3/Layout.astro';
+import LinkRow from '../../../versions/v3/LinkRow.astro';
+
+export function getStaticPaths() {
+  return shop.items.map((item) => ({
+    params: { slug: item.slug },
+    props: { item },
+  }));
+}
+
+interface Props {
+  item: ShopItem;
+}
+
+const { item } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const project = item.from
+  ? showcase.find((entry) => entry.slug === item.from)
+  : undefined;
+---
+
+<Layout
+  title={item.name}
+  description={item.line}
+  path={`/v3/shop/${item.slug}/`}
+  current="shop"
+>
+  <article>
+    <header class="v3-top">
+      <div class="v3-wrap">
+        <a class="v3-link v3-back" href={withBase('/v3/shop/', base)}>
+          <Arrow kind="left" />
+          <span>{shop.back}</span>
+        </a>
+      </div>
+      <div class="v3-wrap v3-split">
+        <p class="v3-ikind">{item.kind}</p>
+        <div class="v3-ihead">
+          <h1 class="v3-hero">{item.name}</h1>
+          <p class="v3-lead v3-iline">{item.line}</p>
+          <div class="v3-buy">
+            <p class="v3-buy__price">{item.price}</p>
+            {
+              item.free ? (
+                <a
+                  class="v3-btn v3-btn--primary"
+                  href={links.subscribe}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-describedby="v3-buy-note"
+                >
+                  {shop.freeLabel}
+                  <Arrow />
+                </a>
+              ) : (
+                <button
+                  class="v3-btn v3-btn--primary"
+                  type="button"
+                  disabled
+                  aria-describedby="v3-buy-note"
+                >
+                  {`${shop.buyLabel} ${item.price}`}
+                </button>
+              )
+            }
+            <p class="v3-buy__note" id="v3-buy-note">
+              {item.free ? shop.freeNote : shop.notYet}
+            </p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="v3-section">
+      <div class="v3-wrap v3-split">
+        <h2 class="v3-h2 v3-sticky v3-side-head muted">{shop.insideTitle}.</h2>
+        <ul class="v3-rows v3-inside">
+          {item.inside.map((line) => <li>{line}</li>)}
+        </ul>
+      </div>
+      {
+        project && (
+          <div class="v3-wrap v3-split v3-from">
+            <h2 class="v3-h2 v3-side-head muted">{shop.fromTitle}.</h2>
+            <ul class="v3-rows">
+              <li>
+                <LinkRow
+                  href={withBase(`/v3/projects/${project.slug}/`, base)}
+                  name={project.name}
+                  line={project.line}
+                >
+                  <span>{project.kind}</span>
+                </LinkRow>
+              </li>
+            </ul>
+          </div>
+        )
+      }
+    </section>
+  </article>
+</Layout>
+
+<style>
+  /* ---------- top ---------- */
+  .v3-top {
+    padding-block: var(--s-4) var(--s-12);
+  }
+  .v3-back {
+    margin-block-end: var(--s-6);
+    margin-inline-start: -2px;
+    color: var(--fg-2);
+  }
+  .v3-ikind {
+    margin-block-end: var(--s-3);
+    color: var(--fg-2);
+    font: 400 16px/24px var(--font-sans);
+  }
+  .v3-ihead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: var(--s-5);
+  }
+  .v3-iline {
+    max-inline-size: 36ch;
+    color: var(--fg);
+  }
+
+  /* ---------- buy ---------- */
+  .v3-buy {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-3);
+    margin-block-start: var(--s-3);
+  }
+  .v3-buy__price {
+    font: var(--t-h1);
+    letter-spacing: var(--track-head);
+    font-variant-numeric: tabular-nums;
+  }
+  .v3-buy__note {
+    max-inline-size: 40ch;
+    color: var(--fg-2);
+    font: 400 15px/22px var(--font-sans);
+    text-wrap: pretty;
+  }
+
+  /* ---------- what you get, made from ---------- */
+  .v3-side-head {
+    margin-block-end: var(--s-4);
+  }
+  .v3-inside > li {
+    padding-block: var(--s-4);
+    font: 400 18px/28px var(--font-sans);
+    text-wrap: pretty;
+  }
+  .v3-from {
+    margin-block-start: var(--s-16);
+  }
+
+  @media (hover: hover) {
+    .v3-link.v3-back:hover {
+      color: var(--fg);
+    }
+    .v3-link.v3-back:hover :global(.v3-arrow) {
+      translate: -3px 0;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .v3-top {
+      padding-block: var(--s-8) var(--s-16);
+    }
+    .v3-back {
+      margin-block-end: var(--s-16);
+    }
+    .v3-ikind {
+      margin-block-end: 0;
+      font: var(--t-display);
+      letter-spacing: var(--track-head);
+    }
+    .v3-ihead {
+      gap: var(--s-6);
+    }
+    .v3-buy {
+      margin-block-start: var(--s-4);
+    }
+    .v3-buy__price {
+      font: var(--t-title);
+    }
+    .v3-side-head {
+      margin-block-end: 0;
+    }
+    .v3-inside > li {
+      font: 400 20px/32px var(--font-sans);
+    }
+    .v3-inside > li:first-child {
+      padding-block-start: 0;
+    }
+    .v3-from {
+      margin-block-start: var(--s-24);
+    }
+  }
+</style>

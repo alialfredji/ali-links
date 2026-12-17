@@ -23,7 +23,7 @@ interface Props {
   title: string;
   description: string;
   path: string;
-  current?: 'notes' | 'writing' | 'work' | undefined;
+  current?: 'notes' | 'writing' | 'work' | 'shop' | undefined;
 }
 
 const { title, description, path, current } = Astro.props;
@@ -181,6 +181,15 @@ const canonicalPath = withBase(path, import.meta.env.BASE_URL);
   }
   .v3-btn--secondary:focus-visible {
     box-shadow: var(--focus);
+  }
+  /* A button that can't be used yet: grey, flat, and it doesn't react. */
+  .v3-btn:disabled {
+    background: var(--bg-hover);
+    box-shadow: none;
+    color: var(--fg-2);
+    cursor: not-allowed;
+    opacity: 1;
+    scale: 1;
   }
   .v3-actions {
     display: flex;

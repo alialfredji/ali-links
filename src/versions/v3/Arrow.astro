@@ -1,11 +1,16 @@
 ---
 /** Thin outline arrow. The stroke renders about 1.2px at every size. */
 interface Props {
-  kind?: 'right' | 'out';
+  kind?: 'right' | 'left' | 'out';
   size?: 16 | 20 | 24;
 }
 const { kind = 'right', size = 16 } = Astro.props;
-const d = kind === 'out' ? 'M7 7h10v10M7 17 17 7' : 'M5 12h14M13 6l6 6-6 6';
+const paths = {
+  right: 'M5 12h14M13 6l6 6-6 6',
+  left: 'M19 12H5M11 6l-6 6 6 6',
+  out: 'M7 7h10v10M7 17 17 7',
+};
+const d = paths[kind];
 const stroke = (1.2 * 24) / size;
 ---
 
