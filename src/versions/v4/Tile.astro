@@ -1,0 +1,100 @@
+---
+/** One app tile. Tapping it opens the sheet with the name and what it is for. */
+import type { Tile } from './items';
+
+interface Props {
+  tile: Tile;
+}
+
+const { tile } = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={['v4-tile', tile.own && 'v4-tile--own']}
+  data-v4-sheet={tile.sheet}
+>
+  <span class="v4-tile__sq" aria-hidden="true">
+    {
+      tile.glyph ? (
+        <svg viewBox="0 0 24 24" focusable="false">
+          <path d={tile.glyph} />
+        </svg>
+      ) : (
+        <span class="v4-tile__initial">{tile.initial}</span>
+      )
+    }
+  </span>
+  <span class="v4-tile__label">{tile.name}</span>
+</button>
+
+<style>
+  .v4-tile {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: var(--s-2);
+    inline-size: 100%;
+    min-block-size: var(--tap);
+    padding: 0;
+    color: var(--fg);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .v4-tile__sq {
+    display: grid;
+    place-items: center;
+    inline-size: var(--v4-tile, 56px);
+    aspect-ratio: 1;
+    border-radius: var(--r-lg);
+    background: var(--bg-subtle);
+    transform-origin: 50% 100%;
+    transition: transform var(--t-fast) var(--ease);
+  }
+  .v4-tile__sq svg {
+    inline-size: 44%;
+    block-size: 44%;
+    fill: currentColor;
+  }
+  .v4-tile__initial {
+    font: 600 calc(var(--v4-tile, 56px) * 0.36) / 1 var(--font-sans);
+    letter-spacing: var(--track-head);
+  }
+  .v4-tile--own .v4-tile__sq {
+    background: var(--fg);
+    color: var(--fg-inverse);
+  }
+  .v4-tile__label {
+    max-inline-size: 100%;
+    color: var(--fg-2);
+    font: var(--v4-tile-label, var(--t-caption));
+    text-align: center;
+    text-wrap: balance;
+    transition: color var(--t-fast) var(--ease);
+  }
+  .v4-tile:active .v4-tile__sq {
+    transform: scale(0.96);
+  }
+  .v4-tile:focus-visible {
+    box-shadow: none;
+  }
+  .v4-tile:focus-visible .v4-tile__sq {
+    box-shadow: var(--focus);
+  }
+  @media (hover: hover) {
+    .v4-tile:hover .v4-tile__sq {
+      transform: translateY(-4px) scale(1.1);
+    }
+    .v4-tile:hover .v4-tile__label {
+      color: var(--fg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .v4-tile__sq {
+      transition: none;
+    }
+    .v4-tile:hover .v4-tile__sq,
+    .v4-tile:active .v4-tile__sq {
+      transform: none;
+    }
+  }
+</style>
