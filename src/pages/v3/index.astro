@@ -1,0 +1,293 @@
+---
+import { Picture } from 'astro:assets';
+import { profile } from '../../config/profile';
+import { withBase } from '../../lib/paths';
+import {
+  intro,
+  links,
+  person,
+  principles,
+  story,
+  work,
+} from '../../versions/content';
+import Arrow from '../../versions/v3/Arrow.astro';
+import Layout from '../../versions/v3/Layout.astro';
+import Subscribe from '../../versions/v3/Subscribe.astro';
+
+const base = import.meta.env.BASE_URL;
+
+/*
+ * The headline is set sentence by sentence: the last sentence always starts
+ * its own line, and its last clause carries the one yellow highlight.
+ */
+const sentences = intro.v3.headline.split(/(?<=\.)\s+/);
+const closing = sentences.length > 1 ? (sentences.pop() ?? '') : '';
+const opening = sentences.join(' ');
+const cut = closing.lastIndexOf(', ');
+const closingStart = cut === -1 ? closing : closing.slice(0, cut + 1);
+const closingMark = cut === -1 ? '' : closing.slice(cut + 2);
+---
+
+<Layout title={person.name} description={intro.v3.lead} path="/v3/">
+  <section class="v3-top">
+    <div class="v3-wrap">
+      <h1 class="v3-hero" data-v3-reveal>
+        <span class="muted">{person.name}.</span>{' '}<span>{opening}</span>{
+          ' '
+        }{
+          closing && (
+            <span class="v3-hero__closing">
+              <span class="v3-hero__clause">{closingStart}</span>{' '}
+              {closingMark && <mark class="v3-mark">{closingMark}</mark>}
+            </span>
+          )
+        }
+      </h1>
+      <div class="v3-byline">
+        <div class="v3-byline__photo">
+          <Picture
+            src={profile.image.src}
+            alt={profile.image.alt}
+            widths={[72, 144, 216]}
+            sizes="72px"
+            formats={['avif', 'webp']}
+            width={72}
+            height={72}
+            loading="eager"
+            decoding="async"
+          />
+        </div>
+        <p class="v3-lead">{intro.v3.lead}</p>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    /* Runs before first paint so the headline never flashes in full. */
+    (() => {
+      const root = document.documentElement;
+      root.classList.add('v3-js');
+      const el = document.querySelector('[data-v3-reveal]');
+      if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      let i = 0;
+      const walk = (node) =>
+        [...node.childNodes].forEach((n) => {
+          if (n.nodeType === 1) {
+            n.style.setProperty('--i', String(i));
+            return walk(n);
+          }
+          if (n.nodeType !== 3) return;
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) return frag.append(' ');
+            const w = document.createElement('span');
+            w.className = 'v3-w';
+            w.style.setProperty('--i', String(i++));
+            w.textContent = part;
+            frag.append(w);
+          });
+          n.replaceWith(frag);
+        });
+      walk(el);
+      el.classList.add('v3-reveal');
+      requestAnimationFrame(() => el.classList.add('is-play'));
+    })();
+  </script>
+
+  <section class="v3-story" aria-label="My story">
+    <div class="v3-wrap">
+      {
+        story.map((chapter) => (
+          <article class="v3-chapter v3-split" data-v3-fade>
+            <p class="v3-chapter__year v3-sticky">{chapter.year}</p>
+            <div class="v3-chapter__text">
+              <h2 class="v3-h2">{chapter.title}</h2>
+              <p class="v3-body">{chapter.body}</p>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="v3-section">
+    <div class="v3-wrap v3-split">
+      <h2 class="v3-h2 v3-sticky v3-believe__head muted">What I believe.</h2>
+      <ul class="v3-rows v3-believe">
+        {principles.map((line) => <li>{line}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="v3-section">
+    <div class="v3-wrap v3-split">
+      <h2 class="v3-h2 v3-h2--split">
+        <span class="muted">{work.title}.</span>{' '}<span>{work.line}</span>
+      </h2>
+      <div class="v3-right v3-work">
+        <p class="v3-lead">{work.what}</p>
+        <div class="v3-actions">
+          <a
+            class="v3-btn v3-btn--primary"
+            href={links.call}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Book a free 30-minute call
+            <Arrow />
+          </a>
+          <a
+            class="v3-btn v3-btn--secondary"
+            href={links.studio}
+            target="_blank"
+            rel="noopener noreferrer">See ZAYL</a
+          >
+        </div>
+        <a class="v3-link" href={withBase('/v3/work/', base)}>
+          <span>More about working together</span>
+          <Arrow />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <Subscribe />
+
+  <script is:inline>
+    (() => {
+      const items = document.querySelectorAll('[data-v3-fade]');
+      const show = (el) => el.classList.add('is-in');
+      if (!('IntersectionObserver' in window)) return items.forEach(show);
+      const io = new IntersectionObserver(
+        (entries) =>
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            show(entry.target);
+            io.unobserve(entry.target);
+          }),
+        { rootMargin: '0px 0px -10% 0px' },
+      );
+      items.forEach((el) => io.observe(el));
+    })();
+  </script>
+</Layout>
+
+<style>
+  /* ---------- hero ---------- */
+  .v3-top {
+    padding-block: var(--s-10) var(--s-16);
+  }
+  /* On a phone the name takes the first line, so the sentence breaks well. */
+  @media (max-width: 599px) {
+    .v3-hero > .muted {
+      display: block;
+    }
+  }
+  .v3-hero__closing {
+    display: block;
+  }
+  .v3-hero__clause {
+    white-space: nowrap;
+  }
+  .v3-byline {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--s-4);
+    align-items: start;
+    margin-block-start: var(--s-8);
+  }
+  .v3-byline__photo {
+    position: relative;
+    inline-size: 56px;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--r-pill);
+    background: #f2f2f2;
+  }
+  .v3-byline__photo :global(img) {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    /* the source is shoulders-up; zoom in a little so the face reads when small */
+    scale: 1.22;
+    transform-origin: 50% 40%;
+  }
+
+  /* ---------- the story ---------- */
+  .v3-story {
+    border-block-start: 1px solid var(--border);
+  }
+  .v3-chapter {
+    padding-block: var(--s-10);
+  }
+  .v3-chapter + .v3-chapter {
+    border-block-start: 1px solid var(--border);
+  }
+  .v3-chapter__year {
+    color: var(--fg-2);
+    font: var(--t-display);
+    letter-spacing: var(--track-head);
+  }
+  .v3-chapter__text {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  /* ---------- what I believe ---------- */
+  .v3-believe__head {
+    margin-block-end: var(--s-6);
+  }
+  .v3-believe li {
+    padding-block: var(--s-4);
+    font: var(--t-display);
+    letter-spacing: var(--track-head);
+    text-wrap: balance;
+  }
+  .v3-believe li:first-child {
+    padding-block-start: 0;
+  }
+  .v3-believe li:last-child {
+    padding-block-end: 0;
+  }
+
+  /* ---------- work with me ---------- */
+  .v3-work {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-6);
+    margin-block-start: var(--s-6);
+  }
+
+  @media (min-width: 900px) {
+    .v3-top {
+      padding-block: var(--s-24) var(--s-32);
+    }
+    .v3-byline {
+      gap: var(--s-5);
+      align-items: center;
+      margin-block-start: var(--s-12);
+    }
+    .v3-byline__photo {
+      inline-size: 72px;
+    }
+    .v3-chapter {
+      padding-block: var(--s-24);
+    }
+    .v3-chapter__text {
+      gap: var(--s-6);
+    }
+    .v3-believe__head {
+      margin-block-end: 0;
+    }
+    .v3-believe li {
+      padding-block: var(--s-6);
+    }
+    .v3-work {
+      gap: var(--s-8);
+      margin-block-start: var(--s-10);
+    }
+  }
+</style>

@@ -1,0 +1,218 @@
+---
+import { live, newsletter, notes } from '../../../versions/content';
+import Arrow from '../../../versions/v3/Arrow.astro';
+import { fullDate } from '../../../versions/v3/format';
+import Layout from '../../../versions/v3/Layout.astro';
+import Subscribe from '../../../versions/v3/Subscribe.astro';
+
+const essays = [...live.writing].sort((a, b) => b.date.localeCompare(a.date));
+const shortNotes = [...notes].sort((a, b) => b.date.localeCompare(a.date));
+---
+
+<Layout
+  title={`Writing by Ali Alfredji`}
+  description={newsletter.pitch}
+  path="/v3/writing/"
+  current="writing"
+>
+  <section class="v3-top">
+    <div class="v3-wrap">
+      <h1 class="v3-hero">
+        <span class="muted">Writing.</span>{' '}Essays from {newsletter.name}.
+      </h1>
+    </div>
+  </section>
+
+  <section class="v3-list">
+    <div class="v3-wrap">
+      <ul class="v3-rows">
+        {
+          essays.map((essay, index) => (
+            <li>
+              <a
+                class:list={[
+                  'v3-essay',
+                  'v3-split',
+                  { 'v3-essay--lead': index === 0 },
+                ]}
+                href={essay.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <time class="v3-meta v3-essay__date" datetime={essay.date}>
+                  {fullDate(essay.date)}
+                </time>
+                <div class="v3-essay__text">
+                  <h2 class="v3-title v3-essay__title">{essay.title}</h2>
+                  {essay.subtitle && (
+                    <p class="v3-essay__sub">{essay.subtitle}</p>
+                  )}
+                </div>
+                <span class="v3-essay__arrow">
+                  <Arrow kind="out" size={20} />
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="v3-section">
+    <div class="v3-wrap v3-split">
+      <h2 class="v3-h2 v3-sticky v3-notes__head muted">Short notes.</h2>
+      <ul class="v3-rows v3-notes">
+        {
+          shortNotes.map((note) => (
+            <li class="v3-note">
+              <time class="v3-meta" datetime={note.date}>
+                {fullDate(note.date)}
+              </time>
+              <h3 class="v3-title">{note.title}</h3>
+              <p class="v3-body">{note.body[0]}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <Subscribe />
+</Layout>
+
+<style>
+  .v3-top {
+    padding-block: var(--s-10) var(--s-12);
+  }
+
+  /* ---------- essays ---------- */
+  .v3-list {
+    border-block-start: 1px solid var(--border);
+  }
+  .v3-essay {
+    position: relative;
+    display: block;
+    padding-block: var(--s-6);
+    /* 12px of air inside the focus ring, without moving the text */
+    margin-inline: calc(var(--s-3) * -1);
+    padding-inline: var(--s-3) calc(var(--s-8) + var(--s-3));
+    border-radius: var(--r-md);
+  }
+  .v3-essay__date {
+    display: block;
+    margin-block-end: var(--s-1);
+    font-size: 15px;
+  }
+  .v3-essay__text {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .v3-essay__title {
+    text-decoration: underline transparent;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.14em;
+    transition: text-decoration-color var(--t-fast) var(--ease);
+  }
+  .v3-essay__sub {
+    max-inline-size: 60ch;
+    color: var(--fg-2);
+    font: 400 16px/24px var(--font-sans);
+    text-wrap: pretty;
+  }
+  .v3-essay__arrow {
+    position: absolute;
+    inset-block-start: var(--s-6);
+    inset-inline-end: var(--s-3);
+    display: grid;
+    color: var(--fg-3);
+    transition: color var(--t-fast) var(--ease);
+  }
+  /* The newest essay leads, set larger. */
+  .v3-essay--lead {
+    padding-block: var(--s-8);
+  }
+  .v3-essay--lead .v3-essay__title {
+    font: var(--t-display);
+  }
+  .v3-essay--lead .v3-essay__sub {
+    font: var(--t-lead);
+  }
+  .v3-essay--lead .v3-essay__text {
+    gap: var(--s-3);
+  }
+  .v3-essay--lead .v3-essay__arrow {
+    inset-block-start: var(--s-8);
+  }
+
+  /* ---------- short notes ---------- */
+  .v3-notes__head {
+    margin-block-end: var(--s-6);
+  }
+  .v3-note {
+    display: grid;
+    gap: var(--s-2);
+    padding-block: var(--s-6);
+  }
+  .v3-note:first-child {
+    padding-block-start: 0;
+  }
+  .v3-note:last-child {
+    padding-block-end: 0;
+  }
+  .v3-note .v3-meta {
+    font-size: 15px;
+  }
+
+  @media (hover: hover) {
+    .v3-essay:hover .v3-essay__title {
+      text-decoration-color: currentColor;
+    }
+    .v3-essay:hover .v3-essay__arrow {
+      color: var(--fg);
+    }
+    .v3-essay:hover .v3-essay__arrow :global(svg) {
+      translate: 2px -2px;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .v3-top {
+      padding-block: var(--s-24);
+    }
+    .v3-essay {
+      display: grid;
+      padding-block: var(--s-10);
+      padding-inline-end: var(--s-3);
+    }
+    .v3-essay__text {
+      padding-inline-end: var(--s-16);
+    }
+    .v3-essay__date {
+      margin-block-end: 0;
+      font-size: 16px;
+    }
+    .v3-essay__sub {
+      font: 400 18px/28px var(--font-sans);
+    }
+    .v3-essay__arrow {
+      inset-block-start: calc(var(--s-10) + 9px);
+    }
+    .v3-essay--lead {
+      padding-block: var(--s-16);
+    }
+    .v3-essay--lead .v3-essay__text {
+      gap: var(--s-5);
+    }
+    .v3-essay--lead .v3-essay__arrow {
+      inset-block-start: calc(var(--s-16) + 14px);
+    }
+    .v3-notes__head {
+      margin-block-end: 0;
+    }
+    .v3-note {
+      gap: var(--s-3);
+      padding-block: var(--s-10);
+    }
+  }
+</style>

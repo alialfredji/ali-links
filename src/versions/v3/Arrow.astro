@@ -1,0 +1,24 @@
+---
+/** Thin outline arrow. The stroke renders about 1.2px at every size. */
+interface Props {
+  kind?: 'right' | 'out';
+  size?: 16 | 20 | 24;
+}
+const { kind = 'right', size = 16 } = Astro.props;
+const d = kind === 'out' ? 'M7 7h10v10M7 17 17 7' : 'M5 12h14M13 6l6 6-6 6';
+const stroke = (1.2 * 24) / size;
+---
+
+<svg
+  class="v3-arrow"
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width={stroke}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"><path d={d}></path></svg
+>
