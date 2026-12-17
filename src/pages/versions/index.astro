@@ -1,21 +1,279 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { intro, showcase, live } from '../../versions/content';
+import ThemeToggle from '../../components/ThemeToggle.astro';
 import { withBase } from '../../lib/paths';
-const canonicalPath = withBase('/versions/', import.meta.env.BASE_URL);
+
+const base = import.meta.env.BASE_URL;
+const canonicalPath = withBase('/versions/', base);
+
+const versions = [
+  {
+    n: 1,
+    name: 'Signal',
+    idea: 'Today’s page, grown up. Same calm look you liked, plus a real intro and quiet rows for what you build and write.',
+    pages: [
+      ['Home', '/v1/'],
+      ['About', '/v1/about/'],
+      ['Projects', '/v1/projects/'],
+      ['Uses', '/v1/uses/'],
+    ],
+  },
+  {
+    n: 2,
+    name: 'Workshop',
+    idea: 'Your projects are the hero. Colour tiles with drawn icons, a water ripple on hover, and a shipping log.',
+    pages: [
+      ['Home', '/v2/'],
+      ['Lidrun case', '/v2/projects/lidrun/'],
+      ['Log', '/v2/log/'],
+    ],
+  },
+  {
+    n: 3,
+    name: 'Story',
+    idea: 'An editorial profile. Your story from 2015 to now in big type, what you believe, and how to work with you.',
+    pages: [
+      ['Home', '/v3/'],
+      ['Writing', '/v3/writing/'],
+      ['Work with me', '/v3/work/'],
+    ],
+  },
+  {
+    n: 4,
+    name: 'Desk',
+    idea: 'The homepage is a search box, like Raycast. Type anything to find projects, essays and tools. Your apps sit in a dock.',
+    pages: [
+      ['Home', '/v4/'],
+      ['My desk', '/v4/uses/'],
+      ['How I work', '/v4/how-i-work/'],
+    ],
+  },
+  {
+    n: 5,
+    name: 'Now',
+    idea: 'A living page about this week, work and life, plus a blog for short notes you can post any day.',
+    pages: [
+      ['Home', '/v5/'],
+      ['Notes', '/v5/notes/'],
+      ['One note', '/v5/notes/why-i-built-lidrun/'],
+    ],
+  },
+] as const;
+
+const pageIdeas = [
+  ['About', 'Your story, career and what you believe.', '1, 3'],
+  [
+    'Projects',
+    'The projects you pick, kept current from GitHub every night.',
+    '1, 2',
+  ],
+  ['Project case', 'One project told properly: why, what, live version.', '2'],
+  ['Uses', 'The tools on your desk, including the ones you built.', '1, 4'],
+  ['How I work', 'Voice note to shipped. Your ways of working.', '4'],
+  ['Now', 'What you are building, learning and reading this week.', '5'],
+  ['Notes', 'A blog for short posts, next to your Substack essays.', '5'],
+  ['Log', 'Everything you shipped, wrote and learned, by date.', '2'],
+  ['Writing', 'All Modern Builder essays, pulled from Substack.', '3'],
+  ['Work with me', 'ZAYL, who it is for, and the free call.', '3'],
+] as const;
 ---
 
 <BaseLayout
-  title="Five versions"
+  title="Five versions of ali.alfredji.com"
   description="Prototype gallery"
   {canonicalPath}
   noindex
 >
-  <main id="main">
-    <p>
-      {intro.v1.headline}
-      {showcase.length}
-      {Object.keys(live.projects).length}
+  <main id="main" class="vg">
+    <header class="vg-top">
+      <h1 class="vg-title">
+        <span class="muted">Five versions.</span> Pick a home, then pick the pages.
+      </h1>
+      <ThemeToggle />
+    </header>
+    <p class="vg-lead">
+      Every version uses the same words and the same live data. Your projects
+      and essays update themselves every night. Use the bar at the bottom of
+      each page to jump between versions.
     </p>
+
+    <ol class="vg-list">
+      {
+        versions.map((v) => (
+          <li class="vg-item">
+            <a class="vg-shot" href={withBase(`/v${v.n}/`, base)}>
+              <img
+                src={withBase(`/versions/v${v.n}-desktop.png`, base)}
+                alt={`Version ${v.n}, ${v.name}, on desktop`}
+                loading="lazy"
+                width="1440"
+                height="900"
+              />
+            </a>
+            <div class="vg-text">
+              <h2 class="vg-name">
+                <span class="muted">{v.n}.</span> {v.name}.
+              </h2>
+              <p class="vg-idea">{v.idea}</p>
+              <ul class="vg-pages">
+                {v.pages.map(([label, href]) => (
+                  <li>
+                    <a href={withBase(href, base)}>{label}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+
+    <section class="vg-ideas" aria-labelledby="vg-ideas-title">
+      <h2 id="vg-ideas-title" class="vg-h2">
+        <span class="muted">Pages you could have.</span> Mix them into any version.
+      </h2>
+      <ul class="vg-table">
+        {
+          pageIdeas.map(([name, what, where]) => (
+            <li>
+              <span class="vg-cell-name">{name}</span>
+              <span class="vg-cell-what">{what}</span>
+              <span class="vg-cell-where">Shown in {where}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
   </main>
 </BaseLayout>
+
+<style>
+  .vg {
+    max-inline-size: 1200px;
+    margin-inline: auto;
+    padding: max(24px, env(safe-area-inset-top))
+      max(20px, env(safe-area-inset-right)) 64px
+      max(20px, env(safe-area-inset-left));
+  }
+  .vg-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .vg-title {
+    font: var(--t-display);
+    letter-spacing: -0.005em;
+    max-inline-size: 18ch;
+    text-wrap: balance;
+  }
+  .vg-lead {
+    margin-block: 16px 48px;
+    max-inline-size: 60ch;
+    color: var(--fg-2);
+    font: var(--t-lead);
+  }
+  .vg-list {
+    display: grid;
+    gap: 48px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .vg-item {
+    display: grid;
+    gap: 20px;
+    padding-block-start: 32px;
+    border-block-start: 1px solid var(--border);
+  }
+  .vg-shot {
+    display: block;
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--bg-subtle);
+  }
+  .vg-shot img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    transition: scale 800ms cubic-bezier(0.2, 1, 0.2, 1);
+  }
+  .vg-name {
+    font: var(--t-title);
+  }
+  .vg-idea {
+    margin-block: 8px 16px;
+    max-inline-size: 48ch;
+    color: var(--fg-2);
+    font: var(--t-body);
+  }
+  .vg-pages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .vg-pages a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: 16px;
+    border-radius: 12px;
+    background: var(--bg-subtle);
+    font: var(--t-ui);
+  }
+  .vg-ideas {
+    margin-block-start: 80px;
+  }
+  .vg-h2 {
+    font: var(--t-h1);
+    margin-block-end: 20px;
+  }
+  .vg-table li {
+    display: grid;
+    gap: 4px;
+    padding-block: 16px;
+    border-block-start: 1px solid var(--border);
+  }
+  .vg-cell-name {
+    font: var(--t-ui);
+  }
+  .vg-cell-what {
+    color: var(--fg-2);
+    font: var(--t-body);
+  }
+  .vg-cell-where {
+    color: var(--fg-3);
+    font: var(--t-small);
+  }
+  @media (min-width: 900px) {
+    .vg {
+      padding-inline: 48px;
+    }
+    .vg-item {
+      grid-template-columns: 1.6fr 1fr;
+      align-items: center;
+      gap: 40px;
+    }
+    .vg-table li {
+      grid-template-columns: 160px 1fr 140px;
+      align-items: baseline;
+      gap: 24px;
+    }
+    .vg-cell-where {
+      text-align: end;
+    }
+  }
+  @media (hover: hover) {
+    .vg-shot:hover img {
+      scale: 1.03;
+    }
+    .vg-pages a:hover {
+      opacity: 0.8;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vg-shot img {
+      transition: none;
+    }
+  }
+</style>

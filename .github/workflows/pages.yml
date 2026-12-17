@@ -4,6 +4,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+  # Rebuild every night so projects and essays stay current.
+  schedule:
+    - cron: '17 3 * * *'
 
 permissions:
   contents: read
@@ -35,6 +38,10 @@ jobs:
         uses: actions/configure-pages@v6
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Pull latest projects and essays
+        run: pnpm sync
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Validate and build
         run: pnpm validate
       - name: Upload GitHub Pages artifact
