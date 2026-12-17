@@ -1,0 +1,117 @@
+---
+/**
+ * Desk (version 4). The five decisions:
+ * 1. Primary screen: the home page is one command palette over everything Ali has made.
+ * 2. Primary action: type, or pick a suggested row (studio, call, newsletter first).
+ * 3. In sheets: what a tool is for, a short note, and the search on sub-pages.
+ * 4. Empty state: eight suggested rows before you type; "No results" offers email.
+ * 5. Numbers: release tags and dates come from live.json, never typed by hand.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../lib/paths';
+import ProtoBar from '../ProtoBar.astro';
+import Foot from './Foot.astro';
+import Palette from './Palette.astro';
+import Sheet from './Sheet.astro';
+import Top from './Top.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  home?: boolean;
+}
+
+const { title, description, path, home = false } = Astro.props;
+const canonicalPath = withBase(path, import.meta.env.BASE_URL);
+---
+
+<BaseLayout {title} {description} {canonicalPath} noindex>
+  <div class="v4-page">
+    <Top {home} />
+    <main id="main" class="v4-main">
+      <slot />
+    </main>
+    <Foot {home} />
+  </div>
+  {
+    !home && (
+      <dialog class="v4-cmd" aria-label="Search">
+        <Palette mode="dialog" />
+      </dialog>
+    )
+  }
+  <Sheet />
+  <ProtoBar current={4} />
+</BaseLayout>
+
+<style>
+  .v4-page {
+    max-inline-size: var(--wrap);
+    margin-inline: auto;
+    padding-inline: max(var(--gutter), var(--safe-left))
+      max(var(--gutter), var(--safe-right));
+  }
+  .v4-main {
+    padding-block-start: var(--s-6);
+  }
+
+  /* Search on sub-pages: full sheet on a phone, centred dialog on desktop. */
+  .v4-cmd {
+    inset: 0;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    block-size: calc(var(--v4-vh, 100dvh) - var(--safe-top) - 12px);
+    max-block-size: none;
+    margin: auto 0 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
+    background: var(--bg-elevated);
+    color: var(--fg);
+    box-shadow: var(--shadow-modal);
+  }
+  .v4-cmd::backdrop {
+    background: var(--overlay);
+  }
+  .v4-cmd[open] {
+    animation: v4-up var(--t-sheet) var(--ease-out);
+  }
+  .v4-cmd[open]::backdrop {
+    animation: v4-fade 240ms var(--ease);
+  }
+  .v4-cmd[data-closing] {
+    animation: v4-down 200ms var(--ease) forwards;
+  }
+  .v4-cmd[data-closing]::backdrop {
+    animation: v4-fade-out 200ms var(--ease) forwards;
+  }
+
+  @media (min-width: 700px) {
+    .v4-page {
+      padding-inline: var(--s-12);
+    }
+    .v4-main {
+      padding-block-start: var(--s-8);
+    }
+    .v4-cmd {
+      inline-size: min(640px, calc(100% - 96px));
+      block-size: min(560px, calc(100dvh - 24vh));
+      margin: 12vh auto auto;
+      border-radius: var(--r-xl);
+    }
+    .v4-cmd[open] {
+      animation: v4-pop 220ms var(--ease-out);
+    }
+    .v4-cmd[data-closing] {
+      animation: v4-pop-out 160ms var(--ease) forwards;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .v4-cmd[open],
+    .v4-cmd[open]::backdrop {
+      animation: none;
+    }
+  }
+</style>

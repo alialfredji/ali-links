@@ -1,0 +1,136 @@
+---
+/** Footer: the pages, the socials as icons, the year. */
+import { profile } from '../../config/profile';
+import { person } from '../content';
+import { paths } from './items';
+
+interface Props {
+  home?: boolean;
+}
+
+const { home = false } = Astro.props;
+const pages = [
+  ...(home ? [] : [{ label: 'Home', href: paths.home }]),
+  { label: 'My desk', href: paths.uses },
+  { label: 'How I work', href: paths.howIWork },
+];
+const here = Astro.url.pathname;
+---
+
+<footer class="v4-foot">
+  <p class="v4-foot__year">© 2026 {person.name}</p>
+  <nav class="v4-foot__pages" aria-label="Pages">
+    {
+      pages.map((page) => (
+        <a
+          class="v4-foot__page"
+          href={page.href}
+          aria-current={here === page.href ? 'page' : undefined}
+        >
+          {page.label}
+        </a>
+      ))
+    }
+  </nav>
+  <ul class="v4-foot__socials" aria-label="Social profiles">
+    {
+      profile.socials.map((social) => (
+        <li>
+          <a
+            class="v4-foot__social"
+            href={social.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={social.label}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d={social.icon.path} />
+            </svg>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</footer>
+
+<style>
+  .v4-foot {
+    display: grid;
+    gap: var(--s-2);
+    margin-block-start: var(--s-16);
+    padding-block-start: var(--s-4);
+    box-shadow: 0 -1px 0 var(--border);
+    color: var(--fg-2);
+    font: var(--t-ui);
+    font-size: 16px;
+  }
+  .v4-foot__year {
+    order: 3;
+    padding-block: var(--s-3);
+    font: var(--t-small);
+  }
+  .v4-foot__pages {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--s-6);
+  }
+  .v4-foot__page {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--tap);
+    border-radius: var(--r-sm);
+    transition: color var(--t-fast) var(--ease);
+  }
+  .v4-foot__page[aria-current='page'] {
+    color: var(--fg);
+  }
+  .v4-foot__socials {
+    display: flex;
+    flex-wrap: wrap;
+    margin-inline-start: calc(var(--s-3) * -1);
+  }
+  .v4-foot__social {
+    display: grid;
+    place-items: center;
+    inline-size: var(--tap);
+    block-size: var(--tap);
+    border-radius: var(--r-md);
+    transition:
+      background-color var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease),
+      scale var(--t-fast) var(--ease);
+  }
+  .v4-foot__social svg {
+    inline-size: 18px;
+    block-size: 18px;
+    fill: currentColor;
+  }
+  .v4-foot__social:active {
+    scale: 0.96;
+  }
+
+  @media (min-width: 700px) {
+    .v4-foot {
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      column-gap: var(--s-8);
+      margin-block-start: var(--s-24);
+    }
+    .v4-foot__year {
+      order: 0;
+      padding-block: 0;
+    }
+    .v4-foot__socials {
+      margin-inline: 0 calc(var(--s-3) * -1);
+    }
+  }
+  @media (hover: hover) {
+    .v4-foot__page:hover {
+      color: var(--fg);
+    }
+    .v4-foot__social:hover {
+      background: var(--bg-hover);
+      color: var(--fg);
+    }
+  }
+</style>
