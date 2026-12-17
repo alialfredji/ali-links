@@ -1,0 +1,62 @@
+---
+/** The last row of a list: a link to the rest. */
+interface Props {
+  label: string;
+  href: string;
+}
+const { label, href } = Astro.props;
+const external = href.startsWith('http');
+---
+
+<li>
+  <a
+    class="v1-more"
+    {href}
+    target={external ? '_blank' : undefined}
+    rel={external ? 'noopener noreferrer' : undefined}
+  >
+    {label}
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d={external ? 'M7 17 17 7M8 7h9v9' : 'M5 12h14M13 6l6 6-6 6'}
+      ></path>
+    </svg>
+  </a>
+</li>
+
+<style>
+  .v1-more {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    min-block-size: 56px;
+    border-radius: var(--r-sm);
+    font: 500 16px/24px var(--font-sans);
+  }
+  .v1-more svg {
+    inline-size: 20px;
+    block-size: 20px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.44;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    color: var(--fg-3);
+    transition:
+      translate var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease);
+  }
+  .v1-more:active {
+    opacity: 0.6;
+  }
+  @media (hover: hover) {
+    .v1-more:hover svg {
+      color: var(--fg);
+      translate: 3px 0;
+    }
+    .v1-more[target='_blank']:hover svg {
+      translate: 2px -2px;
+    }
+  }
+</style>

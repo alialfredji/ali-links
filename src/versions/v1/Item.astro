@@ -1,0 +1,312 @@
+---
+/**
+ * One row in a list: a name, an optional kind next to it, a meta fact on the
+ * right, one line of text under it, and optional actions. With `href` the
+ * whole row is the link; with `actions` the row holds its own links.
+ */
+interface Action {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  name: string;
+  kind?: string | undefined;
+  line?: string | undefined;
+  meta?: readonly string[] | undefined;
+  href?: string | undefined;
+  actions?: readonly Action[] | undefined;
+  /** A command people copy, shown with a Copy button. */
+  install?: string | undefined;
+  /** Where the meta sits on a phone. On desktop it is always top right. */
+  phoneMeta?: 'top' | 'line' | 'below' | 'actions';
+  /** Desktop: name left, line right, on one row. */
+  split?: boolean;
+}
+
+const {
+  name,
+  kind,
+  line,
+  meta = [],
+  href,
+  actions = [],
+  install,
+  phoneMeta = 'top',
+  split = false,
+} = Astro.props;
+
+const Tag = href ? 'a' : 'div';
+const external = Boolean(href?.startsWith('http'));
+---
+
+<li
+  class:list={[
+    'v1-item',
+    `v1-item--meta-${phoneMeta}`,
+    split && 'v1-item--split',
+  ]}
+>
+  <Tag
+    class="v1-item__body"
+    {href}
+    target={external ? '_blank' : undefined}
+    rel={external ? 'noopener noreferrer' : undefined}
+  >
+    <span class="v1-item__head">
+      <span class="v1-item__name">{name}</span>
+      {kind && <span class="v1-item__kind">{kind}</span>}
+    </span>
+    {
+      meta.length > 0 && (
+        <span class="v1-item__meta">
+          {meta.map((fact) => (
+            <span>{fact}</span>
+          ))}
+        </span>
+      )
+    }
+    {line && <span class="v1-item__line">{line}</span>}
+    {
+      install && (
+        <span class="v1-item__cmd">
+          <span class="v1-cmd">
+            <code>{install}</code>
+            <button type="button" class="v1-cmd__copy" data-v1-copy={install}>
+              <span data-v1-copy-label>Copy</span>
+              <span class="visually-hidden"> install command</span>
+            </button>
+          </span>
+        </span>
+      )
+    }
+    {
+      actions.length > 0 && (
+        <span class="v1-item__acts">
+          {actions.map((action) => (
+            <a
+              class="v1-item__act"
+              href={action.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {action.label}
+              <span class="visually-hidden"> {name}</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 17 17 7M8 7h9v9" />
+              </svg>
+            </a>
+          ))}
+        </span>
+      )
+    }
+  </Tag>
+</li>
+
+<script>
+  document
+    .querySelectorAll<HTMLButtonElement>('[data-v1-copy]')
+    .forEach((button) => {
+      const label = button.querySelector<HTMLElement>('[data-v1-copy-label]');
+      let reset = 0;
+
+      button.addEventListener('click', async () => {
+        const text = button.dataset.v1Copy ?? '';
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          // Clipboard blocked: select the command so it can be copied by hand.
+          const code = button.parentElement?.querySelector('code');
+          if (code) getSelection()?.selectAllChildren(code);
+          return;
+        }
+        if (!label) return;
+        label.textContent = 'Copied';
+        window.clearTimeout(reset);
+        reset = window.setTimeout(() => (label.textContent = 'Copy'), 1600);
+      });
+    });
+</script>
+
+<style>
+  .v1-item__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'head meta'
+      'line line'
+      'cmd cmd'
+      'acts acts';
+    column-gap: var(--s-4);
+    align-items: baseline;
+    padding-block: var(--s-4);
+    border-radius: var(--r-sm);
+  }
+
+  .v1-item__head {
+    grid-area: head;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--s-2);
+    min-inline-size: 0;
+  }
+  .v1-item__name {
+    font: 500 17px/24px var(--font-sans);
+    text-wrap: balance;
+  }
+  .v1-item__kind {
+    color: var(--fg-2);
+    font: 400 15px/24px var(--font-sans);
+  }
+
+  .v1-item__meta {
+    grid-area: meta;
+    display: flex;
+    gap: var(--s-3);
+    color: var(--fg-2);
+    font: var(--t-small);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .v1-item__line {
+    grid-area: line;
+    margin-block-start: 2px;
+    color: var(--fg-2);
+    font: var(--t-body);
+    text-wrap: pretty;
+  }
+
+  /* ---------- command with a Copy button ---------- */
+
+  .v1-item__cmd {
+    grid-area: cmd;
+    min-inline-size: 0;
+    margin-block-start: var(--s-3);
+  }
+  .v1-cmd {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    max-inline-size: 100%;
+    padding-inline-start: var(--s-4);
+    border-radius: var(--r-md);
+    background: var(--bg-subtle);
+  }
+  .v1-cmd code {
+    min-inline-size: 0;
+    padding-block: 14px;
+    font: 14px/20px var(--font-mono);
+  }
+  .v1-cmd__copy {
+    flex: none;
+    min-inline-size: 76px;
+    min-block-size: var(--tap);
+    margin: 2px;
+    padding-inline: var(--s-3);
+    border-radius: 10px;
+    font: var(--t-ui);
+    transition: background-color var(--t-fast) var(--ease);
+  }
+  .v1-cmd__copy:active {
+    background: var(--bg-hover);
+  }
+
+  /* ---------- actions ---------- */
+
+  .v1-item__acts {
+    grid-area: acts;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--s-5);
+    margin-block: var(--s-1) calc(var(--s-3) * -1);
+  }
+  .v1-item__act {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-1);
+    min-block-size: var(--tap);
+    border-radius: var(--r-sm);
+    font: var(--t-ui);
+  }
+  .v1-item__act svg {
+    inline-size: 16px;
+    block-size: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    color: var(--fg-3);
+    transition:
+      translate var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease);
+  }
+
+  a.v1-item__body:active,
+  .v1-item__act:active {
+    opacity: 0.6;
+  }
+
+  @media (hover: hover) {
+    a.v1-item__body:hover .v1-item__name,
+    .v1-item__act:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 3px;
+    }
+    .v1-item__act:hover svg {
+      color: var(--fg);
+      translate: 2px -2px;
+    }
+    .v1-cmd__copy:hover {
+      background: var(--bg-hover);
+    }
+  }
+
+  /* ---------- phone: where the meta goes ---------- */
+
+  @media (max-width: 639px) {
+    .v1-item--meta-line .v1-item__body {
+      grid-template-areas:
+        'head head'
+        'line meta'
+        'cmd cmd'
+        'acts acts';
+    }
+    .v1-item--meta-below .v1-item__body {
+      grid-template-areas:
+        'head head'
+        'line line'
+        'meta meta'
+        'acts acts';
+    }
+    .v1-item--meta-below .v1-item__meta {
+      margin-block-start: var(--s-1);
+    }
+    .v1-item--meta-actions .v1-item__body {
+      grid-template-areas:
+        'head head'
+        'line line'
+        'cmd cmd'
+        'acts meta';
+    }
+    .v1-item--meta-actions .v1-item__meta {
+      align-self: center;
+      margin-block: var(--s-1) calc(var(--s-3) * -1);
+    }
+  }
+
+  /* ---------- desktop: name left, line right ---------- */
+
+  @media (min-width: 640px) {
+    .v1-item--split .v1-item__body {
+      grid-template-columns: 220px minmax(0, 1fr);
+      grid-template-areas: 'head line';
+    }
+    .v1-item--split .v1-item__line {
+      margin-block-start: 0;
+    }
+  }
+</style>
