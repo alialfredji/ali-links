@@ -1,12 +1,12 @@
 ---
 /**
  * Version 7, "Index". The frame every v7 page shares: a quiet top line with
- * the name and three links, the content, and a newsletter footer.
+ * the name and its links, the content, and a newsletter footer.
  */
 import ThemeToggle from '../../components/ThemeToggle.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { withBase } from '../../lib/paths';
-import { links, newsletter, person } from '../content';
+import { links, newsletter, person, shop, workWithMe } from '../content';
 import ProtoBar from '../ProtoBar.astro';
 
 interface Props {
@@ -14,7 +14,7 @@ interface Props {
   description: string;
   /** Path below the site root, e.g. "/v7/about/". */
   path: string;
-  current?: 'index' | 'notes' | 'about';
+  current?: 'index' | 'notes' | 'about' | 'shop';
   /** Pages with their own subscribe line hide the footer one. */
   newsletter?: boolean;
 }
@@ -31,6 +31,14 @@ const nav = [
   { id: 'index', label: 'Index', href: withBase('/v7/', base) },
   { id: 'notes', label: 'Notes', href: withBase('/v7/notes/', base) },
   { id: 'about', label: 'About', href: withBase('/v7/about/', base) },
+  // Wider screens only: on a phone the top line has no room, so Shop lives in
+  // the footer there.
+  {
+    id: 'shop',
+    label: shop.title,
+    href: withBase('/v7/shop/', base),
+    wide: true,
+  },
 ] as const;
 ---
 
@@ -42,6 +50,7 @@ const nav = [
         {
           nav.map((item) => (
             <a
+              class:list={['wide' in item && 'v7-head__wide']}
               href={item.href}
               aria-current={current === item.id ? 'page' : undefined}
             >
@@ -78,9 +87,8 @@ const nav = [
       }
       <p class="v7-foot__links">
         <a href={links.email}>Email</a>
-        <a href={links.call} target="_blank" rel="noopener noreferrer"
-          >Book a call</a
-        >
+        <a href={withBase('/v7/work-with-me/', base)}>{workWithMe.title}</a>
+        <a href={withBase('/v7/shop/', base)}>{shop.title}</a>
         <a href={links.studio} target="_blank" rel="noopener noreferrer">ZAYL</a
         >
       </p>
@@ -142,6 +150,14 @@ const nav = [
   }
   .v7-head__nav a[aria-current='page'] {
     color: var(--fg);
+  }
+  .v7-head__nav a.v7-head__wide {
+    display: none;
+  }
+  @media (min-width: 480px) {
+    .v7-head__nav a.v7-head__wide {
+      display: inline-flex;
+    }
   }
   @media (min-width: 600px) {
     .v7-head__nav a {

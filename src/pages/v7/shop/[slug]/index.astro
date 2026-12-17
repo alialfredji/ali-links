@@ -1,0 +1,333 @@
+---
+/**
+ * One shop item, laid out like a project page: its colour plate, the facts
+ * on the left, the line and the action, then what is inside and the project
+ * it was made from. Nothing is for sale, so the buy button is disabled.
+ */
+import type { GetStaticPaths } from 'astro';
+import { withBase } from '../../../../lib/paths';
+import {
+  links,
+  shop,
+  showcase,
+  type ShopItem,
+} from '../../../../versions/content';
+import Btn from '../../../../versions/v7/Btn.astro';
+import Layout from '../../../../versions/v7/Layout.astro';
+import ProjectCard from '../../../../versions/v7/ProjectCard.astro';
+
+export const getStaticPaths = (() =>
+  (shop.items as ShopItem[]).map((item) => ({
+    params: { slug: item.slug },
+    props: { item },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  item: ShopItem;
+}
+
+const { item } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const project = item.from
+  ? showcase.find((p) => p.slug === item.from)
+  : undefined;
+
+// The only labels not in content.ts: "Kind" (as on the project pages) and "Price".
+const facts = [
+  { label: 'Kind', value: item.kind },
+  { label: 'Price', value: item.price },
+];
+---
+
+<Layout
+  title={item.name}
+  description={item.line}
+  path={`/v7/shop/${item.slug}/`}
+  current="shop"
+  newsletter={!item.free}
+>
+  <a class="v7-back" href={withBase('/v7/shop/', base)}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"
+      ><path d="M19 12H5M11 6l-6 6 6 6"></path></svg
+    >
+    {shop.back}
+  </a>
+
+  <div class="v7-plate" style={`background: var(--case-${item.tone})`}>
+    <h1 class="v7-plate__name">{item.name}</h1>
+  </div>
+
+  <div class="v7-item">
+    <div class="v7-item__intro">
+      <p class="v7-item__line">{item.line}</p>
+
+      <div class="v7-buy">
+        {
+          item.free ? (
+            <Btn
+              href={links.subscribe}
+              ink
+              arrow="out"
+              aria-describedby="v7-buy-note"
+            >
+              {shop.freeLabel}
+            </Btn>
+          ) : (
+            <Btn disabled ink aria-describedby="v7-buy-note">
+              {`${shop.buyLabel} ${item.price}`}
+            </Btn>
+          )
+        }
+        <p class="v7-buy__note" id="v7-buy-note">
+          {item.free ? shop.freeNote : shop.notYet}
+        </p>
+      </div>
+    </div>
+
+    <dl class="v7-facts">
+      {
+        facts.map((f) => (
+          <div>
+            <dt>{f.label}</dt>
+            <dd>{f.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <div class="v7-item__main">
+      <section class="v7-sec" aria-labelledby="v7-inside">
+        <h2 class="v7-sec__title" id="v7-inside">
+          {shop.insideTitle}
+          <sup>{item.inside.length}</sup>
+        </h2>
+        <ol class="v7-inside">
+          {
+            item.inside.map((line, i) => (
+              <li>
+                <span class="v7-inside__num">{i + 1}</span>
+                <span class="v7-inside__text">{line}</span>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      {
+        project && (
+          <section class="v7-sec" aria-labelledby="v7-from">
+            <h2 class="v7-sec__title" id="v7-from">
+              {shop.fromTitle}
+            </h2>
+            <ProjectCard {project} />
+          </section>
+        )
+      }
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .v7-back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-block-size: var(--tap);
+    margin-block: var(--s-2) var(--s-4);
+    color: var(--fg-2);
+    font: var(--t-ui);
+    transition: color var(--t-fast) var(--ease);
+  }
+  .v7-back svg {
+    inline-size: 16px;
+    block-size: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: translate var(--t-fast) var(--ease);
+  }
+  @media (hover: hover) {
+    .v7-back:hover {
+      color: var(--fg);
+    }
+    .v7-back:hover svg {
+      translate: -3px 0;
+    }
+  }
+  .v7-back:focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
+  }
+
+  .v7-plate {
+    display: grid;
+    place-items: center;
+    min-block-size: 180px;
+    padding: var(--s-8) var(--s-5);
+    border-radius: var(--r-xl);
+    color: var(--fg);
+    text-align: center;
+  }
+  .v7-plate__name {
+    max-inline-size: 16ch;
+    font: var(--t-hero);
+    letter-spacing: var(--track-head);
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .v7-plate__name {
+      animation: v7-rise 700ms var(--ease-out) both;
+    }
+  }
+  @keyframes v7-rise {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
+
+  .v7-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-8);
+    margin-block-start: var(--s-8);
+  }
+  .v7-item__intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-5);
+  }
+  .v7-item__line {
+    max-inline-size: 36rem;
+    font: var(--t-lead);
+    font-weight: 500;
+    letter-spacing: var(--track-head);
+    text-wrap: pretty;
+  }
+  .v7-buy {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-2);
+  }
+  .v7-buy__note {
+    max-inline-size: 36rem;
+    color: var(--fg-3);
+    font: var(--t-small);
+    text-wrap: pretty;
+  }
+
+  .v7-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-4);
+    margin: 0;
+  }
+  .v7-facts div {
+    display: grid;
+    gap: 2px;
+    padding-block-start: var(--s-3);
+    border-block-start: 1px solid var(--border);
+  }
+  .v7-facts dt {
+    color: var(--fg-3);
+    font: var(--t-small);
+  }
+  .v7-facts dd {
+    margin: 0;
+    font: 500 16px/24px var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .v7-item__main {
+    display: grid;
+    gap: var(--s-12);
+    min-inline-size: 0;
+  }
+  .v7-sec {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-4);
+  }
+  .v7-sec__title {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-2);
+    padding-block-start: var(--s-4);
+    border-block-start: 1px solid var(--fg);
+    font: var(--t-h1);
+    letter-spacing: var(--track-head);
+  }
+  .v7-sec__title sup {
+    color: var(--fg-3);
+    font: 500 14px/20px var(--font-sans);
+    vertical-align: 0;
+  }
+
+  .v7-inside {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .v7-inside li {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--s-3);
+    padding-block: 14px;
+    border-block-start: 1px solid var(--border);
+  }
+  .v7-inside__num {
+    color: var(--fg-3);
+    font: var(--t-small);
+    font-variant-numeric: tabular-nums;
+  }
+  .v7-inside__text {
+    font: 500 17px/24px var(--font-sans);
+    letter-spacing: var(--track-head);
+    text-wrap: pretty;
+  }
+
+  @media (min-width: 960px) {
+    .v7-plate {
+      min-block-size: 320px;
+    }
+    .v7-item {
+      grid-template-columns: minmax(180px, 3fr) 9fr;
+      column-gap: var(--s-8);
+      row-gap: var(--s-12);
+      margin-block-start: var(--s-10);
+    }
+    .v7-item__intro {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .v7-item__main {
+      grid-column: 2;
+      grid-row: 2;
+    }
+    .v7-facts {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      position: sticky;
+      inset-block-start: var(--s-6);
+      align-self: start;
+      grid-template-columns: 1fr;
+    }
+    .v7-inside li {
+      grid-template-columns: 112px minmax(0, 1fr);
+      gap: var(--s-6);
+    }
+    .v7-inside__num {
+      font-size: 15px;
+    }
+    .v7-inside__text {
+      font-size: 18px;
+    }
+    .v7-item__main :global(.v7-pcard) {
+      max-inline-size: 30rem;
+    }
+  }
+</style>

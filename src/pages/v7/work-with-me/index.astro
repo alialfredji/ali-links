@@ -1,0 +1,249 @@
+---
+/**
+ * Every way to work with Ali, grouped by status the way the index groups by
+ * year. The studio is open and carries the page's one ink button. The rest
+ * are concepts for later, so they sit lower and quieter, with a plain link.
+ */
+import { workWithMe, type Offer } from '../../../versions/content';
+import Btn from '../../../versions/v7/Btn.astro';
+import Group from '../../../versions/v7/Group.astro';
+import Layout from '../../../versions/v7/Layout.astro';
+import PageHead from '../../../versions/v7/PageHead.astro';
+
+const offers: Offer[] = workWithMe.offers;
+const open = offers.filter((o) => o.status === 'open');
+const later = offers.filter((o) => o.status === 'later');
+---
+
+<Layout
+  title={workWithMe.title}
+  description={workWithMe.lead}
+  path="/v7/work-with-me/"
+>
+  <PageHead
+    concept={workWithMe.concept}
+    muted={`${workWithMe.title}.`}
+    headline={workWithMe.headline}
+    lead={workWithMe.lead}
+  />
+
+  <div class="v7-wwm">
+    {
+      open.length > 0 && (
+        <Group
+          id="offers-open"
+          title={open[0]!.statusLabel}
+          count={open.length}
+        >
+          {open.map((o) => (
+            <article class="v7-open" aria-labelledby={`offer-${o.id}`}>
+              <h3 class="v7-open__name" id={`offer-${o.id}`}>
+                {o.name}
+              </h3>
+              <p class="v7-open__for">{o.for}</p>
+              <p class="v7-open__body">{o.body}</p>
+              <div class="v7-open__actions">
+                <Btn href={o.cta.href} ink arrow="out">
+                  {o.cta.label}
+                </Btn>
+                {o.secondary && (
+                  <Btn href={o.secondary.href} arrow="out">
+                    {o.secondary.label}
+                  </Btn>
+                )}
+              </div>
+            </article>
+          ))}
+        </Group>
+      )
+    }
+
+    {
+      later.length > 0 && (
+        <Group
+          id="offers-later"
+          title={later[0]!.statusLabel}
+          count={later.length}
+        >
+          <ol class="v7-later">
+            {later.map((o) => (
+              <li class="v7-later__item">
+                <div class="v7-later__head">
+                  <h3 class="v7-later__name">{o.name}</h3>
+                  <p class="v7-later__for">{o.for}</p>
+                </div>
+                <div class="v7-later__text">
+                  <p class="v7-later__body">{o.body}</p>
+                  <a
+                    class="v7-later__link"
+                    href={o.cta.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {o.cta.label}
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M7 17 17 7M8 7h9v9" />
+                    </svg>
+                  </a>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </Group>
+      )
+    }
+
+    <section class="v7-help" aria-labelledby="v7-help">
+      <h2 class="v7-help__title" id="v7-help">{workWithMe.help}</h2>
+      <Btn href={workWithMe.helpCta.href} arrow="next">
+        {workWithMe.helpCta.label}
+      </Btn>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .v7-wwm {
+    display: grid;
+    gap: var(--s-16);
+  }
+
+  /* ---------- open: the studio ---------- */
+  .v7-open {
+    display: grid;
+    gap: var(--s-3);
+    max-inline-size: 40rem;
+  }
+  .v7-open__name {
+    margin: 0;
+    font: var(--t-h1);
+    letter-spacing: var(--track-head);
+    text-wrap: balance;
+  }
+  .v7-open__for {
+    color: var(--fg-2);
+    font: var(--t-ui);
+  }
+  .v7-open__body {
+    font: var(--t-lead);
+    text-wrap: pretty;
+  }
+  .v7-open__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin-block-start: var(--s-3);
+  }
+
+  /* ---------- later: quieter rows ---------- */
+  .v7-later {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .v7-later__item {
+    display: grid;
+    gap: var(--s-2);
+    padding-block: var(--s-4) var(--s-3);
+  }
+  .v7-later__item + .v7-later__item {
+    border-block-start: 1px solid var(--border);
+  }
+  .v7-later__head,
+  .v7-later__text {
+    display: grid;
+    gap: 2px;
+    align-content: start;
+  }
+  .v7-later__name {
+    margin: 0;
+    color: var(--fg-2);
+    font: 500 17px/24px var(--font-sans);
+    letter-spacing: var(--track-head);
+  }
+  .v7-later__for {
+    color: var(--fg-3);
+    font: var(--t-small);
+    text-wrap: pretty;
+  }
+  .v7-later__body {
+    max-inline-size: 36rem;
+    color: var(--fg-2);
+    font: 400 15px/22px var(--font-sans);
+    text-wrap: pretty;
+  }
+  .v7-later__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-1);
+    justify-self: start;
+    min-block-size: var(--tap);
+    color: var(--fg-2);
+    font: var(--t-ui);
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 4px;
+    transition:
+      color var(--t-fast) var(--ease),
+      text-decoration-color var(--t-fast) var(--ease);
+  }
+  .v7-later__link svg {
+    inline-size: 16px;
+    block-size: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .v7-later__link:focus-visible {
+    outline: none;
+    border-radius: var(--r-sm);
+    box-shadow: var(--focus);
+  }
+  @media (hover: hover) {
+    .v7-later__link:hover {
+      color: var(--fg);
+      text-decoration-color: currentColor;
+    }
+  }
+
+  /* ---------- help ---------- */
+  .v7-help {
+    display: grid;
+    gap: var(--s-5);
+    padding-block-start: var(--s-4);
+    border-block-start: 1px solid var(--fg);
+  }
+  .v7-help__title {
+    font: var(--t-display);
+    letter-spacing: var(--track-head);
+    text-wrap: balance;
+  }
+  .v7-help :global(.v7-btn) {
+    justify-self: start;
+  }
+
+  @media (min-width: 960px) {
+    .v7-wwm {
+      gap: var(--s-24);
+    }
+    .v7-open__name {
+      font: var(--t-title);
+    }
+    .v7-later__item {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: var(--s-6);
+      padding-block: var(--s-5) var(--s-4);
+    }
+    .v7-later__name {
+      font-size: 18px;
+    }
+    .v7-help {
+      grid-template-columns: minmax(180px, 3fr) 9fr;
+      column-gap: var(--s-8);
+      align-items: start;
+      padding-block-start: var(--s-5);
+    }
+  }
+</style>
