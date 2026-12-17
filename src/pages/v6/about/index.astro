@@ -3,6 +3,9 @@
 import { Picture } from 'astro:assets';
 import { profile } from '../../../config/profile';
 import { about } from '../../../versions/about';
+import { workWithMe } from '../../../versions/content';
+import { href } from '../../../versions/v6/data';
+import Icon from '../../../versions/v6/Icon.astro';
 import Shell from '../../../versions/v6/Shell.astro';
 import Subscribe from '../../../versions/v6/Subscribe.astro';
 
@@ -56,6 +59,10 @@ const { headline, intro, chapters, today, facts } = about;
       <section class="v6-today" aria-labelledby="v6-today">
         <h2 id="v6-today">{today.title}</h2>
         {today.body.map((p) => <p>{p}</p>)}
+        <a class="v6-today__work" href={href('/v6/work-with-me/')}>
+          {workWithMe.title}
+          <Icon name="arrow-right" size={16} />
+        </a>
       </section>
     </div>
 
@@ -171,6 +178,28 @@ const { headline, intro, chapters, today, facts } = about;
   .v6-today p:last-child,
   .v6-chapter__p:last-child {
     margin-block-end: 0;
+  }
+  .v6-today__work {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-block-size: 44px;
+    margin-block-start: var(--s-3);
+    font: var(--t-ui);
+    color: var(--fg);
+  }
+  .v6-today__work svg {
+    transition: transform var(--t-fast) var(--ease);
+  }
+  @media (hover: hover) {
+    .v6-today__work:hover svg {
+      transform: translateX(3px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .v6-today__work svg {
+      transition: none;
+    }
   }
 
   .v6-about__side {

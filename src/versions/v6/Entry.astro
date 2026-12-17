@@ -13,6 +13,8 @@ interface Props {
 }
 
 const { item } = Astro.props;
+/** Shipped lines from the log look like releases. */
+const look = item.kind === 'shipped' ? 'release' : item.kind;
 const tone = item.tone ? `var(--case-${item.tone})` : undefined;
 const project =
   item.kind === 'story'
@@ -22,7 +24,7 @@ const ext = item.external ? { target: '_blank', rel: 'noopener' } : {};
 ---
 
 <article
-  class={`v6-entry v6-entry--${item.kind}`}
+  class={`v6-entry v6-entry--${look}`}
   data-group={item.group}
   data-topics={item.topics?.join('|')}
   style={tone ? `--v6-tone: ${tone}` : undefined}
@@ -44,7 +46,7 @@ const ext = item.external ? { target: '_blank', rel: 'noopener' } : {};
     )
   }
   {
-    item.kind === 'release' && (
+    look === 'release' && (
       <span class="v6-entry__mark" aria-hidden="true">
         <Icon name="release" size={20} />
       </span>
@@ -52,7 +54,11 @@ const ext = item.external ? { target: '_blank', rel: 'noopener' } : {};
   }
   <div class="v6-entry__body">
     <p class="v6-when">
-      {item.kind !== 'release' && <Icon name={item.kind} size={16} />}
+      {
+        item.kind !== 'release' && item.kind !== 'shipped' && (
+          <Icon name={item.kind} size={16} />
+        )
+      }
       <span class="v6-when__kind">{kindLabel[item.kind]}</span>
       <time datetime={isoDay(item.date)}>{day(item.date)}</time>
       {
