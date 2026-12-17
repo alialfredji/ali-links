@@ -518,33 +518,69 @@ async function buildPrompt({ ask, kind, project, voice, sessions }) {
     '## Sources',
     '',
   ];
-  if (voice.length) {
+  // The server reads every source itself and pastes it in. Claude gets no
+  // tools at all, so text inside a voice note or session can't make it read
+  // other files or run commands.
+  for (const v of voice) {
+    const text = await fs.readFile(v.full, 'utf8');
     job.push(
-      'Voice notes (read each with the Read tool; use the file name as `ref`):',
+      sourceBlock(
+        { type: 'voice note', ref: v.file, title: v.title, date: v.date },
+        text,
+      ),
       '',
     );
-    for (const v of voice)
-      job.push(
-        `- ${v.full}`,
-        `  file name: ${v.file}`,
-        `  title: ${v.title}`,
-        `  date: ${v.date}`,
-      );
-    job.push('');
   }
-  if (sessions.length) {
-    job.push(
-      'Coding sessions (read each with `convos show <id> --format digest --transcript`; use the id as `ref`):',
-      '',
-    );
-    for (const s of sessions) job.push(`- ${s}`);
-    job.push('');
+  for (const id of sessions) {
+    if (!SESSION_ID.test(id)) throw bad('That session id is not valid.');
+    let text;
+    try {
+      ({ stdout: text } = await run(
+        'convos',
+        ['show', id, '--format', 'digest', '--transcript'],
+        { timeout: 60_000 },
+      ));
+    } catch {
+      throw new Error(`Could not read session ${id} with convos.`);
+    }
+    job.push(sourceBlock({ type: 'session', ref: id }, text), '');
   }
   job.push(
-    'Now read the sources and reply with the complete Markdown file only.',
+    'Now write the note from these sources and reply with the complete Markdown file only.',
   );
   parts.push(job.join('\n'));
   return parts.join('\n\n---\n\n');
+}
+
+const MAX_SOURCE = 60_000;
+
+/** One source, fenced as untrusted data. Text inside can't close the fence. */
+function sourceBlock(meta, text) {
+  const attrs = Object.entries(meta)
+    .filter(([, v]) => v)
+    .map(([k, v]) => `${k}="${String(v).replace(/["\n]/g, ' ')}"`)
+    .join(' ');
+  let body = String(text || '').replace(/<\/?source\b/gi, '&lt;source');
+  if (body.length > MAX_SOURCE)
+    body = body.slice(0, MAX_SOURCE) + '\n[cut: the source was longer]';
+  return `<source ${attrs}>\n${body}\n</source>`;
+}
+
+/** Strings that look like keys or tokens. A draft containing one is not saved. */
+const SECRET_PATTERNS = [
+  /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
+  /\bAKIA[0-9A-Z]{16}\b/,
+  /\bgh[pousr]_[A-Za-z0-9]{30,}/,
+  /\bgithub_pat_[A-Za-z0-9_]{20,}/,
+  /\bsk-(?:ant-)?[A-Za-z0-9_-]{20,}/,
+  /\bxox[abprs]-[A-Za-z0-9-]{10,}/,
+  /\bAIza[0-9A-Za-z_-]{35}\b/,
+  /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/,
+  /\b(?:password|passwd|secret|api[_-]?key|token)\s*[:=]\s*\S{8,}/i,
+];
+
+function looksSecret(text) {
+  return SECRET_PATTERNS.some((re) => re.test(text));
 }
 
 /** Pull the Markdown file out of Claude's final message. */
@@ -583,19 +619,14 @@ async function runJob(job, input) {
     'json',
     '--permission-mode',
     'dontAsk',
+    // No tools at all: the sources are already in the prompt.
     '--tools',
-    'Read,Grep,Glob,Bash',
-    '--allowedTools',
-    'Read,Grep,Glob,Bash(convos search:*),Bash(convos show:*)',
-    '--disallowedTools',
-    'Write,Edit,NotebookEdit,WebFetch,WebSearch',
-    // Skip user hooks and plugins (they rewrite tool output) and MCP servers.
+    '',
+    // Skip user hooks and plugins and MCP servers.
     '--setting-sources',
     'project,local',
     '--strict-mcp-config',
     '--no-session-persistence',
-    '--add-dir',
-    VOICE,
   ];
   let stdout;
   try {
@@ -634,6 +665,10 @@ async function runJob(job, input) {
   const md = extractMarkdown(result.result);
   if (!md)
     throw new Error('Claude answered without a Markdown file. Try again.');
+  if (looksSecret(md))
+    throw new Error(
+      'The draft contained something that looks like a password or key, so it was not saved.',
+    );
   let parsed;
   try {
     parsed = parseFile(md);
