@@ -4,14 +4,17 @@ import { profile } from '../../config/profile';
 import { withBase } from '../../lib/paths';
 import { getShortNotes } from '../../lib/notes';
 import { about, notesPage } from '../../versions/about';
-import { intro, links, person, work } from '../../versions/content';
+import { intro, links, person, work, workWithMe } from '../../versions/content';
 import Arrow from '../../versions/v3/Arrow.astro';
 import Layout from '../../versions/v3/Layout.astro';
+import LinkRow from '../../versions/v3/LinkRow.astro';
 import NoteRow from '../../versions/v3/NoteRow.astro';
 import { latestFact, showcase } from '../../versions/v3/projects';
 import Subscribe from '../../versions/v3/Subscribe.astro';
 
 const latestNotes = (await getShortNotes()).slice(0, 3);
+/* The first few projects; the full list lives on /v3/projects/. */
+const firstProjects = showcase.slice(0, 6);
 
 const base = import.meta.env.BASE_URL;
 
@@ -172,30 +175,28 @@ const closingMark = cut === -1 ? '' : closing.slice(cut + 2);
   <section class="v3-section">
     <div class="v3-wrap v3-split">
       <h2 class="v3-h2 v3-sticky v3-side-head muted">Projects.</h2>
-      <ul class="v3-rows v3-projects">
-        {
-          showcase.map((project) => (
-            <li>
-              <a
-                class="v3-prow"
-                href={withBase(`/v3/projects/${project.slug}/`, base)}
-              >
-                <h3 class="v3-prow__name">
-                  <span class="v3-hit">{project.name}</span>
-                </h3>
-                <p class="v3-prow__line">{project.line}</p>
-                <p class="v3-facts-line">
+      <div class="v3-list-col">
+        <ul class="v3-rows">
+          {
+            firstProjects.map((project) => (
+              <li>
+                <LinkRow
+                  href={withBase(`/v3/projects/${project.slug}/`, base)}
+                  name={project.name}
+                  line={project.line}
+                >
                   <span>{project.kind}</span>
                   {latestFact(project) && <span>{latestFact(project)}</span>}
-                </p>
-                <span class="v3-prow__arrow">
-                  <Arrow size={20} />
-                </span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
+                </LinkRow>
+              </li>
+            ))
+          }
+        </ul>
+        <a class="v3-link" href={withBase('/v3/projects/', base)}>
+          <span>All projects</span>
+          <Arrow />
+        </a>
+      </div>
     </div>
   </section>
 
@@ -209,18 +210,16 @@ const closingMark = cut === -1 ? '' : closing.slice(cut + 2);
         <div class="v3-actions">
           <a
             class="v3-btn v3-btn--primary"
-            href={links.call}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={withBase('/v3/work-with-me/', base)}
           >
-            Book a free 30-minute call
+            {workWithMe.title}
             <Arrow />
           </a>
           <a
             class="v3-btn v3-btn--secondary"
-            href={links.studio}
+            href={links.call}
             target="_blank"
-            rel="noopener noreferrer">See ZAYL</a
+            rel="noopener noreferrer">Book a free 30-minute call</a
           >
         </div>
         <a class="v3-link" href={withBase('/v3/work/', base)}>
@@ -362,45 +361,6 @@ const closingMark = cut === -1 ? '' : closing.slice(cut + 2);
     justify-self: stretch;
   }
 
-  /* ---------- projects ---------- */
-  .v3-prow {
-    position: relative;
-    display: grid;
-    gap: var(--s-2);
-    padding-block: var(--s-6);
-    padding-inline-end: var(--s-10);
-    border-radius: var(--r-md);
-  }
-  .v3-prow__name {
-    font: 600 24px/30px var(--font-sans);
-    letter-spacing: var(--track-head);
-  }
-  .v3-prow__line {
-    max-inline-size: 52ch;
-    color: var(--fg-2);
-    font: 400 17px/26px var(--font-sans);
-    text-wrap: pretty;
-  }
-  .v3-prow .v3-facts-line {
-    margin-block-start: var(--s-1);
-  }
-  .v3-prow__arrow {
-    position: absolute;
-    inset-block-start: calc(var(--s-6) + 5px);
-    inset-inline-end: 0;
-    display: grid;
-    color: var(--fg-3);
-    transition: color var(--t-fast) var(--ease);
-  }
-  @media (hover: hover) {
-    .v3-prow:hover .v3-prow__arrow {
-      color: var(--fg);
-    }
-    .v3-prow:hover .v3-arrow {
-      translate: 3px 0;
-    }
-  }
-
   /* ---------- work with me ---------- */
   .v3-work {
     display: grid;
@@ -446,24 +406,8 @@ const closingMark = cut === -1 ? '' : closing.slice(cut + 2);
     .v3-list-col {
       gap: var(--s-6);
     }
-    .v3-list-col .v3-rows > li:first-child :global(.v3-nrow),
-    .v3-projects > li:first-child .v3-prow {
+    .v3-list-col .v3-rows > li:first-child :global(.v3-nrow) {
       padding-block-start: 0;
-    }
-    .v3-projects > li:first-child .v3-prow__arrow {
-      inset-block-start: 9px;
-    }
-    .v3-prow {
-      padding-block: var(--s-8);
-    }
-    .v3-prow__name {
-      font: var(--t-title);
-    }
-    .v3-prow__line {
-      font: 400 18px/28px var(--font-sans);
-    }
-    .v3-prow__arrow {
-      inset-block-start: calc(var(--s-8) + 9px);
     }
     .v3-work {
       gap: var(--s-8);

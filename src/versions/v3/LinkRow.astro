@@ -1,0 +1,98 @@
+---
+/**
+ * One row in a list of things: a big name, its line, a few small facts and an
+ * arrow. The whole row is one link. Projects and shop items both use it. The
+ * facts go in the default slot, one <span> each.
+ */
+import Arrow from './Arrow.astro';
+
+interface Props {
+  href: string;
+  name: string;
+  line: string;
+  level?: 2 | 3;
+}
+
+const { href, name, line, level = 3 } = Astro.props;
+const Heading = level === 2 ? 'h2' : 'h3';
+---
+
+<a class="v3-prow" href={href}>
+  <Heading class="v3-prow__name">
+    <span class="v3-hit">{name}</span>
+  </Heading>
+  <p class="v3-prow__line">{line}</p>
+  {
+    Astro.slots.has('default') && (
+      <p class="v3-facts-line">
+        <slot />
+      </p>
+    )
+  }
+  <span class="v3-prow__arrow">
+    <Arrow size={20} />
+  </span>
+</a>
+
+<style>
+  .v3-prow {
+    position: relative;
+    display: grid;
+    gap: var(--s-2);
+    padding-block: var(--s-6);
+    padding-inline-end: var(--s-10);
+    border-radius: var(--r-md);
+  }
+  .v3-prow__name {
+    font: 600 24px/30px var(--font-sans);
+    letter-spacing: var(--track-head);
+    text-wrap: balance;
+  }
+  .v3-prow__line {
+    max-inline-size: 52ch;
+    color: var(--fg-2);
+    font: 400 17px/26px var(--font-sans);
+    text-wrap: pretty;
+  }
+  .v3-prow .v3-facts-line {
+    margin-block-start: var(--s-1);
+  }
+  .v3-prow__arrow {
+    position: absolute;
+    inset-block-start: calc(var(--s-6) + 5px);
+    inset-inline-end: 0;
+    display: grid;
+    color: var(--fg-3);
+    transition: color var(--t-fast) var(--ease);
+  }
+  @media (hover: hover) {
+    .v3-prow:hover .v3-prow__arrow {
+      color: var(--fg);
+    }
+    .v3-prow:hover :global(.v3-arrow) {
+      translate: 3px 0;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .v3-prow {
+      padding-block: var(--s-8);
+    }
+    .v3-prow__name {
+      font: var(--t-title);
+    }
+    .v3-prow__line {
+      font: 400 18px/28px var(--font-sans);
+    }
+    .v3-prow__arrow {
+      inset-block-start: calc(var(--s-8) + 9px);
+    }
+    /* Next to a side heading the first row starts flush with it. */
+    :global(li:first-child) > .v3-prow {
+      padding-block-start: 0;
+    }
+    :global(li:first-child) > .v3-prow .v3-prow__arrow {
+      inset-block-start: 9px;
+    }
+  }
+</style>

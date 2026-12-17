@@ -1,13 +1,15 @@
 ---
+import { withBase } from '../../../lib/paths';
 import {
   links,
   live,
   showcase,
   ventures,
   work,
+  workWithMe,
 } from '../../../versions/content';
 import Arrow from '../../../versions/v3/Arrow.astro';
-import { leadAndRest, shortDate } from '../../../versions/v3/format';
+import { shortDate } from '../../../versions/v3/format';
 import Layout from '../../../versions/v3/Layout.astro';
 
 interface LiveProject {
@@ -44,8 +46,7 @@ const built = [
   })),
 ];
 
-/* A non-breaking hyphen keeps "30-minute" on one line in the big headline. */
-const [callLead, callRest] = leadAndRest(work.call.replaceAll('-', '\u2011'));
+const base = import.meta.env.BASE_URL;
 ---
 
 <Layout
@@ -100,20 +101,21 @@ const [callLead, callRest] = leadAndRest(work.call.replaceAll('-', '\u2011'));
 
   <section class="v3-section">
     <div class="v3-wrap v3-split">
-      <h2 class="v3-h2 v3-h2--split">
-        <span class="muted">{callLead}</span>{' '}<span>{callRest}</span>
-      </h2>
+      <h2 class="v3-h2">{workWithMe.headline}</h2>
       <div class="v3-right v3-actions v3-call">
         <a
           class="v3-btn v3-btn--primary"
-          href={links.call}
-          target="_blank"
-          rel="noopener noreferrer"
+          href={withBase('/v3/work-with-me/', base)}
         >
-          Book a free 30-minute call
+          {workWithMe.title}
           <Arrow />
         </a>
-        <a class="v3-btn v3-btn--secondary" href={links.email}>Email me</a>
+        <a
+          class="v3-btn v3-btn--secondary"
+          href={links.call}
+          target="_blank"
+          rel="noopener noreferrer">Book a free 30-minute call</a
+        >
       </div>
     </div>
   </section>
@@ -243,7 +245,7 @@ const [callLead, callRest] = leadAndRest(work.call.replaceAll('-', '\u2011'));
       inset-block-start: 9px;
     }
     .v3-call {
-      margin-block-start: var(--s-10);
+      margin-block-start: 0;
     }
   }
 </style>

@@ -1,0 +1,134 @@
+---
+/**
+ * The shop concept. Two lists in the story layout: what is free for
+ * subscribers, then what costs a little. Every row opens the item's page.
+ */
+import { withBase } from '../../../lib/paths';
+import { links, shop } from '../../../versions/content';
+import Arrow from '../../../versions/v3/Arrow.astro';
+import ConceptNote from '../../../versions/v3/ConceptNote.astro';
+import Layout from '../../../versions/v3/Layout.astro';
+import LinkRow from '../../../versions/v3/LinkRow.astro';
+
+const base = import.meta.env.BASE_URL;
+const groups = [
+  {
+    id: 'v3-free',
+    title: shop.freeTitle,
+    lead: shop.freeLead,
+    items: shop.items.filter((item) => item.free),
+  },
+  {
+    id: 'v3-paid',
+    title: shop.paidTitle,
+    lead: shop.paidLead,
+    items: shop.items.filter((item) => !item.free),
+  },
+];
+---
+
+<Layout
+  title={`${shop.title} by Ali Alfredji`}
+  description={shop.lead}
+  path="/v3/shop/"
+  current="shop"
+>
+  <section class="v3-top">
+    <div class="v3-wrap v3-split">
+      <div class="v3-top__head">
+        <ConceptNote text={shop.concept} />
+        <h1 class="v3-hero">
+          <span class="muted">{shop.title}.</span>{' '}{shop.headline}
+        </h1>
+      </div>
+      <p class="v3-right v3-lead v3-top__lead">{shop.lead}</p>
+    </div>
+  </section>
+
+  {
+    groups.map((group, index) => (
+      <section class="v3-section" aria-labelledby={group.id}>
+        <div class="v3-wrap v3-split">
+          <h2 class="v3-h2 v3-h2--split" id={group.id}>
+            <span class="muted">{group.title}.</span> <span>{group.lead}</span>
+          </h2>
+          <div class="v3-right v3-shop__list">
+            <ul class="v3-rows">
+              {group.items.map((item) => (
+                <li>
+                  <LinkRow
+                    href={withBase(`/v3/shop/${item.slug}/`, base)}
+                    name={item.name}
+                    line={item.line}
+                  >
+                    <span>{item.kind}</span>
+                    <span class="v3-shop__price">{item.price}</span>
+                  </LinkRow>
+                </li>
+              ))}
+            </ul>
+            {index === 0 && (
+              <a
+                class="v3-btn v3-btn--primary"
+                href={links.subscribe}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {shop.freeLabel}
+                <Arrow />
+              </a>
+            )}
+          </div>
+        </div>
+      </section>
+    ))
+  }
+</Layout>
+
+<style>
+  /* ---------- top ---------- */
+  .v3-top {
+    padding-block: var(--s-8) var(--s-16);
+  }
+  .v3-top__head {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-8);
+  }
+  .v3-top__lead {
+    margin-block-start: var(--s-6);
+  }
+
+  /* ---------- the two lists ---------- */
+  .v3-shop__list {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-6);
+    margin-block-start: var(--s-6);
+  }
+  .v3-shop__list > .v3-rows {
+    justify-self: stretch;
+  }
+  .v3-shop__price {
+    color: var(--fg);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (min-width: 900px) {
+    .v3-top {
+      padding-block: var(--s-16) var(--s-24);
+    }
+    .v3-top__head {
+      grid-column: 1 / -1;
+      gap: var(--s-12);
+    }
+    .v3-top__lead {
+      margin-block-start: var(--s-12);
+    }
+    .v3-shop__list {
+      gap: var(--s-8);
+      margin-block-start: var(--s-12);
+    }
+  }
+</style>
