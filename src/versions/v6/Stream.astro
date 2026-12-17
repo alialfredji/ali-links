@@ -1,0 +1,248 @@
+---
+/**
+ * The notebook: entries grouped by month, newest first, with a sliding
+ * segmented filter. The filter is wired to the URL hash so Back works.
+ */
+import { byMonth, type Item } from './data';
+import Entry from './Entry.astro';
+
+interface Props {
+  items: Item[];
+  /** Filter options after "All". `id` matches an entry's group or topic. */
+  filters: { id: string; label: string }[];
+  label: string;
+}
+
+const { items, filters, label } = Astro.props;
+const months = byMonth(items);
+const options = [{ id: 'all', label: 'All' }, ...filters];
+---
+
+<div class="v6-stream" data-v6-stream>
+  <div class="v6-seg" role="group" aria-label={label}>
+    {
+      options.map((o, i) => (
+        <button
+          type="button"
+          data-filter={o.id}
+          aria-pressed={i === 0 ? 'true' : 'false'}
+        >
+          {o.label}
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    months.map((m) => (
+      <section class="v6-month" aria-labelledby={`v6-m-${m.key}`}>
+        <h2 class="v6-month__title" id={`v6-m-${m.key}`}>
+          {m.month} <span>{m.year}</span>
+        </h2>
+        <div class="v6-month__items">
+          {m.items.map((item) => (
+            <Entry {item} />
+          ))}
+        </div>
+      </section>
+    ))
+  }
+</div>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  for (const stream of document.querySelectorAll<HTMLElement>(
+    '[data-v6-stream]',
+  )) {
+    const seg = stream.querySelector<HTMLElement>('.v6-seg')!;
+    const buttons = [
+      ...seg.querySelectorAll<HTMLButtonElement>('button[data-filter]'),
+    ];
+    const entries = [...stream.querySelectorAll<HTMLElement>('.v6-entry')];
+    const months = [...stream.querySelectorAll<HTMLElement>('.v6-month')];
+
+    // the kit's sliding thumb
+    const thumb = document.createElement('i');
+    thumb.className = 'v6-seg__thumb';
+    thumb.setAttribute('aria-hidden', 'true');
+    seg.prepend(thumb);
+    const place = (animate: boolean) => {
+      const on = buttons.find((b) => b.getAttribute('aria-pressed') === 'true');
+      if (!on) return;
+      if (!animate) thumb.style.transition = 'none';
+      thumb.style.width = `${on.offsetWidth}px`;
+      thumb.style.transform = `translateX(${on.offsetLeft - 3}px)`;
+      if (!animate) {
+        void thumb.offsetWidth;
+        thumb.style.transition = '';
+      }
+      seg.classList.add('is-live');
+    };
+
+    const matches = (el: HTMLElement, id: string) =>
+      id === 'all' ||
+      el.dataset.group === id ||
+      (el.dataset.topics ?? '').toLowerCase().split('|').includes(id);
+
+    const apply = (id: string, animate: boolean) => {
+      if (!buttons.some((b) => b.dataset.filter === id)) id = 'all';
+      buttons.forEach((b) =>
+        b.setAttribute('aria-pressed', String(b.dataset.filter === id)),
+      );
+      place(animate);
+      let n = 0;
+      for (const el of entries) {
+        const show = matches(el, id);
+        el.hidden = !show;
+        el.classList.remove('v6-in');
+        if (show && animate && !reduce.matches) {
+          el.style.animationDelay = `${Math.min(n++, 8) * 28}ms`;
+          void el.offsetWidth;
+          el.classList.add('v6-in');
+        }
+      }
+      for (const m of months) {
+        m.hidden = !m.querySelector('.v6-entry:not([hidden])');
+      }
+    };
+
+    const fromHash = () => decodeURIComponent(location.hash.slice(1)) || 'all';
+
+    seg.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>(
+        'button[data-filter]',
+      );
+      if (!b) return;
+      const id = b.dataset.filter!;
+      history.replaceState(
+        null,
+        '',
+        id === 'all' ? location.pathname : `#${id}`,
+      );
+      apply(id, true);
+    });
+    addEventListener('hashchange', () => apply(fromHash(), true));
+    addEventListener('resize', () => place(false));
+    apply(fromHash(), false);
+    document.fonts?.ready.then(() => place(false));
+  }
+</script>
+
+<style>
+  .v6-stream {
+    display: grid;
+    gap: var(--s-12);
+  }
+
+  /* the kit's segmented control */
+  .v6-seg {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    justify-self: start;
+    inline-size: 100%;
+    max-inline-size: 440px;
+    padding: 3px;
+    border-radius: var(--r-md);
+    background: var(--bg-hover);
+  }
+  .v6-seg button {
+    flex: 1;
+    min-block-size: 44px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    white-space: nowrap;
+    font: 500 14px/20px var(--font-sans);
+    color: var(--fg-2);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: color var(--t-fast) var(--ease);
+  }
+  .v6-seg button[aria-pressed='true'] {
+    background: var(--bg-subtle);
+    color: var(--fg);
+    box-shadow: var(--shadow-sm), var(--shadow-border);
+  }
+  .v6-seg.is-live button[aria-pressed='true'] {
+    background: none;
+    box-shadow: none;
+  }
+  .v6-seg button:active {
+    transform: scale(0.96);
+  }
+  .v6-seg :global(.v6-seg__thumb) {
+    position: absolute;
+    z-index: -1;
+    inset-block: 3px;
+    inset-inline-start: 0;
+    border-radius: 9px;
+    background: var(--bg-subtle);
+    box-shadow: var(--shadow-sm), var(--shadow-border);
+    pointer-events: none;
+    transition:
+      transform var(--t-med) var(--ease-out),
+      width var(--t-med) var(--ease-out);
+  }
+  @media (hover: hover) {
+    .v6-seg button:hover {
+      color: var(--fg);
+    }
+  }
+
+  .v6-month {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .v6-month[hidden] {
+    display: none;
+  }
+  .v6-month__title {
+    margin: 0;
+    font: 600 26px/1.15 var(--font-sans);
+    letter-spacing: -0.005em;
+    color: var(--fg);
+  }
+  .v6-month__title span {
+    color: var(--fg-3);
+  }
+  .v6-month__items {
+    display: grid;
+    gap: var(--s-10);
+  }
+  .v6-month__items > :global([hidden]) {
+    display: none;
+  }
+
+  .v6-stream :global(.v6-in) {
+    animation: v6-up 420ms var(--ease-out) both;
+  }
+  @keyframes v6-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+
+  @media (min-width: 760px) {
+    .v6-stream {
+      gap: var(--s-16);
+    }
+    .v6-month__title {
+      font-size: 32px;
+    }
+    .v6-month__items {
+      gap: var(--s-12);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .v6-seg :global(.v6-seg__thumb) {
+      transition: none;
+    }
+    .v6-stream :global(.v6-in) {
+      animation: none;
+    }
+  }
+</style>

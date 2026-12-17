@@ -1,0 +1,519 @@
+---
+/** Version 6, "Notebook". One project: live facts, ways to try it, its story. */
+import { render } from 'astro:content';
+import { getStory, notesFor } from '../../../lib/notes';
+import { projectPage } from '../../../versions/about';
+import { person, showcase } from '../../../versions/content';
+import type { ShowcaseProject } from '../../../data/showcase';
+import Building from '../../../versions/v6/Building.astro';
+import { fullDay, isoDay, liveFor, noteHref } from '../../../versions/v6/data';
+import Icon from '../../../versions/v6/Icon.astro';
+import Prose from '../../../versions/v6/Prose.astro';
+import Shell from '../../../versions/v6/Shell.astro';
+
+export function getStaticPaths() {
+  return showcase.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: ShowcaseProject;
+}
+
+const { project: p } = Astro.props as Props;
+const data = liveFor(p.repo);
+const story = await getStory(p.slug);
+const StoryContent = story ? (await render(story)).Content : undefined;
+const notes = await notesFor(p.slug);
+const releases = data?.releases ?? [];
+const fallback = p.why ?? data?.description ?? undefined;
+
+const facts = [
+  { label: 'Kind', value: p.kind },
+  data?.release && {
+    label: 'Latest release',
+    value: data.release.tag,
+    note: fullDay(data.release.date),
+  },
+  data?.createdAt && { label: 'Started', value: fullDay(data.createdAt) },
+  data?.pushedAt && { label: 'Last update', value: fullDay(data.pushedAt) },
+  data && data.stars > 0 && { label: 'Stars', value: String(data.stars) },
+].filter(Boolean) as { label: string; value: string; note?: string }[];
+
+const tries = [
+  p.url && {
+    label: new URL(p.url).host + new URL(p.url).pathname.replace(/\/$/, ''),
+    href: p.url,
+    icon: 'globe' as const,
+    primary: true,
+  },
+  p.repo && {
+    label: 'GitHub',
+    href: `https://github.com/${p.repo}`,
+    icon: 'arrow-up-right' as const,
+    primary: !p.url,
+  },
+  p.essay && {
+    label: 'Essay',
+    href: p.essay,
+    icon: 'arrow-up-right' as const,
+    primary: false,
+  },
+].filter(Boolean) as {
+  label: string;
+  href: string;
+  icon: 'globe' | 'arrow-up-right';
+  primary: boolean;
+}[];
+---
+
+<Shell
+  title={`${p.name}, ${person.name}`}
+  description={p.line}
+  path={`/v6/projects/${p.slug}/`}
+>
+  <div class="v6-proj" style={`--v6-tone: var(--case-${p.tone})`}>
+    <header class="v6-proj__head">
+      <span class="v6-proj__mark" aria-hidden="true">
+        {p.name.charAt(0).toUpperCase()}
+      </span>
+      <h1>{p.name}</h1>
+      <p class="v6-proj__line">{p.line}</p>
+
+      <div class="v6-proj__try">
+        {
+          p.install && (
+            <div class="v6-install">
+              <code>{p.install}</code>
+              <button
+                type="button"
+                class="v6-install__copy"
+                data-copy={p.install}
+                aria-label="Copy install command"
+              >
+                <span class="v6-install__icon">
+                  <Icon name="copy" size={16} />
+                </span>
+                <span class="v6-install__icon v6-install__icon--done">
+                  <Icon name="check" size={16} />
+                </span>
+                <span class="v6-install__label" data-label>
+                  Copy
+                </span>
+              </button>
+            </div>
+          )
+        }
+        <div class="v6-proj__links">
+          {
+            tries.map((t) => (
+              <a
+                class:list={['v6-try', t.primary && 'v6-try--primary']}
+                href={t.href}
+                target="_blank"
+                rel="noopener"
+              >
+                {t.label}
+                <Icon name="arrow-up-right" size={16} />
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </header>
+
+    <dl class="v6-facts">
+      {
+        facts.map((f) => (
+          <div>
+            <dt>{f.label}</dt>
+            <dd>
+              {f.value}
+              {f.note && <span>{f.note}</span>}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <div class="v6-proj__cols">
+      <section class="v6-proj__story" aria-labelledby="v6-story">
+        <h2 id="v6-story" class="v6-h2">
+          {projectPage.storyTitle}
+          {story?.draft && <span class="v6-draft">Draft</span>}
+        </h2>
+        {
+          StoryContent ? (
+            <Prose>
+              <StoryContent />
+            </Prose>
+          ) : fallback ? (
+            <Prose>
+              <p>{fallback}</p>
+            </Prose>
+          ) : null
+        }
+      </section>
+
+      <aside class="v6-proj__side">
+        {
+          releases.length > 0 && (
+            <section aria-labelledby="v6-log">
+              <h2 id="v6-log" class="v6-h3">
+                {projectPage.logTitle}
+              </h2>
+              <ul class="v6-log">
+                {releases.map((r, i) => (
+                  <li>
+                    <a href={r.url} target="_blank" rel="noopener">
+                      <span
+                        class:list={['v6-log__tag', i === 0 && 'is-latest']}
+                      >
+                        {r.tag}
+                      </span>
+                      <time datetime={isoDay(r.date)}>{fullDay(r.date)}</time>
+                      <Icon name="arrow-up-right" size={16} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+        {
+          notes.length > 0 && (
+            <section aria-labelledby="v6-about">
+              <h2 id="v6-about" class="v6-h3">
+                {projectPage.notesTitle}
+              </h2>
+              <ul class="v6-pnotes">
+                {notes.map((n) => (
+                  <li>
+                    <a href={noteHref(n)}>
+                      <span class="v6-pnotes__title">{n.data.title}</span>
+                      <span class="v6-pnotes__meta">
+                        <time datetime={isoDay(n.data.date)}>
+                          {fullDay(n.data.date)}
+                        </time>
+                        {n.draft && <span class="v6-draft">Draft</span>}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+        <Building title="Building" skip={p.slug} />
+      </aside>
+    </div>
+  </div>
+</Shell>
+
+<script>
+  for (const btn of document.querySelectorAll<HTMLButtonElement>(
+    '[data-copy]',
+  )) {
+    const label = btn.querySelector<HTMLElement>('[data-label]');
+    let timer = 0;
+    btn.addEventListener('click', async () => {
+      const text = btn.dataset.copy ?? '';
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const code = btn.parentElement?.querySelector('code');
+        if (code) getSelection()?.selectAllChildren(code);
+        return;
+      }
+      btn.dataset.done = '';
+      if (label) label.textContent = 'Copied';
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        delete btn.dataset.done;
+        if (label) label.textContent = 'Copy';
+      }, 1800);
+    });
+  }
+</script>
+
+<style>
+  .v6-proj {
+    padding-block-start: var(--s-6);
+  }
+
+  /* ---------- the project's own colour ---------- */
+  .v6-proj__head {
+    padding: var(--s-8) var(--s-5) var(--s-6);
+    border-radius: var(--r-xl);
+    background: var(--v6-tone);
+  }
+  .v6-proj__mark {
+    display: grid;
+    place-items: center;
+    inline-size: 56px;
+    block-size: 56px;
+    margin-block-end: var(--s-8);
+    border-radius: var(--r-lg);
+    background: var(--bg-subtle);
+    font: 600 24px/1 var(--font-sans);
+    color: var(--fg);
+    transform: rotate(-4deg);
+  }
+  .v6-proj__head h1 {
+    margin: 0;
+    font: var(--t-hero);
+    letter-spacing: -0.005em;
+    overflow-wrap: anywhere;
+  }
+  .v6-proj__line {
+    max-inline-size: 30em;
+    margin: var(--s-4) 0 0;
+    font: var(--t-lead);
+    color: color-mix(in srgb, var(--fg) 72%, transparent);
+    text-wrap: pretty;
+  }
+
+  .v6-proj__try {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-4);
+    margin-block-start: var(--s-10);
+  }
+  .v6-proj__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .v6-try {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-block-size: 48px;
+    padding: 0 18px;
+    border-radius: var(--r-lg);
+    background: color-mix(in srgb, var(--bg-subtle) 70%, transparent);
+    color: var(--fg);
+    font: var(--t-ui);
+    touch-action: manipulation;
+    transition:
+      opacity var(--t-fast) var(--ease),
+      background-color var(--t-fast) var(--ease);
+  }
+  .v6-try--primary {
+    background: var(--fg);
+    color: var(--bg);
+  }
+  .v6-try svg {
+    transition: transform var(--t-fast) var(--ease);
+  }
+  .v6-try:active {
+    transform: scale(0.96);
+  }
+
+  .v6-install {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-inline-size: 0;
+    max-inline-size: 520px;
+    min-block-size: 52px;
+    padding: 4px 4px 4px 16px;
+    border-radius: var(--r-lg);
+    background: var(--bg-subtle);
+  }
+  .v6-install code {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-x: auto;
+    white-space: nowrap;
+    font: 400 14px/20px var(--font-mono);
+    scrollbar-width: none;
+  }
+  .v6-install__copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    min-block-size: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--r-md);
+    background: var(--bg-hover);
+    color: var(--fg);
+    font: var(--t-ui);
+    touch-action: manipulation;
+  }
+  .v6-install__copy:active {
+    transform: scale(0.96);
+  }
+  .v6-install__icon {
+    display: grid;
+  }
+  .v6-install__icon--done,
+  .v6-install__copy[data-done] .v6-install__icon:not(.v6-install__icon--done) {
+    display: none;
+  }
+  .v6-install__copy[data-done] .v6-install__icon--done {
+    display: grid;
+    color: var(--green);
+  }
+
+  /* ---------- live facts ---------- */
+  .v6-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-6) var(--s-4);
+    margin: var(--s-10) 0 0;
+    padding: 0 var(--s-1);
+  }
+  .v6-facts dt {
+    font: var(--t-small);
+    color: var(--fg-3);
+  }
+  .v6-facts dd {
+    display: grid;
+    margin: 4px 0 0;
+    font: 500 16px/22px var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  .v6-facts dd span {
+    font: var(--t-small);
+    color: var(--fg-2);
+  }
+
+  /* ---------- story and side ---------- */
+  .v6-proj__cols {
+    display: grid;
+    gap: var(--s-16);
+    margin-block-start: var(--s-16);
+  }
+  .v6-h2 {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    margin: 0 0 var(--s-6);
+    font: 600 26px/1.2 var(--font-sans);
+    letter-spacing: -0.005em;
+  }
+  .v6-h3 {
+    margin: 0 0 var(--s-3);
+    font: 600 16px/22px var(--font-sans);
+  }
+  .v6-draft {
+    padding: 1px 8px;
+    border-radius: var(--r-pill);
+    background: var(--amber-soft);
+    color: var(--amber-text);
+    font: 500 12px/18px var(--font-sans);
+  }
+
+  .v6-proj__side {
+    display: grid;
+    align-content: start;
+    gap: var(--s-12);
+  }
+  .v6-log,
+  .v6-pnotes {
+    display: grid;
+    margin: 0 -10px;
+    padding: 0;
+    list-style: none;
+  }
+  .v6-log a {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--s-3);
+    min-block-size: 48px;
+    padding: 0 10px;
+    border-radius: var(--r-md);
+    font: var(--t-small);
+    color: var(--fg-3);
+    transition: background-color var(--t-fast) var(--ease);
+  }
+  .v6-log__tag {
+    padding: 2px 8px;
+    border-radius: var(--r-sm);
+    background: var(--bg-hover);
+    font: 500 13px/20px var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    color: var(--fg);
+  }
+  .v6-log__tag.is-latest {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .v6-pnotes a {
+    display: grid;
+    gap: 2px;
+    padding: 10px;
+    border-radius: var(--r-md);
+    transition: background-color var(--t-fast) var(--ease);
+  }
+  .v6-pnotes__title {
+    font: 500 16px/22px var(--font-sans);
+    color: var(--fg);
+  }
+  .v6-pnotes__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    font: var(--t-small);
+    color: var(--fg-3);
+  }
+
+  @media (min-width: 760px) {
+    .v6-proj {
+      padding-block-start: var(--s-10);
+    }
+    .v6-proj__head {
+      padding: var(--s-12) var(--s-12) var(--s-10);
+    }
+    .v6-proj__try {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      justify-content: start;
+      align-items: center;
+    }
+    .v6-install {
+      min-inline-size: 400px;
+    }
+    .v6-facts {
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      padding: 0 var(--s-12);
+    }
+  }
+  @media (min-width: 1040px) {
+    .v6-proj__cols {
+      grid-template-columns: minmax(0, 720px) 272px;
+      justify-content: space-between;
+      padding-inline: var(--s-12);
+    }
+    .v6-proj__side {
+      position: sticky;
+      inset-block-start: 92px;
+      align-self: start;
+    }
+  }
+
+  @media (hover: hover) {
+    .v6-try:hover {
+      opacity: 0.8;
+    }
+    .v6-try:hover svg {
+      transform: translate(2px, -2px);
+    }
+    .v6-install__copy:hover {
+      background: var(--bg-active);
+    }
+    .v6-log a:hover,
+    .v6-pnotes a:hover {
+      background: var(--bg-hover);
+    }
+    .v6-log a:hover {
+      color: var(--fg);
+    }
+  }
+</style>

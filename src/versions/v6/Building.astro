@@ -1,0 +1,100 @@
+---
+/** The picked projects as a short list, each on its own colour. */
+import { showcase } from '../content';
+import { projectHref } from './data';
+
+interface Props {
+  title: string;
+  /** Slug to leave out (the page you're on). */
+  skip?: string;
+}
+
+const { title, skip } = Astro.props;
+const projects = showcase.filter((p) => p.slug !== skip);
+---
+
+<section class="v6-building" aria-labelledby="v6-building">
+  <h2 id="v6-building">{title}</h2>
+  <ul>
+    {
+      projects.map((p) => (
+        <li>
+          <a
+            href={projectHref(p.slug)}
+            style={`--v6-tone: var(--case-${p.tone})`}
+          >
+            <span class="v6-building__mark" aria-hidden="true">
+              {p.name.charAt(0).toUpperCase()}
+            </span>
+            <span class="v6-building__text">
+              <span class="v6-building__name">{p.name}</span>
+              <span class="v6-building__kind">{p.kind}</span>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .v6-building h2 {
+    margin: 0 0 var(--s-3);
+    font: 600 16px/22px var(--font-sans);
+  }
+  .v6-building ul {
+    display: grid;
+    margin: 0 -10px;
+    padding: 0;
+    list-style: none;
+  }
+  .v6-building a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-block-size: 56px;
+    padding: 6px 10px;
+    border-radius: var(--r-md);
+    transition: background-color var(--t-fast) var(--ease);
+  }
+  .v6-building a:active {
+    transform: scale(0.98);
+  }
+  .v6-building__mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: 10px;
+    background: var(--v6-tone);
+    font: 600 16px/1 var(--font-sans);
+    color: var(--fg);
+    transition: transform 300ms var(--ease-out);
+  }
+  .v6-building__text {
+    display: grid;
+    min-inline-size: 0;
+  }
+  .v6-building__name {
+    font: 500 15px/20px var(--font-sans);
+    color: var(--fg);
+  }
+  .v6-building__kind {
+    font: 400 13px/18px var(--font-sans);
+    color: var(--fg-3);
+  }
+  @media (hover: hover) {
+    .v6-building a:hover {
+      background: var(--bg-hover);
+    }
+    .v6-building a:hover .v6-building__mark {
+      transform: rotate(-6deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .v6-building__mark {
+      transition: none;
+    }
+  }
+</style>

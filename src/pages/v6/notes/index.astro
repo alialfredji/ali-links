@@ -1,0 +1,82 @@
+---
+/** Version 6, "Notebook". All notes, newest first, with a topic filter. */
+import { getShortNotes } from '../../../lib/notes';
+import { notesPage } from '../../../versions/about';
+import { person } from '../../../versions/content';
+import { noteItem } from '../../../versions/v6/data';
+import Shell from '../../../versions/v6/Shell.astro';
+import Stream from '../../../versions/v6/Stream.astro';
+import Subscribe from '../../../versions/v6/Subscribe.astro';
+
+const notes = await getShortNotes();
+const items = notes.map(noteItem);
+
+const counts = new Map<string, number>();
+for (const n of notes)
+  for (const t of n.data.topics) counts.set(t, (counts.get(t) ?? 0) + 1);
+const topics = [...counts.entries()]
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  .map(([t]) => ({ id: t.toLowerCase(), label: t }));
+---
+
+<Shell
+  title={`${notesPage.title}, ${person.name}`}
+  description={notesPage.lead}
+  path="/v6/notes/"
+  current="notes"
+>
+  <div class="v6-notes">
+    <div>
+      <header class="v6-notes__head">
+        <h1>{notesPage.title}</h1>
+        <p>{notesPage.lead}</p>
+      </header>
+
+      <Stream {items} label="Topic" filters={topics} />
+    </div>
+
+    <aside class="v6-notes__side">
+      <Subscribe compact />
+    </aside>
+  </div>
+</Shell>
+
+<style>
+  .v6-notes {
+    display: grid;
+    gap: var(--s-24);
+    padding-block-start: var(--s-10);
+  }
+  .v6-notes__head {
+    margin-block-end: var(--s-12);
+  }
+  .v6-notes__head h1 {
+    margin: 0;
+    font: var(--t-display);
+    letter-spacing: -0.005em;
+  }
+  .v6-notes__head p {
+    max-inline-size: 34em;
+    margin: var(--s-4) 0 0;
+    font: var(--t-lead);
+    color: var(--fg-2);
+  }
+  @media (min-width: 760px) {
+    .v6-notes {
+      padding-block-start: var(--s-16);
+    }
+  }
+  @media (min-width: 1040px) {
+    .v6-notes {
+      grid-template-columns: minmax(0, 720px) 272px;
+      justify-content: space-between;
+      gap: var(--s-16);
+    }
+    .v6-notes__side {
+      position: sticky;
+      inset-block-start: 92px;
+      align-self: start;
+      padding-block-start: 4px;
+    }
+  }
+</style>
