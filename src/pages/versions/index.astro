@@ -10,76 +10,88 @@ const versions = [
   {
     n: 1,
     name: 'Signal',
-    idea: 'Today’s page, grown up. Same calm look you liked, plus a real intro and quiet rows for what you build and write.',
+    idea: 'The calm one. Your page today, grown up, now with notes and a page for every project.',
     pages: [
       ['Home', '/v1/'],
       ['About', '/v1/about/'],
-      ['Projects', '/v1/projects/'],
+      ['Notes', '/v1/notes/'],
+      ['A note', '/v1/notes/NOTE/'],
+      ['A project', '/v1/projects/lidrun/'],
       ['Uses', '/v1/uses/'],
     ],
   },
   {
     n: 2,
     name: 'Workshop',
-    idea: 'Your projects are the hero. Colour tiles with drawn icons, a water ripple on hover, and a shipping log.',
+    idea: 'The playful one. Colour tiles with drawn icons, a page for every project, notes as small cards and one log of everything.',
     pages: [
       ['Home', '/v2/'],
-      ['Lidrun case', '/v2/projects/lidrun/'],
+      ['Notes', '/v2/notes/'],
+      ['A note', '/v2/notes/NOTE/'],
+      ['A project', '/v2/projects/lidrun/'],
+      ['About', '/v2/about/'],
       ['Log', '/v2/log/'],
     ],
   },
   {
     n: 3,
     name: 'Story',
-    idea: 'An editorial profile. Your story from 2015 to now in big type, what you believe, and how to work with you.',
+    idea: 'Your story from 2015 is the homepage. Notes get the best reading layout of all five.',
     pages: [
       ['Home', '/v3/'],
+      ['Notes', '/v3/notes/'],
+      ['A note', '/v3/notes/NOTE/'],
+      ['A project', '/v3/projects/lidrun/'],
       ['Writing', '/v3/writing/'],
       ['Work with me', '/v3/work/'],
     ],
   },
   {
-    n: 4,
-    name: 'Desk',
-    idea: 'The homepage is a search box, like Raycast. Type anything to find projects, essays and tools. Your apps sit in a dock.',
+    n: 6,
+    name: 'Notebook',
+    idea: 'New. Notes first. The homepage is one stream of your notes, essays and releases, newest first.',
     pages: [
-      ['Home', '/v4/'],
-      ['My desk', '/v4/uses/'],
-      ['How I work', '/v4/how-i-work/'],
+      ['Home', '/v6/'],
+      ['A note', '/v6/notes/NOTE/'],
+      ['A project', '/v6/projects/lidrun/'],
+      ['About', '/v6/about/'],
     ],
   },
   {
-    n: 5,
-    name: 'Now',
-    idea: 'A living page about this week, work and life, plus a blog for short notes you can post any day.',
+    n: 7,
+    name: 'Index',
+    idea: 'New. Everything you have made since 2015, by year. It grows every time you ship or write.',
     pages: [
-      ['Home', '/v5/'],
-      ['Notes', '/v5/notes/'],
-      ['One note', '/v5/notes/why-i-built-lidrun/'],
+      ['Home', '/v7/'],
+      ['A note', '/v7/notes/NOTE/'],
+      ['A project', '/v7/projects/lidrun/'],
+      ['About', '/v7/about/'],
     ],
   },
 ] as const;
 
-const pageIdeas = [
-  ['About', 'Your story, career and what you believe.', '1, 3'],
+const how = [
   [
-    'Projects',
-    'The projects you pick, kept current from GitHub every night.',
-    '1, 2',
+    'Write',
+    'Open the admin on your Mac, write a note, press Publish. It shows up on the site after the next build.',
   ],
-  ['Project case', 'One project told properly: why, what, live version.', '2'],
-  ['Uses', 'The tools on your desk, including the ones you built.', '1, 4'],
-  ['How I work', 'Voice note to shipped. Your ways of working.', '4'],
-  ['Now', 'What you are building, learning and reading this week.', '5'],
-  ['Notes', 'A blog for short posts, next to your Substack essays.', '5'],
-  ['Log', 'Everything you shipped, wrote and learned, by date.', '2'],
-  ['Writing', 'All Modern Builder essays, pulled from Substack.', '3'],
-  ['Work with me', 'ZAYL, who it is for, and the free call.', '3'],
+  [
+    'Draft with Claude',
+    'Say what the note is about and pick voice notes and AI sessions. Claude writes a draft from your own words and lists its sources.',
+  ],
+  [
+    'Private until you publish',
+    'Drafts stay on your Mac and never go to GitHub. On this preview every draft has a Draft tag.',
+  ],
+  [
+    'Always current',
+    'Every night the site pulls your releases from GitHub and your essays from Substack. You only pick which projects show.',
+  ],
 ] as const;
 ---
 
 <BaseLayout
-  title="Five versions of ali.alfredji.com"
+  title="Round 4 of ali.alfredji.com"
   description="Prototype gallery"
   {canonicalPath}
   noindex
@@ -87,19 +99,20 @@ const pageIdeas = [
   <main id="main" class="vg">
     <header class="vg-top">
       <h1 class="vg-title">
-        <span class="muted">Five versions.</span> Pick a home, then pick the pages.
+        <span class="muted">Round 4.</span> Five versions, now with notes.
       </h1>
       <ThemeToggle />
     </header>
     <p class="vg-lead">
-      Every version uses the same words and the same live data. Your projects
-      and essays update themselves every night. Use the bar at the bottom of
-      each page to jump between versions.
+      Signal, Workshop and Story are back with notes, a page for every project
+      and a clearer About. Notebook and Index are new. Every version uses the
+      same words and the same live data. Use the bar at the bottom of each page
+      to jump between versions.
     </p>
 
     <ol class="vg-list">
       {
-        versions.map((v) => (
+        versions.map((v, i) => (
           <li class="vg-item">
             <a class="vg-shot" href={withBase(`/v${v.n}/`, base)}>
               <img
@@ -112,7 +125,7 @@ const pageIdeas = [
             </a>
             <div class="vg-text">
               <h2 class="vg-name">
-                <span class="muted">{v.n}.</span> {v.name}.
+                <span class="muted">{i + 1}.</span> {v.name}.
               </h2>
               <p class="vg-idea">{v.idea}</p>
               <ul class="vg-pages">
@@ -130,15 +143,14 @@ const pageIdeas = [
 
     <section class="vg-ideas" aria-labelledby="vg-ideas-title">
       <h2 id="vg-ideas-title" class="vg-h2">
-        <span class="muted">Pages you could have.</span> Mix them into any version.
+        <span class="muted">How notes work.</span> Same in every version.
       </h2>
       <ul class="vg-table">
         {
-          pageIdeas.map(([name, what, where]) => (
+          how.map(([name, what]) => (
             <li>
               <span class="vg-cell-name">{name}</span>
               <span class="vg-cell-what">{what}</span>
-              <span class="vg-cell-where">Shown in {where}</span>
             </li>
           ))
         }
@@ -241,10 +253,6 @@ const pageIdeas = [
     color: var(--fg-2);
     font: var(--t-body);
   }
-  .vg-cell-where {
-    color: var(--fg-3);
-    font: var(--t-small);
-  }
   @media (min-width: 900px) {
     .vg {
       padding-inline: 48px;
@@ -255,12 +263,9 @@ const pageIdeas = [
       gap: 40px;
     }
     .vg-table li {
-      grid-template-columns: 160px 1fr 140px;
+      grid-template-columns: 220px 1fr;
       align-items: baseline;
       gap: 24px;
-    }
-    .vg-cell-where {
-      text-align: end;
     }
   }
   @media (hover: hover) {

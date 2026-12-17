@@ -31,25 +31,27 @@ export const person = {
 export const intro = {
   v1: {
     headline: 'I build the systems businesses run on.',
-    lead: 'I taught myself to code in 2015 to build a startup with my brother. Ten years on, I run ZAYL, a studio that builds software for businesses, and I still ship a side project most weeks. I write about all of it in Modern Builder.',
+    lead: 'I taught myself to code in 2015 to build a startup with my brother. Ten years on, I run ZAYL, a studio that builds software for businesses, and I still make a small app or tool for myself most weeks. I write about all of it in Modern Builder, my newsletter.',
   },
   v2: {
     headline: 'Always building something.',
-    lead: "Most of what I build starts with something that annoys me, like my agents dying every time I close the laptop. This is what I've shipped, newest first.",
+    lead: "Most of what I build starts with a problem of my own. Like my laptop stopping long coding jobs every time I closed the lid. This is everything I've made, newest first.",
   },
   v3: {
     headline:
       'In 2015 I wanted to start a software company. I couldn’t code, so I learned.',
-    lead: 'Ten years later I’m an engineer, a founder and a writer, and I’m still learning something new every week.',
+    lead: 'Ten years later I work as a senior engineer and run my own small studio, ZAYL. I still learn something new most weeks.',
   },
-  /** Round 4. The copy pass writes these. */
+  /** Round 4. Notebook: the home is a stream of notes, essays and releases. */
   v6: {
-    headline: 'PLACEHOLDER Notebook headline.',
-    lead: 'PLACEHOLDER Notebook lead.',
+    headline: 'This is my notebook. Everything I build and learn ends up here.',
+    lead: 'I’m Ali, a self-taught engineer and founder in Malmö. Below are my short notes, the longer essays from Modern Builder, and new versions of the apps I make. Newest first.',
   },
+  /** Round 4. Index: an archive of everything since 2015. */
   v7: {
-    headline: 'PLACEHOLDER Index headline.',
-    lead: 'PLACEHOLDER Index lead.',
+    headline:
+      'I’ve been making things since 2015. Here is all of it, in one list.',
+    lead: 'It starts with the company I learned to code for and goes up to the app I put out last week. Some are finished, some were experiments.',
   },
 };
 
@@ -58,28 +60,29 @@ export const story = [
   {
     year: '2015',
     title: 'The startup',
-    body: 'My brother and I started Mysocial, an influencer marketing platform. We couldn’t afford an engineer, so I became one. I learned from YouTube, from online courses and from a mentor who answered far too many of my questions.',
+    body: 'My brother and I started a company in influencer marketing that later became Mysocial. We couldn’t afford an engineer, so I became one. I learned from YouTube, from online courses and from a friend who became my mentor and answered far too many of my questions.',
   },
   {
     year: '2017',
     title: 'Engineering lead',
-    body: 'I rebuilt Mysocial from the ground up and grew into leading its engineering. The lesson I still write about most came from there. We kept building while our focus was spread too thin, when what mattered was understanding our customers.',
+    body: 'I grew from junior engineer to leading Mysocial’s engineering. The lesson I still write about most came from there. We kept building while our focus was spread across too many directions, when what mattered was understanding our customers.',
   },
   {
     year: '2019',
     title: 'Senior engineer',
     // CHECK: names IKEA. Ali keeps IKEA out of his LinkedIn headline.
-    body: 'I’ve worked as a senior engineer at a transport startup, a music app and IKEA, on cloud, data and the backend behind kitchen planning.',
+    // CHECK: dropped "the backend behind kitchen planning" (IKEA work details stay private unless on LinkedIn).
+    body: 'I’ve also worked as a senior engineer at a transport startup, a music app and IKEA, on cloud and data systems.',
   },
   {
     year: '2026',
     title: 'ZAYL and Modern Builder',
-    body: 'I started ZAYL because most businesses know what they need but have no time to set it up. Modern Builder is where I write down what I learn while doing it.',
+    body: 'I started ZAYL, a small studio that builds software for businesses. Most of them know what they need but have no time to set it up. Modern Builder, my newsletter, is where I write down what I learn while doing it.',
   },
   {
     year: 'Now',
     title: 'Side projects',
-    body: 'I still build something small most weeks, just for the joy of it. Lately that was a Mac app that keeps my agents running with the lid closed, and my first 3D videos in Blender.',
+    body: 'I still build something small most weeks, just for the joy of it. Lately that was Lidrun, a Mac app that keeps my coding tools running when I close the lid, and my first 3D videos in Blender.',
   },
 ];
 
@@ -104,15 +107,15 @@ export const timeline = [
   },
 ];
 
-/** Ali's own principles from the 9 Oct brand sessions, shortened. */
+/**
+ * Ali's principles, kept to what he has said or published in his own words
+ * (voice notes, Start Here, the 6 Dec essay). CHECK: the list was cut from 7.
+ */
 export const principles = [
-  'Build before you’re ready.',
-  'Learn by doing.',
-  'Question everything, the AI included.',
-  'Simplify.',
-  'Think for yourself.',
-  'Protect your attention.',
-  'Life is short. Spend it on what matters.',
+  'Build a first version, then improve it. Don’t get stuck.',
+  'Talk to customers early. At Mysocial we waited too long.',
+  'You can delegate thinking to AI. You still own the decision.',
+  'Have fun with it, and don’t make it complicated.',
 ];
 
 /** Things he made, dated. Newest first. Feeds the shipping log. */
@@ -123,15 +126,12 @@ export const log = [
     text: 'Lidrun got its own site.',
     href: 'https://zayl.dev/lidrun/',
   },
-  {
-    date: '2026-12-16',
-    kind: 'Shipped',
-    text: 'My reading list can now read articles out loud.',
-  },
+  // HIDDEN until Ali says the reading list can be public:
+  // 2026-12-16 Shipped: My reading list can now read articles out loud.
   {
     date: '2026-12-15',
     kind: 'Shipped',
-    text: 'Lidrun 0.4.2, signed and notarized by Apple.',
+    text: 'Lidrun 0.4.2, now signed and checked by Apple, so it opens without a warning.',
     href: 'https://github.com/alialfredji/lidrun',
   },
   {
@@ -142,7 +142,7 @@ export const log = [
   {
     date: '2026-12-15',
     kind: 'Shipped',
-    text: 'A new design system for everything I build.',
+    text: 'One shared look for every app and site I build.',
   },
   {
     date: '2026-12-10',
@@ -153,14 +153,11 @@ export const log = [
   {
     date: '2026-12-09',
     kind: 'Shipped',
-    text: 'convos 0.6.0, now on Homebrew.',
+    text: 'convos 0.6.0. It finds old AI coding conversations, and now installs with one command.',
     href: 'https://github.com/alialfredji/convos',
   },
-  {
-    date: '2026-12-09',
-    kind: 'Shipped',
-    text: 'A Raycast extension that searches every browser I use at once.',
-  },
+  // HIDDEN until Ali says browser history search can be public:
+  // 2026-12-09 Shipped: A Raycast extension that searches my history in every browser at once.
   {
     date: '2026-12-06',
     kind: 'Wrote',
@@ -176,7 +173,7 @@ export const log = [
   {
     date: '2026-11-11',
     kind: 'Shipped',
-    text: 'Voicenotes Controls 0.2.0 for Raycast.',
+    text: 'Voicenotes Controls 0.2.0, for recording voice notes from Raycast.',
     href: 'https://github.com/alialfredji/voicenotes-controls',
   },
   {
@@ -188,7 +185,7 @@ export const log = [
   {
     date: '2026-10-16',
     kind: 'Shipped',
-    text: 'Focused Break 0.7.1.',
+    text: 'Focused Break 0.7.1, the app that makes me take my breaks.',
     href: 'https://github.com/alialfredji/focused-break',
   },
   {
@@ -214,7 +211,7 @@ export const now = [
   },
   {
     label: 'Just shipped',
-    text: 'Lidrun 0.4.2. Closing the lid no longer stops my agents.',
+    text: 'Lidrun 0.4.2. Closing my laptop no longer stops my coding tools.',
     href: 'https://zayl.dev/lidrun/',
   },
   {
@@ -234,12 +231,18 @@ export const uses = [
   {
     group: 'Every day',
     items: [
-      { name: 'Warp', role: 'My terminal. Most days start here.' },
+      {
+        name: 'Warp',
+        role: 'My terminal, where I type commands. Most days start here.',
+      },
       {
         name: 'Claude Code',
-        role: 'Writes most of my code now. I review and decide.',
+        role: 'An AI coding tool. It writes most of my code now, and I review it.',
       },
-      { name: 'Raycast', role: 'Launcher, plus a few extensions I built.' },
+      {
+        name: 'Raycast',
+        role: 'Mac launcher. I’ve built a few extensions for it.',
+      },
       { name: 'Obsidian', role: 'Notes, plans and everything I learn.' },
       { name: 'Voicenotes', role: 'Most of my ideas start as a voice note.' },
       { name: 'Chrome', role: 'Browser.' },
@@ -248,11 +251,14 @@ export const uses = [
   {
     group: 'Building',
     items: [
-      { name: 'Codex', role: 'My second coding agent.' },
-      { name: 'Orca', role: 'Runs several agents side by side.' },
-      { name: 'GitHub', role: 'Where everything lives.' },
-      { name: 'Cloudflare', role: 'Hosting, domains and tunnels.' },
-      { name: 'OrbStack', role: 'Docker on the Mac.' },
+      {
+        name: 'Codex',
+        role: 'OpenAI’s coding tool. I use it next to Claude Code.',
+      },
+      { name: 'Orca', role: 'Runs several AI coding sessions side by side.' },
+      { name: 'GitHub', role: 'Where all my code lives.' },
+      { name: 'Cloudflare', role: 'Hosting and domains for my sites.' },
+      { name: 'OrbStack', role: 'Runs Docker on my Mac.' },
       { name: 'Tailscale', role: 'Reach my home server from anywhere.' },
     ],
   },
@@ -268,8 +274,14 @@ export const uses = [
   {
     group: 'Made by me, used daily',
     items: [
-      { name: 'Lidrun', role: 'Keeps my agents running with the lid closed.' },
-      { name: 'convos', role: 'Finds any old AI conversation.' },
+      {
+        name: 'Lidrun',
+        role: 'Keeps my coding tools running when I close the lid.',
+      },
+      {
+        name: 'convos',
+        role: 'Finds and reopens old AI coding conversations.',
+      },
       { name: 'Focused Break', role: 'Makes me take my breaks.' },
       {
         name: 'Voicenotes Controls',
@@ -283,27 +295,27 @@ export const uses = [
 export const howIWork = [
   {
     title: 'Ideas start as voice notes.',
-    body: 'On a walk or in the car. Later an agent turns the note into an issue, asks me the questions I skipped, and builds it when I say go.',
+    body: 'On a walk or in the car. Later an AI coding tool turns the note into a task, asks me the questions I skipped, and builds a first version when I say go.',
   },
   {
     title: 'Start with as little friction as possible.',
-    body: 'The first version should take an evening. If it takes a month, I picked the wrong first version.',
+    body: 'I keep the first step small, so I actually start. Often the first version is ready the same evening.',
   },
   {
-    title: 'Ship, then improve.',
+    title: 'Get it out, then improve it.',
     body: '“This is the first version of it. We can always improve it, don’t get stuck.” I say that to myself most weeks.',
   },
   {
     title: 'I review everything.',
-    body: 'Agents write a lot of my code. I read every change like a colleague’s pull request, and I decide what ships.',
+    body: 'AI tools write a lot of my code now. I read every change before it goes live, the way I’d review a colleague’s work, and I decide what ships.',
   },
   {
     title: 'One look for everything.',
-    body: 'Every app and site I build uses the same design system, so I spend my time on the problem.',
+    body: 'Every app and site I build starts from the same colours, fonts and parts, so I spend my time on the problem instead of the styling.',
   },
   {
     title: 'Breaks are part of the work.',
-    body: 'I built an app to make me take them. It works most days.',
+    body: 'I can sit for two or three hours without noticing. So I built an app that pulls my whole screen into a black hole until I step away.',
   },
 ];
 
@@ -319,8 +331,9 @@ export const work = {
 /** Newsletter pitch. */
 export const newsletter = {
   name: 'Modern Builder',
+  // CHECK: dropped "every second Sunday". Recent essays came out on Sundays and Thursdays.
   pitch:
-    'Field notes on building software, products and a business. A new essay every second Sunday.',
+    'My newsletter on Substack. I write about the things I build and what I learn from them, for founders, business owners and anyone building a product.',
 };
 
 /**
