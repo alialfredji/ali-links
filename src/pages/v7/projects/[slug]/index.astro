@@ -1,0 +1,501 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import type { ShowcaseProject } from '../../../../data/showcase';
+import { getStory, notesFor } from '../../../../lib/notes';
+import { withBase } from '../../../../lib/paths';
+import { projectPage } from '../../../../versions/about';
+import { showcase } from '../../../../versions/content';
+import {
+  liveFor,
+  longDay,
+  noteEntry,
+  type Entry,
+} from '../../../../versions/v7/data';
+import IndexList from '../../../../versions/v7/IndexList.astro';
+import Layout from '../../../../versions/v7/Layout.astro';
+import ProjectCard from '../../../../versions/v7/ProjectCard.astro';
+import Prose from '../../../../versions/v7/Prose.astro';
+
+export const getStaticPaths = (() =>
+  showcase.map((project, i) => ({
+    params: { slug: project.slug },
+    props: { project, next: showcase[(i + 1) % showcase.length]! },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  project: ShowcaseProject;
+  next: ShowcaseProject;
+}
+
+const { project: p, next } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const data = liveFor(p.repo);
+const story = await getStory(p.slug);
+const StoryContent = story ? (await render(story)).Content : undefined;
+const notes = await notesFor(p.slug);
+
+const facts: { label: string; value: string; sub?: string }[] = [
+  { label: 'Kind', value: p.kind },
+];
+if (data?.release)
+  facts.push({
+    label: 'Latest release',
+    value: data.release.tag,
+    sub: longDay(data.release.date),
+  });
+if (data?.createdAt)
+  facts.push({ label: 'Started', value: longDay(data.createdAt) });
+if (data?.pushedAt)
+  facts.push({ label: 'Last update', value: longDay(data.pushedAt) });
+if (data?.language) facts.push({ label: 'Language', value: data.language });
+if (data?.stars && data.stars > 0)
+  facts.push({ label: 'Stars', value: String(data.stars) });
+
+const releases: Entry[] = (data?.releases ?? []).map((r) => {
+  const d = new Date(r.date);
+  return {
+    id: r.tag,
+    time: d.getTime(),
+    year: d.getUTCFullYear(),
+    date: longDay(d),
+    title: r.tag,
+    type: 'Release',
+    // skip names that only repeat the tag, like "lidrun 0.4.2"
+    line:
+      r.name && !r.name.includes(r.tag.replace(/^v/, '')) ? r.name : undefined,
+    href: r.url,
+    external: true,
+  };
+});
+const noteRows = notes.map((n) => ({ ...noteEntry(n, base), peek: undefined }));
+const site = p.url ? new URL(p.url) : undefined;
+const siteLabel = site
+  ? `${site.hostname.replace(/^www\./, '')}${site.pathname.replace(/\/$/, '')}`
+  : undefined;
+---
+
+<Layout title={p.name} description={p.line} path={`/v7/projects/${p.slug}/`}>
+  <a class="v7-back" href={withBase('/v7/', base)}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"
+      ><path d="M19 12H5M11 6l-6 6 6 6"></path></svg
+    >
+    Index
+  </a>
+
+  <div class="v7-plate" style={`background: var(--case-${p.tone})`}>
+    <h1 class="v7-plate__name">{p.name}</h1>
+  </div>
+
+  <div class="v7-proj">
+    <div class="v7-proj__intro">
+      <p class="v7-proj__line">{p.line}</p>
+
+      <div class="v7-try">
+        {
+          p.install && (
+            <div class="v7-install">
+              <code>{p.install}</code>
+              <button
+                type="button"
+                class="v7-install__copy"
+                data-v7-copy={p.install}
+                aria-label="Copy install command"
+              >
+                Copy
+              </button>
+            </div>
+          )
+        }
+        <div class="v7-try__links">
+          {
+            p.url && (
+              <a
+                class="v7-btn v7-btn--ink"
+                href={p.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {siteLabel}
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 17 17 7M8 7h9v9" />
+                </svg>
+              </a>
+            )
+          }
+          {
+            p.repo && (
+              <a
+                class:list={['v7-btn', !p.url && 'v7-btn--ink']}
+                href={`https://github.com/${p.repo}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                GitHub
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 17 17 7M8 7h9v9" />
+                </svg>
+              </a>
+            )
+          }
+          {
+            p.essay && (
+              <a
+                class="v7-btn"
+                href={p.essay}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Read the essay
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 17 17 7M8 7h9v9" />
+                </svg>
+              </a>
+            )
+          }
+        </div>
+      </div>
+    </div>
+    <dl class="v7-facts">
+      {
+        facts.map((f) => (
+          <div>
+            <dt>{f.label}</dt>
+            <dd>
+              {f.value}
+              {f.sub && <span>{f.sub}</span>}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <div class="v7-proj__main">
+      {
+        (StoryContent || p.why) && (
+          <section class="v7-sec">
+            <h2 class="v7-sec__title">
+              {projectPage.storyTitle}
+              {story?.draft && <span class="v7-draft">Draft</span>}
+            </h2>
+            <Prose>{StoryContent ? <StoryContent /> : <p>{p.why}</p>}</Prose>
+          </section>
+        )
+      }
+
+      {
+        releases.length > 0 && (
+          <section class="v7-sec">
+            <h2 class="v7-sec__title">
+              {projectPage.logTitle}
+              <sup>{releases.length}</sup>
+            </h2>
+            <IndexList
+              groups={[{ year: 0, entries: releases }]}
+              flat
+              showType={false}
+            />
+          </section>
+        )
+      }
+
+      {
+        noteRows.length > 0 && (
+          <section class="v7-sec">
+            <h2 class="v7-sec__title">
+              {projectPage.notesTitle}
+              <sup>{noteRows.length}</sup>
+            </h2>
+            <IndexList
+              groups={[{ year: 0, entries: noteRows }]}
+              flat
+              showType={false}
+            />
+          </section>
+        )
+      }
+
+      <ProjectCard project={next} label="Next project" />
+    </div>
+  </div>
+</Layout>
+
+<script>
+  document
+    .querySelectorAll<HTMLButtonElement>('[data-v7-copy]')
+    .forEach((btn) =>
+      btn.addEventListener('click', async () => {
+        const text = btn.dataset.v7Copy ?? '';
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const area = document.createElement('textarea');
+          area.value = text;
+          document.body.append(area);
+          area.select();
+          document.execCommand('copy');
+          area.remove();
+        }
+        btn.textContent = 'Copied';
+        setTimeout(() => (btn.textContent = 'Copy'), 1600);
+      }),
+    );
+</script>
+
+<style>
+  .v7-back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-block-size: var(--tap);
+    margin-block: var(--s-2) var(--s-4);
+    color: var(--fg-2);
+    font: var(--t-ui);
+    transition: color var(--t-fast) var(--ease);
+  }
+  .v7-back svg {
+    inline-size: 16px;
+    block-size: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: translate var(--t-fast) var(--ease);
+  }
+  @media (hover: hover) {
+    .v7-back:hover {
+      color: var(--fg);
+    }
+    .v7-back:hover svg {
+      translate: -3px 0;
+    }
+  }
+  .v7-back:focus-visible,
+  .v7-btn:focus-visible,
+  .v7-install__copy:focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
+  }
+
+  .v7-plate {
+    display: grid;
+    place-items: center;
+    min-block-size: 180px;
+    padding: var(--s-8) var(--s-5);
+    border-radius: var(--r-xl);
+    color: var(--fg);
+    text-align: center;
+  }
+  .v7-plate__name {
+    font: var(--t-hero);
+    letter-spacing: var(--track-head);
+    overflow-wrap: anywhere;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .v7-plate__name {
+      animation: v7-rise 700ms var(--ease-out) both;
+    }
+  }
+  @keyframes v7-rise {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
+
+  .v7-proj {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-8);
+    margin-block-start: var(--s-8);
+  }
+  .v7-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-4);
+    margin: 0;
+  }
+  .v7-facts div {
+    display: grid;
+    gap: 2px;
+    padding-block-start: var(--s-3);
+    border-block-start: 1px solid var(--border);
+  }
+  .v7-facts dt {
+    color: var(--fg-3);
+    font: var(--t-small);
+  }
+  .v7-facts dd {
+    display: grid;
+    margin: 0;
+    font: 500 16px/24px var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  .v7-facts dd span {
+    color: var(--fg-2);
+    font: var(--t-small);
+  }
+
+  .v7-proj__main {
+    display: grid;
+    gap: var(--s-12);
+    min-inline-size: 0;
+  }
+  .v7-proj__line {
+    max-inline-size: 36rem;
+    font: var(--t-lead);
+    font-weight: 500;
+    letter-spacing: var(--track-head);
+    text-wrap: pretty;
+  }
+  .v7-proj__intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-5);
+  }
+  .v7-try {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-3);
+  }
+  .v7-try__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .v7-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-block-size: var(--h-lg);
+    padding-inline: var(--s-5) var(--s-4);
+    border-radius: var(--r-lg);
+    background: var(--bg-subtle);
+    box-shadow: var(--shadow-border);
+    font: var(--t-ui);
+    transition:
+      opacity var(--t-fast) var(--ease),
+      scale var(--t-fast) var(--ease);
+  }
+  .v7-btn--ink {
+    background: var(--fg);
+    box-shadow: none;
+    color: var(--fg-inverse);
+  }
+  .v7-btn svg {
+    inline-size: 16px;
+    block-size: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: translate var(--t-fast) var(--ease);
+  }
+  .v7-btn:active {
+    scale: 0.96;
+  }
+  @media (hover: hover) {
+    .v7-btn:hover {
+      opacity: 0.8;
+    }
+    .v7-btn:hover svg {
+      translate: 2px -2px;
+    }
+  }
+  .v7-install {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    max-inline-size: 36rem;
+    padding: var(--s-1) var(--s-1) var(--s-1) var(--s-4);
+    border-radius: var(--r-lg);
+    background: var(--bg-subtle);
+    box-shadow: var(--shadow-border);
+  }
+  .v7-install code {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-x: auto;
+    font: 400 14px/20px var(--font-mono);
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  .v7-install__copy {
+    flex: none;
+    min-block-size: var(--tap);
+    min-inline-size: 72px;
+    padding-inline: var(--s-4);
+    border-radius: var(--r-md);
+    background: var(--bg-hover);
+    color: var(--fg);
+    font: var(--t-ui);
+    transition: scale var(--t-fast) var(--ease);
+  }
+  .v7-install__copy:active {
+    scale: 0.96;
+  }
+
+  .v7-sec {
+    display: grid;
+    gap: var(--s-4);
+  }
+  .v7-sec__title {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-2);
+    padding-block-start: var(--s-4);
+    border-block-start: 1px solid var(--fg);
+    font: var(--t-h1);
+    letter-spacing: var(--track-head);
+  }
+  .v7-sec__title sup {
+    color: var(--fg-3);
+    font: 500 14px/20px var(--font-sans);
+    vertical-align: 0;
+  }
+  .v7-draft {
+    align-self: center;
+    padding: 1px 8px;
+    border-radius: var(--r-pill);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font: var(--t-label);
+  }
+  .v7-sec :global(.v7-year) {
+    border-block-start: 0;
+  }
+
+  @media (min-width: 960px) {
+    .v7-plate {
+      min-block-size: 320px;
+    }
+    .v7-proj {
+      grid-template-columns: minmax(180px, 3fr) 9fr;
+      column-gap: var(--s-8);
+      row-gap: var(--s-12);
+      margin-block-start: var(--s-10);
+    }
+    .v7-proj__intro {
+      grid-column: 2;
+      grid-row: 1;
+      margin-block-start: 0;
+    }
+    .v7-proj__main {
+      grid-column: 2;
+      grid-row: 2;
+    }
+    .v7-facts {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      position: sticky;
+      inset-block-start: var(--s-6);
+      align-self: start;
+      grid-template-columns: 1fr;
+    }
+    .v7-proj__main :global(.v7-pcard) {
+      max-inline-size: 30rem;
+    }
+  }
+</style>

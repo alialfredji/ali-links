@@ -1,0 +1,74 @@
+---
+import { getNotes } from '../../../lib/notes';
+import { notesPage } from '../../../versions/about';
+import { groupByYear, noteEntry } from '../../../versions/v7/data';
+import IndexList from '../../../versions/v7/IndexList.astro';
+import Layout from '../../../versions/v7/Layout.astro';
+
+const base = import.meta.env.BASE_URL;
+const notes = await getNotes();
+const entries = notes.map((n) => ({
+  ...noteEntry(n, base),
+  tag: n.data.topics.join(', ') || undefined,
+  filters: n.data.topics,
+}));
+const topics = [...new Set(notes.flatMap((n) => n.data.topics))].sort();
+const filters = topics.map((t) => ({
+  value: t,
+  label: t,
+  count: notes.filter((n) => n.data.topics.includes(t)).length,
+}));
+---
+
+<Layout
+  title={notesPage.title}
+  description={notesPage.lead}
+  path="/v7/notes/"
+  current="notes"
+>
+  <header class="v7-nhead">
+    <h1 class="v7-nhead__title">
+      {notesPage.title}<sup>{notes.length}</sup>
+    </h1>
+    <p class="v7-nhead__lead">{notesPage.lead}</p>
+  </header>
+
+  <IndexList
+    groups={groupByYear(entries)}
+    filters={filters.length > 1 ? filters : undefined}
+    filterLabel="Topics"
+    tagWidth="152px"
+  />
+</Layout>
+
+<style>
+  .v7-nhead {
+    display: grid;
+    gap: var(--s-4);
+    padding-block: var(--s-10) var(--s-12);
+  }
+  .v7-nhead__title {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-1);
+    font: var(--t-hero);
+    letter-spacing: var(--track-head);
+  }
+  .v7-nhead__title sup {
+    color: var(--fg-3);
+    font: 500 15px/20px var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    vertical-align: 0;
+  }
+  .v7-nhead__lead {
+    max-inline-size: 36rem;
+    color: var(--fg-2);
+    font: var(--t-lead);
+    text-wrap: pretty;
+  }
+  @media (min-width: 960px) {
+    .v7-nhead {
+      padding-block: var(--s-16) var(--s-16);
+    }
+  }
+</style>
