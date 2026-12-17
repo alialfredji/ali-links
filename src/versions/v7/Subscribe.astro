@@ -1,0 +1,73 @@
+---
+/** A short subscribe line under an article. */
+import { links, newsletter } from '../content';
+---
+
+<aside class="v7-sub" aria-label={newsletter.name}>
+  <p class="v7-sub__text">
+    <span class="v7-sub__name">{newsletter.name}.</span>{' '}
+    {newsletter.pitch}
+  </p>
+  <a
+    class="v7-sub__btn"
+    href={links.subscribe}
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    Subscribe
+  </a>
+</aside>
+
+<style>
+  .v7-sub {
+    display: grid;
+    max-inline-size: 68ch;
+    gap: var(--s-4);
+    padding-block: var(--s-6);
+    border-block: 1px solid var(--border);
+  }
+  .v7-sub__text {
+    max-inline-size: 40rem;
+    color: var(--fg-2);
+    font: var(--t-body);
+    text-wrap: pretty;
+  }
+  .v7-sub__name {
+    color: var(--fg);
+    font-weight: 600;
+  }
+  .v7-sub__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: start;
+    min-block-size: var(--h-lg);
+    padding-inline: var(--s-5);
+    border-radius: var(--r-lg);
+    background: var(--fg);
+    color: var(--fg-inverse);
+    font: var(--t-ui);
+    transition:
+      opacity var(--t-fast) var(--ease),
+      scale var(--t-fast) var(--ease);
+  }
+  .v7-sub__btn:active {
+    scale: 0.96;
+  }
+  .v7-sub__btn:focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
+  }
+  @media (hover: hover) {
+    .v7-sub__btn:hover {
+      opacity: 0.8;
+    }
+  }
+  @media (min-width: 720px) {
+    .v7-sub {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      column-gap: var(--s-8);
+    }
+  }
+</style>

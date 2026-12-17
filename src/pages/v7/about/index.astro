@@ -1,0 +1,225 @@
+---
+import { Picture } from 'astro:assets';
+import { profile } from '../../../config/profile';
+import { about } from '../../../versions/about';
+import { person } from '../../../versions/content';
+import Layout from '../../../versions/v7/Layout.astro';
+
+const description = about.intro[0] ?? about.headline.rest;
+---
+
+<Layout
+  title={`About ${person.name}`}
+  {description}
+  path="/v7/about/"
+  current="about"
+>
+  <div class="v7-ab">
+    <h1 class="v7-ab__title">
+      <span class="muted">{about.headline.muted}</span>{' '}
+      {about.headline.rest}
+    </h1>
+
+    <div class="v7-ab__intro">
+      <div class="v7-ab__lead">
+        {about.intro.map((p) => <p>{p}</p>)}
+      </div>
+      <aside class="v7-ab__side">
+        <span class="v7-ab__portrait">
+          <Picture
+            src={profile.image.src}
+            alt={profile.image.alt}
+            formats={['avif', 'webp']}
+            widths={[72, 144, 216]}
+            sizes="72px"
+            quality={82}
+            loading="eager"
+            decoding="async"
+          />
+        </span>
+        <dl class="v7-ab__facts">
+          {
+            about.facts.map((f) => (
+              <div>
+                <dt>{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </aside>
+    </div>
+
+    <ol class="v7-ch">
+      {
+        about.chapters.map((c) => (
+          <li class="v7-ch__item">
+            <p class="v7-ch__period">{c.period}</p>
+            <div class="v7-ch__text">
+              <h2 class="v7-ch__title">{c.title}</h2>
+              {c.body.map((p) => (
+                <p>{p}</p>
+              ))}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+
+    <section class="v7-today" aria-labelledby="v7-today">
+      <h2 id="v7-today" class="v7-today__title">{about.today.title}</h2>
+      <div class="v7-today__body">
+        {about.today.body.map((p) => <p>{p}</p>)}
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .v7-ab {
+    display: grid;
+    gap: var(--s-12);
+    padding-block-start: var(--s-10);
+  }
+  .v7-ab__title {
+    max-inline-size: 20ch;
+    font: var(--t-hero);
+    letter-spacing: var(--track-head);
+    text-wrap: balance;
+  }
+  .v7-ab__intro {
+    display: grid;
+    gap: var(--s-8);
+  }
+  .v7-ab__lead {
+    display: grid;
+    align-content: start;
+    gap: var(--s-4);
+    max-inline-size: 40rem;
+    color: var(--fg-2);
+    font: var(--t-lead);
+    text-wrap: pretty;
+  }
+  .v7-ab__lead p:first-child {
+    color: var(--fg);
+  }
+  .v7-ab__side {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-5);
+  }
+  .v7-ab__portrait {
+    flex: none;
+    inline-size: 72px;
+    block-size: 72px;
+    overflow: hidden;
+    border-radius: var(--r-md);
+    background: var(--bg-hover);
+  }
+  .v7-ab__portrait :global(img) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: 50% 20%;
+  }
+  .v7-ab__facts {
+    display: grid;
+    gap: var(--s-3);
+    margin: 0;
+  }
+  .v7-ab__facts dt {
+    color: var(--fg-3);
+    font: var(--t-small);
+  }
+  .v7-ab__facts dd {
+    margin: 0;
+    font: 500 16px/24px var(--font-sans);
+  }
+
+  .v7-ch {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .v7-ch__item {
+    display: grid;
+    gap: var(--s-3);
+    padding-block: var(--s-4) var(--s-10);
+    border-block-start: 1px solid var(--fg);
+  }
+  .v7-ch__period {
+    font: 600 44px/1 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .v7-ch__text {
+    display: grid;
+    gap: var(--s-3);
+    max-inline-size: 40rem;
+    color: var(--fg-2);
+    font: 400 17px/28px var(--font-sans);
+    text-wrap: pretty;
+  }
+  .v7-ch__title {
+    color: var(--fg);
+    font: var(--t-h1);
+    letter-spacing: var(--track-head);
+  }
+
+  .v7-today {
+    display: grid;
+    gap: var(--s-4);
+    padding-block-start: var(--s-4);
+    border-block-start: 1px solid var(--fg);
+  }
+  .v7-today__title {
+    font: var(--t-display);
+    letter-spacing: var(--track-head);
+  }
+  .v7-today__body {
+    display: grid;
+    gap: var(--s-3);
+    max-inline-size: 40rem;
+    font: 400 17px/28px var(--font-sans);
+    text-wrap: pretty;
+  }
+
+  @media (min-width: 960px) {
+    .v7-ab {
+      gap: var(--s-16);
+      padding-block-start: var(--s-16);
+    }
+    .v7-ab__intro {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      column-gap: var(--s-12);
+    }
+    .v7-ab__side {
+      flex-direction: column;
+    }
+    .v7-ch__item,
+    .v7-today {
+      grid-template-columns: minmax(180px, 3fr) 9fr;
+      column-gap: var(--s-8);
+    }
+    .v7-ch__period {
+      position: sticky;
+      inset-block-start: var(--s-6);
+      align-self: start;
+      padding-block-start: var(--s-1);
+      font-size: clamp(64px, 6.4vw, 104px);
+      letter-spacing: -0.015em;
+    }
+    .v7-ch__item {
+      padding-block-end: var(--s-16);
+    }
+    .v7-ch__text,
+    .v7-today__body {
+      font-size: 19px;
+      line-height: 32px;
+    }
+    .v7-ch__title {
+      padding-block-start: var(--s-3);
+    }
+  }
+</style>
