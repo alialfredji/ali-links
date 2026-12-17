@@ -212,8 +212,9 @@ function sourceHint(types) {
   const bits = [];
   if (v) bits.push(plural(v, 'voice note'));
   if (s) bits.push(plural(s, 'session'));
-  if (o) bits.push(plural(o, 'source'));
-  return `From ${bits.join(' and ')}`;
+  if (o) bits.push(plural(o, 'other source'));
+  const last = bits.pop();
+  return `From ${bits.length ? `${bits.join(', ')} and ${last}` : last}`;
 }
 
 function rowHtml(p) {
