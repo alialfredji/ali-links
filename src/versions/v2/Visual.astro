@@ -1,0 +1,75 @@
+---
+/**
+ * The drawing plus its water filter. `ripple.ts` turns the filter on while the
+ * pointer moves over the nearest `[data-v2-ripple-host]` and lets it settle.
+ */
+import Art from './Art.astro';
+
+interface Props {
+  slug: string;
+  /** Unique on the page: the filter id is built from it. */
+  uid: string;
+}
+const { slug, uid } = Astro.props;
+const filterId = `v2-ripple-${uid}`;
+---
+
+<div class="v2-visual" data-v2-ripple={filterId}>
+  <div class="v2-visual__zoom">
+    <div class="v2-visual__wave">
+      <Art {slug} />
+    </div>
+  </div>
+  <svg class="v2-visual__defs" width="0" height="0" aria-hidden="true">
+    <filter
+      id={filterId}
+      x="-8%"
+      y="-8%"
+      width="116%"
+      height="116%"
+      color-interpolation-filters="sRGB"
+    >
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.008 0.012"
+        numOctaves="1"
+        seed="4"
+        result="noise"></feTurbulence>
+      <feDisplacementMap
+        in="SourceGraphic"
+        in2="noise"
+        scale="0"
+        xChannelSelector="R"
+        yChannelSelector="G"></feDisplacementMap>
+    </filter>
+  </svg>
+</div>
+
+<style>
+  /* fills its parent, which must be positioned and sized; the drawing never drives layout */
+  .v2-visual {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .v2-visual__zoom,
+  .v2-visual__wave {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  .v2-visual__wave {
+    padding: var(--v2-art-pad, 16px);
+  }
+  .v2-visual__defs {
+    position: absolute;
+    pointer-events: none;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .v2-visual__zoom {
+      transition: transform var(--t-media) var(--ease-out);
+    }
+    :global([data-v2-ripple-host]:hover) .v2-visual__zoom {
+      transform: scale(1.03);
+    }
+  }
+</style>

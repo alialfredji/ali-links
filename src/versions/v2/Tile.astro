@@ -1,0 +1,217 @@
+---
+/** One project on its own soft colour. The whole tile is the link. */
+import { withBase } from '../../lib/paths';
+import Icon from './Icon.astro';
+import Visual from './Visual.astro';
+import { liveChip, outUrl, type Project } from './lib';
+
+interface Props {
+  project: Project;
+  /** big: the lead tile. wide: text beside the drawing. small: "More projects". */
+  size?: 'big' | 'wide' | 'regular' | 'small';
+  uid?: string;
+}
+const { project, size = 'regular', uid = project.slug } = Astro.props;
+
+const hasPage = project.slug === 'lidrun';
+const href = hasPage
+  ? withBase('/v2/projects/lidrun/', import.meta.env.BASE_URL)
+  : outUrl(project);
+const chip = liveChip(project);
+---
+
+<a
+  class:list={['v2-tile', `v2-tile--${project.tone}`, `v2-tile--${size}`]}
+  href={href}
+  target={hasPage ? undefined : '_blank'}
+  rel={hasPage ? undefined : 'noopener noreferrer'}
+  data-v2-ripple-host
+>
+  <span class:list={['v2-tile__go', !hasPage && 'v2-tile__go--out']}
+    ><Icon name={hasPage ? 'right' : 'out'} size={20} /></span
+  >
+  <div class="v2-tile__visual">
+    <Visual slug={project.slug} {uid} />
+  </div>
+  <div class="v2-tile__text">
+    <div class="v2-tile__head">
+      <h3>{project.name}</h3>
+      <span class="v2-tile__kind">{project.kind}</span>
+    </div>
+    <p>{project.line}</p>
+    {chip && <span class="v2-tile__chip">{chip}</span>}
+  </div>
+</a>
+
+<style>
+  .v2-tile {
+    --v2-tone: var(--case-sand);
+    --v2-soft-ink: color-mix(in srgb, var(--fg) 74%, var(--v2-tone));
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    overflow: hidden;
+    border-radius: var(--r-xl);
+    background: var(--v2-tone);
+    color: var(--fg);
+    -webkit-tap-highlight-color: transparent;
+    transition: scale var(--t-fast) var(--ease);
+  }
+  .v2-tile--sage {
+    --v2-tone: var(--case-sage);
+  }
+  .v2-tile--sky {
+    --v2-tone: var(--case-sky);
+  }
+  .v2-tile--blush {
+    --v2-tone: var(--case-blush);
+  }
+  .v2-tile--lilac {
+    --v2-tone: var(--case-lilac);
+  }
+  .v2-tile:active {
+    scale: 0.99;
+  }
+
+  .v2-tile__visual {
+    position: relative;
+    flex: 1 1 auto;
+    aspect-ratio: 16 / 9;
+    min-block-size: 0;
+  }
+  .v2-tile__go {
+    position: absolute;
+    inset-block-start: var(--s-4);
+    inset-inline-end: var(--s-4);
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    inline-size: 20px;
+    block-size: 20px;
+    transition: translate var(--t-fast) var(--ease);
+  }
+
+  .v2-tile__text {
+    display: grid;
+    gap: var(--s-2);
+    padding: 0 var(--s-5) var(--s-5);
+  }
+  .v2-tile__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-3);
+  }
+  h3 {
+    margin: 0;
+    font: var(--t-h2);
+  }
+  .v2-tile__kind {
+    flex: none;
+    color: var(--v2-soft-ink);
+    font: var(--t-small);
+    font-weight: 500;
+  }
+  p {
+    max-inline-size: 40ch;
+    color: var(--v2-soft-ink);
+    font: var(--t-body);
+    text-wrap: pretty;
+  }
+  .v2-tile__chip {
+    justify-self: start;
+    margin-block-start: var(--s-2);
+    padding: 4px 10px;
+    border-radius: var(--r-pill);
+    background: color-mix(in srgb, var(--bg-subtle) 62%, var(--v2-tone));
+    font: 500 13px/20px var(--font-sans);
+  }
+
+  /* the lead tile: bigger type, more room for the drawing */
+  .v2-tile--big {
+    --v2-stroke: 1.75px;
+  }
+  .v2-tile--big .v2-tile__visual {
+    aspect-ratio: 4 / 3;
+  }
+  .v2-tile--big h3 {
+    font: var(--t-h1);
+  }
+  .v2-tile--small .v2-tile__visual {
+    aspect-ratio: 16 / 9;
+  }
+
+  @media (min-width: 700px) {
+    .v2-tile--big {
+      --v2-art-pad: 32px clamp(32px, 6vw, 80px);
+    }
+    .v2-tile--big .v2-tile__visual {
+      aspect-ratio: auto;
+    }
+    .v2-tile--big .v2-tile__text {
+      gap: var(--s-3);
+      padding: 0 var(--s-8) var(--s-8);
+    }
+    .v2-tile--big h3 {
+      font: var(--t-title);
+    }
+    .v2-tile--big .v2-tile__head {
+      justify-content: flex-start;
+      gap: var(--s-4);
+    }
+    .v2-tile--big p {
+      max-inline-size: 34ch;
+      color: var(--fg);
+      font: var(--t-lead);
+    }
+    .v2-tile--big .v2-tile__go {
+      inset-block-start: var(--s-6);
+      inset-inline-end: var(--s-6);
+    }
+
+    /* text on the left, drawing on the right */
+    .v2-tile--wide {
+      flex-direction: row-reverse;
+      align-items: stretch;
+    }
+    .v2-tile--wide .v2-tile__visual {
+      flex: 1 1 56%;
+      aspect-ratio: auto;
+      min-block-size: 240px;
+    }
+    .v2-tile--wide .v2-tile__text {
+      flex: 1 1 44%;
+      align-content: end;
+      padding: var(--s-6);
+    }
+    .v2-tile--wide .v2-tile__head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--s-1);
+    }
+    .v2-tile--wide h3 {
+      font: var(--t-h1);
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .v2-tile--regular .v2-tile__visual,
+    .v2-tile--wide .v2-tile__visual {
+      aspect-ratio: auto;
+      min-block-size: 180px;
+    }
+    .v2-tile--regular {
+      --v2-art-pad: 12px 16px;
+    }
+  }
+
+  @media (hover: hover) {
+    .v2-tile:hover .v2-tile__go {
+      translate: 3px 0;
+    }
+    .v2-tile:hover .v2-tile__go--out {
+      translate: 2px -2px;
+    }
+  }
+</style>

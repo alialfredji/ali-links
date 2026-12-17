@@ -1,0 +1,254 @@
+---
+import { withBase } from '../../lib/paths';
+import { intro, log, person, showcase, ventures } from '../../versions/content';
+import Icon from '../../versions/v2/Icon.astro';
+import Layout from '../../versions/v2/Layout.astro';
+import LogRow from '../../versions/v2/LogRow.astro';
+import Tile from '../../versions/v2/Tile.astro';
+
+const base = import.meta.env.BASE_URL;
+const sizeFor = (slug: string) =>
+  slug === 'lidrun' ? 'big' : slug === 'focus-veil' ? 'wide' : 'regular';
+---
+
+<Layout
+  title={`${person.name}. ${intro.v2.headline}`}
+  description={intro.v2.lead}
+  path="/v2/"
+>
+  <section class="v2-hero v2-wrap">
+    <h1 class="v2-h1 v2-reveal">
+      <span class="muted">{person.name}.</span>{' '}
+      {intro.v2.headline}
+    </h1>
+    <script is:inline>
+      // Split the headline into words before first paint, so it arrives once, word by word.
+      (() => {
+        const el = document.currentScript?.previousElementSibling;
+        if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches)
+          return;
+        let i = 0;
+        const walk = (node) =>
+          [...node.childNodes].forEach((n) => {
+            if (n.nodeType === 1) return walk(n);
+            if (n.nodeType !== 3) return;
+            const frag = document.createDocumentFragment();
+            n.textContent.split(/(\s+)/).forEach((part) => {
+              if (!part) return;
+              if (/^\s+$/.test(part)) return frag.append(' ');
+              const w = document.createElement('span');
+              w.className = 'v2-w';
+              w.style.setProperty('--i', String(i++));
+              w.textContent = part;
+              frag.append(w);
+            });
+            n.replaceWith(frag);
+          });
+        walk(el);
+        el.classList.add('is-split');
+      })();
+    </script>
+    <p class="v2-lead">{intro.v2.lead}</p>
+  </section>
+
+  <section
+    class="v2-projects v2-wrap"
+    id="projects"
+    aria-labelledby="v2-projects-title"
+  >
+    <h2 class="visually-hidden" id="v2-projects-title">Projects</h2>
+    <div class="v2-bento">
+      {
+        showcase.map((project) => (
+          <Tile {project} size={sizeFor(project.slug)} />
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="v2-section">
+    <div class="v2-wrap v2-split">
+      <h2 class="v2-h2">
+        <span class="muted">Log.</span> What I shipped, wrote and learned lately.
+      </h2>
+      <div>
+        <ul class="v2-rows">
+          {log.slice(0, 6).map((entry) => <LogRow {entry} />)}
+        </ul>
+        <a class="v2-more v2-rows__more" href={withBase('/v2/log/', base)}>
+          Full log
+          <Icon name="right" size={16} />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="v2-section">
+    <div class="v2-wrap v2-split">
+      <h2 class="v2-h2">Companies and writing</h2>
+      <ul class="v2-ventures">
+        {
+          ventures.map((venture) => (
+            <li>
+              <a
+                class="v2-venture"
+                href={venture.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <div class="v2-venture__who">
+                  <h3>
+                    <span class="v2-uline">{venture.name}</span>
+                  </h3>
+                  <p>{venture.role}</p>
+                  <p>{venture.years}</p>
+                </div>
+                <p class="v2-venture__line">{venture.line}</p>
+                <Icon name="out" size={20} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .v2-hero {
+    display: grid;
+    gap: var(--s-5);
+    padding-block: var(--s-8) var(--s-10);
+  }
+
+  /* the headline arrives once, word by word, grey to ink */
+  .v2-reveal:global(.is-split) :global(.v2-w) {
+    display: inline-block;
+    animation: v2-word-in var(--t-reveal) var(--ease-out) both;
+    animation-delay: calc(var(--i) * 70ms + 80ms);
+  }
+  .v2-reveal:global(.is-split) .muted :global(.v2-w) {
+    animation-name: v2-word-in-muted;
+  }
+  @keyframes v2-word-in {
+    from {
+      color: var(--fg-2);
+      opacity: 0;
+      transform: translateY(0.25em);
+    }
+  }
+  @keyframes v2-word-in-muted {
+    from {
+      opacity: 0;
+      transform: translateY(0.25em);
+    }
+  }
+
+  .v2-projects {
+    scroll-margin-block-start: var(--s-6);
+    padding-block-end: clamp(64px, 8vw, 112px);
+  }
+  .v2-bento {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .v2-rows {
+    border-block-start: 1px solid var(--border);
+  }
+  .v2-rows__more {
+    margin-block-start: var(--s-4);
+  }
+
+  .v2-ventures {
+    border-block-start: 1px solid var(--border);
+  }
+  .v2-venture {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s-2) var(--s-4);
+    padding-block: var(--s-5);
+    border-block-end: 1px solid var(--border);
+    color: var(--fg);
+  }
+  .v2-venture h3 {
+    margin: 0 0 var(--s-1);
+    font: var(--t-h1);
+  }
+  .v2-venture__who p {
+    color: var(--fg-2);
+    font: var(--t-small);
+  }
+  .v2-venture__line {
+    grid-column: 1 / -1;
+    max-inline-size: 52ch;
+    font: 400 17px/26px var(--font-sans);
+    text-wrap: pretty;
+  }
+  .v2-venture :global(.v2-icon) {
+    grid-area: 1 / 2;
+    margin-block-start: 5px;
+    color: var(--fg-2);
+    transition: translate var(--t-fast) var(--ease);
+  }
+
+  @media (min-width: 700px) {
+    .v2-bento {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-flow: dense;
+      gap: var(--s-5);
+    }
+    .v2-bento > :global(.v2-tile) {
+      grid-column: span 2;
+    }
+    .v2-bento > :global(.v2-tile--big) {
+      grid-column: span 4;
+      min-block-size: 520px;
+    }
+    .v2-bento > :global(.v2-tile--wide) {
+      grid-column: span 4;
+    }
+
+    .v2-venture {
+      grid-template-columns: clamp(180px, 32%, 240px) minmax(0, 1fr) auto;
+      column-gap: var(--s-6);
+      padding-block: var(--s-6);
+    }
+    .v2-venture__line {
+      grid-column: auto;
+      font-size: 18px;
+    }
+    .v2-venture :global(.v2-icon) {
+      grid-area: auto;
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .v2-hero {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: end;
+      gap: var(--s-12);
+      padding-block: var(--s-16) var(--s-12);
+    }
+    .v2-hero .v2-lead {
+      padding-block-end: 0.35em;
+    }
+    .v2-bento {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-auto-rows: minmax(380px, auto);
+    }
+    .v2-bento > :global(.v2-tile--big) {
+      grid-row: span 2;
+      min-block-size: 0;
+    }
+  }
+
+  @media (hover: hover) {
+    .v2-venture:hover :global(.v2-icon) {
+      translate: 2px -2px;
+    }
+    .v2-venture:hover :global(.v2-uline) {
+      background-size: 100% 1.5px;
+    }
+  }
+</style>

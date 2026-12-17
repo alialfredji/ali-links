@@ -1,0 +1,27 @@
+---
+/** Thin outline icons (Lucide paths). The stroke renders about 1.2px at any size. */
+interface Props {
+  name: 'right' | 'out' | 'left';
+  size?: number;
+}
+const { name, size = 16 } = Astro.props;
+const paths = {
+  right: 'M5 12h14M13 6l6 6-6 6',
+  out: 'M7 17 17 7M8 7h9v9',
+  left: 'M19 12H5M11 6l-6 6 6 6',
+};
+---
+
+<svg
+  class="v2-icon"
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width={(28.8 / size).toFixed(2)}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  data-icon={name}><path d={paths[name]}></path></svg
+>
