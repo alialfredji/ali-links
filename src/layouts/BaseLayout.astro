@@ -91,5 +91,54 @@ const { title, description, canonicalPath, noindex = false } = Astro.props;
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <slot />
+    <script>
+      // Every code block in a note gets a Copy button, so a note can share
+      // an install command or a snippet the same way a project page does.
+      document
+        .querySelectorAll<HTMLPreElement>('pre.astro-code')
+        .forEach((pre) => {
+          // The wrapper takes the block's colours and corners, so the code
+          // scrolls on its own and the button never covers it.
+          const before = getComputedStyle(pre);
+          const wrap = document.createElement('div');
+          wrap.className = 'code-block astro-code';
+          wrap.setAttribute('style', pre.getAttribute('style') ?? '');
+          wrap.style.borderRadius = before.borderRadius;
+          pre.before(wrap);
+          wrap.append(pre);
+          const own = getComputedStyle(wrap);
+          if (parseFloat(own.marginTop) === 0)
+            wrap.style.marginTop = before.marginTop;
+          if (parseFloat(own.marginBottom) === 0)
+            wrap.style.marginBottom = before.marginBottom;
+          pre.style.margin = '0';
+          pre.style.borderRadius = '0';
+
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'code-copy';
+          button.textContent = 'Copy';
+          button.setAttribute('aria-label', 'Copy code');
+          let reset = 0;
+          button.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(
+                pre.innerText.replace(/\n$/, ''),
+              );
+            } catch {
+              // Clipboard blocked: select the code so it can be copied by hand.
+              getSelection()?.selectAllChildren(pre);
+              return;
+            }
+            button.textContent = 'Copied';
+            window.clearTimeout(reset);
+            reset = window.setTimeout(
+              () => (button.textContent = 'Copy'),
+              1600,
+            );
+          });
+          wrap.append(button);
+        });
+    </script>
   </body>
 </html>
