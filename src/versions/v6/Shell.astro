@@ -1,14 +1,15 @@
 ---
 /**
  * Version 6, "Notebook". The frame every v6 page shares: a quiet sticky bar
- * (portrait, name, Notes, About, theme), the page, the footer.
+ * (portrait, name, Notes, About, theme), the page, the footer. Work with me
+ * and Shop join the bar from 760px; on a phone they live in the footer.
  */
 import { Picture } from 'astro:assets';
 import ThemeToggle from '../../components/ThemeToggle.astro';
 import { profile } from '../../config/profile';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { withBase } from '../../lib/paths';
-import { person } from '../content';
+import { person, shop, workWithMe } from '../content';
 import ProtoBar from '../ProtoBar.astro';
 import Socials from './Socials.astro';
 
@@ -17,7 +18,7 @@ interface Props {
   description: string;
   /** Path below the site root, e.g. "/v6/about/". */
   path: string;
-  current?: 'home' | 'notes' | 'about';
+  current?: 'home' | 'notes' | 'about' | 'work' | 'shop';
 }
 
 const { title, description, path, current } = Astro.props;
@@ -26,6 +27,18 @@ const canonicalPath = withBase(path, base);
 const nav = [
   { id: 'notes', label: 'Notes', href: withBase('/v6/notes/', base) },
   { id: 'about', label: 'About', href: withBase('/v6/about/', base) },
+  {
+    id: 'work',
+    label: workWithMe.title,
+    href: withBase('/v6/work-with-me/', base),
+    wide: true,
+  },
+  {
+    id: 'shop',
+    label: shop.title,
+    href: withBase('/v6/shop/', base),
+    wide: true,
+  },
 ] as const;
 const year = new Date().getFullYear();
 ---
@@ -57,6 +70,7 @@ const year = new Date().getFullYear();
           {
             nav.map((n) => (
               <a
+                class:list={['wide' in n && 'v6-nav__wide']}
                 href={n.href}
                 aria-current={current === n.id ? 'page' : undefined}
               >
@@ -75,6 +89,20 @@ const year = new Date().getFullYear();
 
     <footer class="v6-foot">
       <Socials />
+      <ul class="v6-foot__links">
+        {
+          nav.map((n) => (
+            <li>
+              <a
+                href={n.href}
+                aria-current={current === n.id ? 'page' : undefined}
+              >
+                {n.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
       <p>© {year} {person.name}</p>
     </footer>
   </div>
@@ -175,6 +203,15 @@ const year = new Date().getFullYear();
   .v6-nav a[aria-current='page'] {
     color: var(--fg);
   }
+  /* a phone bar only fits Notes and About; the rest is in the footer */
+  .v6-nav .v6-nav__wide {
+    display: none;
+  }
+  @media (min-width: 760px) {
+    .v6-nav .v6-nav__wide {
+      display: inline-grid;
+    }
+  }
   .v6-theme :global(.theme-toggle) {
     position: static;
   }
@@ -210,6 +247,35 @@ const year = new Date().getFullYear();
     border-block-start: 1px solid var(--border);
     font: var(--t-small);
     color: var(--fg-3);
+  }
+  .v6-foot p {
+    margin: 0;
+  }
+  .v6-foot__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-1);
+    margin: 0 -10px;
+    padding: 0;
+    list-style: none;
+  }
+  .v6-foot__links a {
+    display: inline-grid;
+    place-items: center;
+    min-block-size: 44px;
+    padding-inline: 10px;
+    border-radius: var(--r-md);
+    font: var(--t-ui);
+    color: var(--fg-2);
+    transition: color var(--t-fast) var(--ease);
+  }
+  .v6-foot__links a[aria-current='page'] {
+    color: var(--fg);
+  }
+  @media (hover: hover) {
+    .v6-foot__links a:hover {
+      color: var(--fg);
+    }
   }
   @media (min-width: 760px) {
     .v6-foot {

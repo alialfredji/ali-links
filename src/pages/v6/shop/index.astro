@@ -1,0 +1,180 @@
+---
+/**
+ * Version 6, "Notebook". Shop (a concept): the free things for subscribers,
+ * then the paid kits and templates. Each card opens the item's own page.
+ */
+import { links, person, shop } from '../../../versions/content';
+import Concept from '../../../versions/v6/Concept.astro';
+import Icon from '../../../versions/v6/Icon.astro';
+import Shell from '../../../versions/v6/Shell.astro';
+import ShopCard from '../../../versions/v6/ShopCard.astro';
+
+const free = shop.items.filter((i) => i.free);
+const paid = shop.items.filter((i) => !i.free);
+---
+
+<Shell
+  title={`${shop.title}, ${person.name}`}
+  description={shop.lead}
+  path="/v6/shop/"
+  current="shop"
+>
+  <div class="v6-shop">
+    <header class="v6-shop__head">
+      <Concept text={shop.concept} />
+      <h1>
+        <span class="v6-muted">{shop.title}.</span>{' '}
+        {shop.headline}
+      </h1>
+      <p class="v6-shop__lead">{shop.lead}</p>
+    </header>
+
+    <section class="v6-shelf" aria-labelledby="v6-free">
+      <div class="v6-shelf__head">
+        <h2 id="v6-free">{shop.freeTitle}</h2>
+        <p>{shop.freeLead}</p>
+      </div>
+      <ul class="v6-shelf__items">
+        {
+          free.map((item) => (
+            <li>
+              <ShopCard {item} />
+            </li>
+          ))
+        }
+      </ul>
+      <a class="v6-btn" href={links.subscribe} target="_blank" rel="noopener">
+        {shop.freeLabel}
+        <Icon name="arrow-up-right" size={16} />
+      </a>
+    </section>
+
+    <section class="v6-shelf" aria-labelledby="v6-paid">
+      <div class="v6-shelf__head">
+        <h2 id="v6-paid">{shop.paidTitle}</h2>
+        <p>{shop.paidLead}</p>
+      </div>
+      <ul class="v6-shelf__items">
+        {
+          paid.map((item) => (
+            <li>
+              <ShopCard {item} />
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</Shell>
+
+<style>
+  .v6-shop {
+    padding-block-start: var(--s-8);
+  }
+
+  .v6-shop__head h1 {
+    max-inline-size: 20ch;
+    margin: var(--s-6) 0 0;
+    font: var(--t-display);
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+  }
+  .v6-muted {
+    color: var(--fg-2);
+  }
+  .v6-shop__lead {
+    max-inline-size: 34em;
+    margin: var(--s-5) 0 0;
+    font: var(--t-lead);
+    color: var(--fg-2);
+    text-wrap: pretty;
+  }
+
+  .v6-shelf {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-6);
+    margin-block-start: var(--s-16);
+  }
+  .v6-shelf__head h2 {
+    margin: 0;
+    font: 600 26px/1.2 var(--font-sans);
+    letter-spacing: -0.005em;
+  }
+  .v6-shelf__head p {
+    max-inline-size: 36em;
+    margin: var(--s-2) 0 0;
+    font: 400 17px/1.55 var(--font-sans);
+    color: var(--fg-2);
+    text-wrap: pretty;
+  }
+  .v6-shelf__items {
+    display: grid;
+    gap: var(--s-3);
+    inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .v6-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-block-size: 52px;
+    padding: 0 20px;
+    border-radius: var(--r-lg);
+    background: var(--fg);
+    color: var(--bg);
+    font: var(--t-ui);
+    touch-action: manipulation;
+    transition: opacity var(--t-fast) var(--ease);
+  }
+  .v6-btn svg {
+    transition: transform var(--t-fast) var(--ease);
+  }
+  .v6-btn:active {
+    transform: scale(0.96);
+  }
+  @media (hover: hover) {
+    .v6-btn:hover {
+      opacity: 0.8;
+    }
+    .v6-btn:hover svg {
+      transform: translate(2px, -2px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .v6-btn svg {
+      transition: none;
+    }
+  }
+
+  @media (max-width: 559px) {
+    .v6-shelf .v6-btn {
+      inline-size: 100%;
+    }
+  }
+  @media (min-width: 760px) {
+    .v6-shop {
+      padding-block-start: var(--s-12);
+    }
+    .v6-shop__head h1 {
+      margin-block-start: var(--s-8);
+    }
+    .v6-shelf {
+      gap: var(--s-8);
+      margin-block-start: var(--s-24);
+    }
+    .v6-shelf__head h2 {
+      font-size: 32px;
+    }
+  }
+  @media (min-width: 900px) {
+    .v6-shelf__items {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+  }
+</style>

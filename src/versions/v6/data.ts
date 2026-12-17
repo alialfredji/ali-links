@@ -3,12 +3,12 @@
  * built from the notes, the showcase picks and live.json.
  */
 import { getNotes, readingMinutes, type Note } from '../../lib/notes';
-import { live, showcase } from '../content';
+import { live, log, showcase } from '../content';
 import type { ShowcaseProject } from '../../data/showcase';
 import { withBase } from '../../lib/paths';
 
 export type Tone = ShowcaseProject['tone'];
-export type Kind = 'note' | 'essay' | 'release' | 'story';
+export type Kind = 'note' | 'essay' | 'release' | 'story' | 'shipped';
 /** The filter group an item belongs to. */
 export type Group = 'notes' | 'essays' | 'projects';
 
@@ -62,6 +62,7 @@ export const kindLabel: Record<Kind, string> = {
   essay: 'Essay',
   release: 'Release',
   story: 'Project',
+  shipped: 'Shipped',
 };
 
 export function liveFor(repo?: string): LiveProject | undefined {
@@ -115,6 +116,7 @@ export function firstParagraph(body: string | undefined): string {
 export const href = (path: string) => withBase(path, base);
 export const noteHref = (n: Note) => href(`/v6/notes/${n.id}/`);
 export const projectHref = (slug: string) => href(`/v6/projects/${slug}/`);
+export const itemHref = (slug: string) => href(`/v6/shop/${slug}/`);
 
 export function noteItem(n: Note): Item {
   const story = n.data.kind === 'story' && n.data.project;
@@ -184,10 +186,43 @@ function essayItems(): Item[] {
   }));
 }
 
+/** The project a link points at: its GitHub repo or its own site. */
+const projectAt = (url: string) =>
+  showcase.find(
+    (p) => (p.repo && url === `https://github.com/${p.repo}`) || p.url === url,
+  );
+
+/**
+ * "Shipped" lines from the log that no release already covers. Essays come
+ * from Substack and releases from GitHub, so those log lines are skipped.
+ */
+function shippedItems(): Item[] {
+  const items: Item[] = [];
+  log.forEach((e, i) => {
+    if (e.kind !== 'Shipped' || !('href' in e)) return;
+    const p = projectAt(e.href);
+    const released = (liveFor(p?.repo)?.releases ?? []).some((r) =>
+      r.date.startsWith(e.date),
+    );
+    if (released) return;
+    items.push({
+      kind: 'shipped',
+      group: 'projects',
+      key: `log-${e.date}-${i}`,
+      date: new Date(e.date),
+      title: e.text,
+      href: p ? projectHref(p.slug) : e.href,
+      external: !p,
+      tone: p?.tone,
+    });
+  });
+  return items;
+}
+
 /** Everything new, newest first. */
 export async function getStream(): Promise<Item[]> {
   const notes = (await getNotes()).map(noteItem);
-  return [...notes, ...essayItems(), ...releaseItems()].sort(
+  return [...notes, ...essayItems(), ...releaseItems(), ...shippedItems()].sort(
     (a, b) => b.date.getTime() - a.date.getTime(),
   );
 }

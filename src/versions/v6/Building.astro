@@ -1,16 +1,23 @@
 ---
-/** The picked projects as a short list, each on its own colour. */
+/**
+ * The first few picked projects as a short list, each on its own colour,
+ * then a link to all of them.
+ */
 import { showcase } from '../content';
-import { projectHref } from './data';
+import { href, projectHref } from './data';
+import Icon from './Icon.astro';
 
 interface Props {
   title: string;
   /** Slug to leave out (the page you're on). */
   skip?: string;
+  /** How many to show before the link to all projects. */
+  limit?: number;
 }
 
-const { title, skip } = Astro.props;
-const projects = showcase.filter((p) => p.slug !== skip);
+const { title, skip, limit = 6 } = Astro.props;
+const projects = showcase.filter((p) => p.slug !== skip).slice(0, limit);
+const more = showcase.length > projects.length;
 ---
 
 <section class="v6-building" aria-labelledby="v6-building">
@@ -35,6 +42,15 @@ const projects = showcase.filter((p) => p.slug !== skip);
       ))
     }
   </ul>
+  {
+    more && (
+      <a class="v6-building__all" href={href('/v6/projects/')}>
+        All projects
+        <span class="v6-building__count">{showcase.length}</span>
+        <Icon name="arrow-right" size={16} />
+      </a>
+    )
+  }
 </section>
 
 <style>
@@ -84,6 +100,22 @@ const projects = showcase.filter((p) => p.slug !== skip);
     font: 400 13px/18px var(--font-sans);
     color: var(--fg-3);
   }
+  .v6-building .v6-building__all {
+    display: inline-flex;
+    gap: 8px;
+    min-block-size: 44px;
+    margin: var(--s-1) -10px 0;
+    padding: 0 10px;
+    font: var(--t-ui);
+    color: var(--fg);
+  }
+  .v6-building__count {
+    font-variant-numeric: tabular-nums;
+    color: var(--fg-3);
+  }
+  .v6-building__all svg {
+    transition: transform var(--t-fast) var(--ease);
+  }
   @media (hover: hover) {
     .v6-building a:hover {
       background: var(--bg-hover);
@@ -91,9 +123,16 @@ const projects = showcase.filter((p) => p.slug !== skip);
     .v6-building a:hover .v6-building__mark {
       transform: rotate(-6deg);
     }
+    .v6-building .v6-building__all:hover {
+      background: none;
+    }
+    .v6-building__all:hover svg {
+      transform: translateX(3px);
+    }
   }
   @media (prefers-reduced-motion: reduce) {
-    .v6-building__mark {
+    .v6-building__mark,
+    .v6-building__all svg {
       transition: none;
     }
   }
