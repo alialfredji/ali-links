@@ -1,0 +1,75 @@
+---
+/** The newsletter in one line, with the email field always open. */
+import { links, newsletter } from '../content';
+
+const id = 'v1-subscribe-line';
+---
+
+<section class="v1-subline" aria-labelledby={`${id}-title`}>
+  <p class="v1-subline__text" id={`${id}-title`}>
+    <span class="muted">{newsletter.name}.</span>{' '}
+    {newsletter.pitch}
+  </p>
+  <form
+    class="v1-subline__form"
+    method="get"
+    action={links.subscribe}
+    target="_blank"
+  >
+    <label class="visually-hidden" for={`${id}-email`}>Email address</label>
+    <input
+      class="input"
+      id={`${id}-email`}
+      type="email"
+      name="email"
+      inputmode="email"
+      autocomplete="email"
+      enterkeyhint="go"
+      spellcheck="false"
+      required
+      placeholder="you@example.com"
+    />
+    <button class="btn btn--primary" type="submit">Subscribe</button>
+  </form>
+</section>
+
+<style>
+  .v1-subline {
+    display: grid;
+    gap: var(--s-5);
+    padding: var(--s-6) var(--s-5);
+    border-radius: var(--r-lg);
+    background: var(--bg-subtle);
+  }
+  .v1-subline__text {
+    font: 500 18px/26px var(--font-sans);
+    letter-spacing: var(--track-head);
+    text-wrap: pretty;
+  }
+  .v1-subline__form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s-2);
+  }
+  .v1-subline__form .input {
+    min-inline-size: 0;
+    background: var(--bg);
+  }
+  .v1-subline__form .btn {
+    min-block-size: 48px;
+  }
+  @media (hover: hover) {
+    .v1-subline__form .btn:hover {
+      opacity: 0.8;
+    }
+  }
+  @media (min-width: 640px) {
+    .v1-subline {
+      padding: var(--s-8);
+    }
+    .v1-subline__text {
+      font-size: 20px;
+      line-height: 28px;
+    }
+  }
+</style>

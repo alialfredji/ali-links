@@ -1,0 +1,286 @@
+---
+import { render } from 'astro:content';
+import { getNotes, readingMinutes, type Note } from '../../../../lib/notes';
+import { withBase } from '../../../../lib/paths';
+import { person, showcase } from '../../../../versions/content';
+import Draft from '../../../../versions/v1/Draft.astro';
+import {
+  formatLong,
+  isProjectStory,
+  paths,
+} from '../../../../versions/v1/format';
+import Links from '../../../../versions/v1/Links.astro';
+import Prose from '../../../../versions/v1/Prose.astro';
+import Shell from '../../../../versions/v1/Shell.astro';
+import SubscribeLine from '../../../../versions/v1/SubscribeLine.astro';
+import Title from '../../../../versions/v1/Title.astro';
+
+export async function getStaticPaths() {
+  // Project stories are read on their project page.
+  const notes = (await getNotes()).filter((note) => !isProjectStory(note));
+  return notes.map((note, index) => ({
+    params: { slug: note.id },
+    props: {
+      note,
+      newer: notes[index - 1],
+      older: notes[index + 1],
+    },
+  }));
+}
+
+interface Props {
+  note: Note;
+  newer?: Note | undefined;
+  older?: Note | undefined;
+}
+
+const { note, newer, older } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const { Content } = await render(note);
+const { title, date, summary, topics, origin, link } = note.data;
+const project = showcase.find((p) => p.slug === note.data.project);
+const minutes = readingMinutes(note);
+const linkLabel = link ? new URL(link).hostname.replace(/^www\./, '') : '';
+
+const around = [
+  ...(newer ? [{ label: 'Previous note', note: newer }] : []),
+  ...(older ? [{ label: 'Next note', note: older }] : []),
+];
+---
+
+<Shell
+  title={`${title} - ${person.name}`}
+  description={summary ?? title}
+  path={paths.note(note.id)}
+  current="notes"
+>
+  <article class="v1-note">
+    <header class="v1-note__head">
+      <Title rest={title} />
+      <p class="v1-note__meta">
+        {note.draft && <Draft />}
+        <time datetime={date.toISOString().slice(0, 10)}
+          >{formatLong(date)}</time
+        >
+        <span>{minutes} min read</span>
+        {origin && <span>{origin}</span>}
+      </p>
+    </header>
+
+    {
+      project && (
+        <a
+          class="v1-note__project"
+          href={withBase(paths.project(project.slug), base)}
+        >
+          <span class="v1-note__project-text">
+            <span class="v1-note__project-name">
+              {project.name}
+              <span class="v1-note__project-kind">{project.kind}</span>
+            </span>
+            <span class="v1-note__project-line">{project.line}</span>
+          </span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </a>
+      )
+    }
+
+    <Prose>
+      <Content />
+    </Prose>
+
+    {link && <Links items={[{ label: linkLabel, href: link }]} />}
+
+    {
+      topics.length > 0 && (
+        <ul class="v1-note__topics" aria-label="Topics">
+          {topics.map((topic) => (
+            <li>
+              <a
+                href={`${withBase(paths.notes, base)}?topic=${encodeURIComponent(topic)}`}
+              >
+                {topic}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </article>
+
+  {
+    around.length > 0 && (
+      <nav class="v1-around" aria-label="More notes">
+        <ul>
+          {around.map((item) => (
+            <li>
+              <a href={withBase(paths.note(item.note.id), base)}>
+                <span class="v1-around__label">{item.label}</span>
+                <span class="v1-around__title">
+                  {item.note.data.title}
+                  {item.note.draft && <Draft />}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )
+  }
+
+  <SubscribeLine />
+</Shell>
+
+<style>
+  .v1-note {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-8);
+  }
+  .v1-note__head {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .v1-note__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-4);
+    color: var(--fg-2);
+    font: var(--t-ui);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .v1-note__topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .v1-note__topics a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--tap);
+    padding-inline: var(--s-3);
+    border-radius: var(--r-md);
+    background: var(--bg-subtle);
+    font: var(--t-ui);
+    transition: background-color var(--t-fast) var(--ease);
+  }
+  .v1-note__topics a:active {
+    background: var(--bg-hover);
+  }
+
+  /* the project the note is about: the one white panel above the text */
+  .v1-note__project {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    padding: var(--s-4) var(--s-5);
+    border-radius: var(--r-lg);
+    background: var(--bg-subtle);
+    transition: background-color var(--t-fast) var(--ease);
+  }
+  .v1-note__project-text {
+    display: grid;
+    flex: 1;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+  .v1-note__project-name {
+    font: 500 17px/24px var(--font-sans);
+  }
+  .v1-note__project-kind {
+    margin-inline-start: var(--s-2);
+    color: var(--fg-2);
+    font: 400 15px/24px var(--font-sans);
+  }
+  .v1-note__project-line {
+    color: var(--fg-2);
+    font: var(--t-small);
+    text-wrap: pretty;
+  }
+  .v1-note__project svg {
+    inline-size: 20px;
+    block-size: 20px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.44;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    color: var(--fg-3);
+    transition:
+      translate var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease);
+  }
+  .v1-note__project:active {
+    background: var(--bg-hover);
+  }
+
+  /* previous and next note */
+  .v1-around ul {
+    display: grid;
+    border-block: 1px solid var(--border);
+  }
+  .v1-around li + li {
+    border-block-start: 1px solid var(--border);
+  }
+  .v1-around a {
+    display: grid;
+    gap: 2px;
+    padding-block: var(--s-4);
+    border-radius: var(--r-sm);
+  }
+  .v1-around__label {
+    color: var(--fg-3);
+    font: var(--t-small);
+  }
+  .v1-around__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-1) var(--s-2);
+    font: 500 17px/24px var(--font-sans);
+  }
+  .v1-around a:active {
+    opacity: 0.6;
+  }
+
+  @media (min-width: 640px) {
+    .v1-around ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-block-end: 0;
+    }
+    .v1-around li + li {
+      border-block-start: 0;
+    }
+    .v1-around li:last-child:not(:first-child) {
+      text-align: end;
+    }
+    .v1-around li:last-child:not(:first-child) .v1-around__title {
+      justify-content: flex-end;
+    }
+    .v1-around a {
+      padding-block: var(--s-5);
+    }
+  }
+
+  @media (hover: hover) {
+    .v1-note__topics a:hover,
+    .v1-note__project:hover {
+      background: var(--bg-hover);
+    }
+    .v1-note__project:hover svg {
+      color: var(--fg);
+      translate: 3px 0;
+    }
+    .v1-around a:hover .v1-around__title {
+      text-decoration: underline;
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 3px;
+    }
+  }
+</style>
