@@ -1,0 +1,55 @@
+<button
+  type="button"
+  class="theme-toggle"
+  data-theme-toggle
+  aria-label="Switch to dark mode"
+>
+  <svg class="icon theme-toggle__moon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M20.25 15.15A8.6 8.6 0 0 1 8.85 3.75a8.6 8.6 0 1 0 11.4 11.4Z"
+    ></path>
+  </svg>
+  <svg class="icon theme-toggle__sun" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="4"></circle>
+    <path
+      d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+    ></path>
+  </svg>
+</button>
+
+<script>
+  import { parseTheme, type Theme } from '../lib/preferences';
+
+  const KEY = 'ali-links:theme';
+  const root = document.documentElement;
+  const toggle = document.querySelector<HTMLButtonElement>(
+    '[data-theme-toggle]',
+  );
+  const system = matchMedia('(prefers-color-scheme: dark)');
+
+  const current = (): Theme =>
+    parseTheme(root.dataset.theme ?? null) ??
+    (system.matches ? 'dark' : 'light');
+
+  const sync = () => {
+    const next = current() === 'dark' ? 'light' : 'dark';
+    toggle?.setAttribute('aria-label', `Switch to ${next} mode`);
+    document
+      .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+      .forEach((meta) => {
+        meta.content = current() === 'dark' ? '#171717' : '#f7f7f7';
+      });
+  };
+
+  toggle?.addEventListener('click', () => {
+    const theme: Theme = current() === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = theme;
+    try {
+      localStorage.setItem(KEY, theme);
+    } catch {
+      // Session-only when storage is blocked.
+    }
+    sync();
+  });
+  system.addEventListener('change', sync);
+  sync();
+</script>

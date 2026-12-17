@@ -8,108 +8,105 @@ interface Props {
 }
 
 const { items, newsletter } = Astro.props;
-const indexOf = (index: number) => String(index + 1).padStart(2, '0');
+const featured = items.filter((item) => item.expands === 'newsletter');
+const rows = items.filter((item) => item.expands !== 'newsletter');
 ---
 
-<ul class="link-list">
+{
+  featured.map((item) => (
+    <div class="newsletter">
+      <button
+        type="button"
+        class="btn btn--primary btn--wide newsletter__toggle"
+        data-newsletter-toggle
+        aria-expanded="false"
+        aria-controls={`${item.id}-panel`}
+        data-link={item.id}
+      >
+        <span>{item.label}</span>
+        <svg
+          class="icon newsletter__plus"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+      </button>
+      <NewsletterPanel id={`${item.id}-panel`} newsletter={newsletter} />
+      <noscript>
+        <a class="newsletter__noscript" href={newsletter.subscribeUrl}>
+          Subscribe on Substack
+        </a>
+      </noscript>
+    </div>
+  ))
+}
+
+<ul class="link-group">
   {
-    items.map((item, index) =>
-      item.expands === 'newsletter' ? (
-        <li class="link-list__item link-list__item--expandable">
+    rows.map((item) => (
+      <li>
+        {item.href ? (
+          <a
+            class="link-row"
+            href={item.href}
+            target={item.href.startsWith('mailto:') ? undefined : '_blank'}
+            rel={
+              item.href.startsWith('mailto:')
+                ? undefined
+                : 'noopener noreferrer'
+            }
+            data-link={item.id}
+          >
+            <span class="link-row__label">{item.label}</span>
+            <svg
+              class="icon link-row__arrow"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path d="M7 17 17 7M8 7h9v9" />
+            </svg>
+          </a>
+        ) : (
           <button
             type="button"
-            class="primary-link"
-            data-newsletter-toggle
-            aria-expanded="false"
-            aria-controls={`${item.id}-panel`}
+            class="link-row link-row--soon"
+            data-unavailable-action
             data-link={item.id}
-            data-index={indexOf(index)}
           >
-            <span class="primary-link__index" aria-hidden="true">
-              {indexOf(index)}
-            </span>
-            <span class="primary-link__label">{item.label}</span>
-            <span class="primary-link__toggle" aria-hidden="true">
-              <span class="primary-link__toggle-bar" />
-              <span class="primary-link__toggle-bar" />
-            </span>
+            <span class="link-row__label">{item.label}</span>
+            <span class="badge">Soon</span>
           </button>
-          <NewsletterPanel id={`${item.id}-panel`} newsletter={newsletter} />
-          <noscript>
-            <a
-              class="newsletter-noscript"
-              href={newsletter.subscribeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Subscribe on Substack ↗
-            </a>
-          </noscript>
-        </li>
-      ) : (
-        <li class="link-list__item">
-          {item.href ? (
-            <a
-              class="primary-link"
-              href={item.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-link={item.id}
-              data-index={indexOf(index)}
-            >
-              <span class="primary-link__index" aria-hidden="true">
-                {indexOf(index)}
-              </span>
-              <span class="primary-link__label">{item.label}</span>
-              <span class="primary-link__arrow" aria-hidden="true">
-                ↗
-              </span>
-            </a>
-          ) : (
-            <button
-              type="button"
-              class="primary-link"
-              data-unavailable-action
-              data-link={item.id}
-              data-index={indexOf(index)}
-            >
-              <span class="primary-link__index" aria-hidden="true">
-                {indexOf(index)}
-              </span>
-              <span class="primary-link__label">{item.label}</span>
-              <span class="primary-link__soon" aria-hidden="true">
-                soon
-              </span>
-            </button>
-          )}
-        </li>
-      ),
-    )
+        )}
+      </li>
+    ))
   }
 </ul>
 
 <script>
-  const toggles = document.querySelectorAll<HTMLButtonElement>(
-    '[data-newsletter-toggle]',
-  );
+  document
+    .querySelectorAll<HTMLButtonElement>('[data-newsletter-toggle]')
+    .forEach((toggle) => {
+      const panelId = toggle.getAttribute('aria-controls');
+      const panel = panelId ? document.getElementById(panelId) : null;
+      if (!panel) return;
+      const input = panel.querySelector<HTMLInputElement>(
+        'input[type="email"]',
+      );
 
-  toggles.forEach((toggle) => {
-    const panelId = toggle.getAttribute('aria-controls');
-    const panel = panelId ? document.getElementById(panelId) : null;
-    if (!panel) return;
-
-    const input = panel.querySelector<HTMLInputElement>('input[type="email"]');
-
-    toggle.addEventListener('click', () => {
-      const open = panel.toggleAttribute('data-open');
-      toggle.setAttribute('aria-expanded', String(open));
-      if (open) {
-        window.setTimeout(() => input?.focus({ preventScroll: true }), 220);
-      }
+      toggle.addEventListener('click', () => {
+        const open = !panel.hasAttribute('data-open');
+        panel.toggleAttribute('data-open', open);
+        panel.inert = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+        // Desktop only: focusing on a phone would pop the keyboard unasked.
+        if (open && matchMedia('(hover: hover)').matches) {
+          window.setTimeout(() => input?.focus({ preventScroll: true }), 220);
+        }
+      });
     });
-  });
 
-  // The form itself works without JavaScript; this only confirms the handoff.
+  // The form works without JavaScript; this only confirms the handoff.
   document
     .querySelectorAll<HTMLFormElement>('[data-newsletter-form]')
     .forEach((form) => {
@@ -117,13 +114,9 @@ const indexOf = (index: number) => String(index + 1).padStart(2, '0');
       const status = panel?.querySelector<HTMLElement>(
         '[data-newsletter-status]',
       );
-
       form.addEventListener('submit', () => {
         if (!form.checkValidity()) return;
-        panel?.setAttribute('data-state', 'handed-off');
-        if (status) {
-          status.textContent = 'Finish up in the new Substack tab.';
-        }
+        if (status) status.textContent = 'Finish up in the new Substack tab.';
       });
     });
 </script>

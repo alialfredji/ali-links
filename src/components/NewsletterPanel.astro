@@ -13,7 +13,7 @@ const { id, newsletter } = Astro.props;
 // and no dependency on Substack's private API.
 ---
 
-<div class="newsletter-panel" id={id} data-newsletter-panel hidden>
+<div class="newsletter-panel" id={id} data-newsletter-panel inert>
   <div class="newsletter-panel__inner">
     <p class="newsletter-panel__pitch">{newsletter.pitch}</p>
 
@@ -25,20 +25,19 @@ const { id, newsletter } = Astro.props;
       data-newsletter-form
     >
       <label class="visually-hidden" for={`${id}-email`}>Email address</label>
-      <div class="newsletter-form__row">
-        <input
-          class="newsletter-form__input"
-          id={`${id}-email`}
-          type="email"
-          name="email"
-          inputmode="email"
-          autocomplete="email"
-          spellcheck="false"
-          required
-          placeholder="you@example.com"
-        />
-        <button class="newsletter-form__submit" type="submit">Subscribe</button>
-      </div>
+      <input
+        class="input"
+        id={`${id}-email`}
+        type="email"
+        name="email"
+        inputmode="email"
+        autocomplete="email"
+        enterkeyhint="go"
+        spellcheck="false"
+        required
+        placeholder="you@example.com"
+      />
+      <button class="btn btn--primary" type="submit">Subscribe</button>
     </form>
 
     <p class="newsletter-panel__status" role="status" data-newsletter-status>

@@ -3,6 +3,8 @@ import Analytics from '../components/Analytics.astro';
 import SeoHead from '../components/SeoHead.astro';
 import { siteConfig } from '../config/site';
 import { withBase } from '../lib/paths';
+import '@fontsource-variable/inter-tight/wght.css';
+import interTightLatin from '@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2?url';
 import '../styles/global.css';
 
 interface Props {
@@ -16,13 +18,40 @@ const { title, description, canonicalPath, noindex = false } = Astro.props;
 ---
 
 <!doctype html>
-<html lang={siteConfig.languageTag} data-theme="dark">
+<html lang={siteConfig.languageTag}>
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <meta name="generator" content={Astro.generator} />
-    <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#090a0c" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="theme-color"
+      content="#f7f7f7"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#171717"
+      media="(prefers-color-scheme: dark)"
+    />
+    <meta name="format-detection" content="telephone=no" />
+    <script is:inline>
+      try {
+        const t = localStorage.getItem('ali-links:theme');
+        if (t === 'light' || t === 'dark')
+          document.documentElement.dataset.theme = t;
+      } catch {}
+    </script>
+    <link
+      rel="preload"
+      href={interTightLatin}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link
       rel="icon"
       type="image/x-icon"

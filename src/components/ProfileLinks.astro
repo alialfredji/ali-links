@@ -3,99 +3,72 @@ import { profile } from '../config/profile';
 import LinkList from './LinkList.astro';
 import ResponsiveImage from './ResponsiveImage.astro';
 import SocialLinks from './SocialLinks.astro';
-import StyleControls from './StyleControls.astro';
+import ThemeToggle from './ThemeToggle.astro';
 
 const currentYear = new Date().getFullYear();
 ---
 
-<div class="profile-shell">
-  <header class="profile-chrome" aria-label="Page controls">
-    <span class="profile-path" aria-hidden="true">~/profile</span>
-    <StyleControls />
-  </header>
+<main id="main" class="profile">
+  <ThemeToggle />
+  <ResponsiveImage
+    class="profile__portrait"
+    {...profile.image}
+    sizes="(min-width: 960px) min(44vw, 560px), 200px"
+    widths={[144, 288, 432, 560, 720, 880, 1024]}
+    quality={82}
+    priority
+  />
 
-  <section class="profile-sheet" aria-label="Profile panel">
-    <main id="main" class="profile-page">
-      <header class="profile-header">
-        <div class="profile-hero">
-          <ResponsiveImage
-            class="profile-portrait"
-            {...profile.image}
-            sizes="(max-width: 620px) 76px, 104px"
-            widths={[76, 104, 152, 208, 304]}
-            priority
-          />
-          <div class="profile-identity">
-            <h1>{profile.name}</h1>
-            <p class="profile-headline">{profile.headline}</p>
-          </div>
-        </div>
+  <div class="profile__body">
+    <header class="profile__intro">
+      <h1 class="profile__title">
+        <span class="muted">{profile.name}.</span>{' '}
+        {profile.headline}.
+      </h1>
+      <SocialLinks items={profile.socials} />
+    </header>
 
-        {
-          profile.bio ? (
-            <p class="profile-bio">{profile.bio.join(' ')}</p>
-          ) : null
-        }
+    <nav aria-label="Primary links">
+      <LinkList items={profile.links} newsletter={profile.newsletter} />
+    </nav>
 
-        <SocialLinks items={profile.socials} />
-      </header>
+    <footer class="profile__footer">© {currentYear} {profile.name}</footer>
+  </div>
 
-      <nav class="primary-navigation" aria-label="Primary links">
-        <LinkList items={profile.links} newsletter={profile.newsletter} />
-      </nav>
-
-      <footer class="profile-footer">
-        <span>© {currentYear} {profile.name} · Tech Entrepreneur</span>
-      </footer>
-
-      <dialog class="unavailable-dialog" data-unavailable-dialog>
-        <div class="unavailable-dialog__content">
-          <p class="unavailable-dialog__status" aria-hidden="true">
-            status: not-ready
-          </p>
-          <h2 data-dialog-title>This isn’t ready yet.</h2>
-          <p>
-            I’m still putting the finishing touches on it. Please check back
-            soon.
-          </p>
-          <button
-            type="button"
-            class="unavailable-dialog__close"
-            data-dialog-close
-          >
-            Close
-          </button>
-        </div>
-      </dialog>
-    </main>
-  </section>
-</div>
+  <dialog class="soon-dialog" data-unavailable-dialog>
+    <div class="soon-dialog__inner">
+      <h2 data-dialog-title>This isn’t ready yet.</h2>
+      <p>I’m still putting the finishing touches on it. Check back soon.</p>
+      <button type="button" class="btn btn--primary" data-dialog-close>
+        Close
+      </button>
+    </div>
+  </dialog>
+</main>
 
 <script>
   const dialog = document.querySelector<HTMLDialogElement>(
     '[data-unavailable-dialog]',
   );
-  const unavailableActions = document.querySelectorAll<HTMLButtonElement>(
-    '[data-unavailable-action]',
-  );
-  const closeButton = dialog?.querySelector<HTMLButtonElement>(
-    '[data-dialog-close]',
-  );
   const dialogTitle = dialog?.querySelector<HTMLElement>('[data-dialog-title]');
   let lastTrigger: HTMLButtonElement | null = null;
 
-  unavailableActions.forEach((button) => {
-    button.addEventListener('click', () => {
-      lastTrigger = button;
-      const label = button.querySelector<HTMLElement>('.primary-link__label');
-      if (dialogTitle && label) {
-        dialogTitle.textContent = `${label.textContent} isn’t ready yet.`;
-      }
-      dialog?.showModal();
+  document
+    .querySelectorAll<HTMLButtonElement>('[data-unavailable-action]')
+    .forEach((button) => {
+      button.addEventListener('click', () => {
+        lastTrigger = button;
+        const label = button.querySelector<HTMLElement>('.link-row__label');
+        if (dialogTitle && label) {
+          dialogTitle.textContent = `${label.textContent} isn’t ready yet.`;
+        }
+        dialog?.showModal();
+      });
     });
-  });
 
-  closeButton?.addEventListener('click', () => dialog?.close());
+  dialog
+    ?.querySelector('[data-dialog-close]')
+    ?.addEventListener('click', () => dialog.close());
   dialog?.addEventListener('click', (event) => {
     if (event.target === dialog) dialog.close();
   });
