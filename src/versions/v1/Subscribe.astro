@@ -1,0 +1,116 @@
+---
+/** The one black button. It opens the newsletter form in place. */
+import NewsletterPanel from '../../components/NewsletterPanel.astro';
+import { links, newsletter } from '../content';
+
+const panelId = 'v1-newsletter-panel';
+const panel = {
+  publicationUrl: links.newsletter,
+  subscribeUrl: links.subscribe,
+  pitch: newsletter.pitch,
+};
+---
+
+<div class="v1-subscribe">
+  <button
+    type="button"
+    class="v1-subscribe__toggle"
+    data-v1-subscribe
+    aria-expanded="false"
+    aria-controls={panelId}
+  >
+    <span>Subscribe to {newsletter.name}</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 5v14M5 12h14"></path>
+    </svg>
+  </button>
+  <NewsletterPanel id={panelId} newsletter={panel} />
+  <noscript>
+    <a class="v1-subscribe__noscript" href={links.subscribe}>
+      Subscribe on Substack
+    </a>
+  </noscript>
+</div>
+
+<script>
+  document
+    .querySelectorAll<HTMLButtonElement>('[data-v1-subscribe]')
+    .forEach((toggle) => {
+      const panelId = toggle.getAttribute('aria-controls');
+      const panel = panelId ? document.getElementById(panelId) : null;
+      if (!panel) return;
+      const input = panel.querySelector<HTMLInputElement>(
+        'input[type="email"]',
+      );
+      const status = panel.querySelector<HTMLElement>(
+        '[data-newsletter-status]',
+      );
+
+      toggle.addEventListener('click', () => {
+        const open = !panel.hasAttribute('data-open');
+        panel.toggleAttribute('data-open', open);
+        panel.inert = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+        // Desktop only: focusing on a phone would pop the keyboard unasked.
+        if (open && matchMedia('(hover: hover)').matches) {
+          window.setTimeout(() => input?.focus({ preventScroll: true }), 220);
+        }
+      });
+
+      // The form works without JavaScript; this only confirms the handoff.
+      panel
+        .querySelector<HTMLFormElement>('[data-newsletter-form]')
+        ?.addEventListener('submit', (event) => {
+          const form = event.currentTarget as HTMLFormElement;
+          if (!form.checkValidity()) return;
+          if (status) status.textContent = 'Finish up in the new Substack tab.';
+        });
+    });
+</script>
+
+<style>
+  .v1-subscribe__toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    inline-size: 100%;
+    min-block-size: 56px;
+    padding-inline: var(--s-5);
+    border-radius: var(--r-lg);
+    background: var(--fg);
+    color: var(--fg-inverse);
+    font: 500 17px/24px var(--font-sans);
+    text-align: start;
+    transition:
+      opacity var(--t-fast) var(--ease),
+      scale var(--t-fast) var(--ease);
+  }
+  .v1-subscribe__toggle:active {
+    scale: 0.98;
+  }
+  .v1-subscribe__toggle svg {
+    inline-size: 20px;
+    block-size: 20px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.44;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: rotate var(--t-med) var(--ease-out);
+  }
+  .v1-subscribe__toggle[aria-expanded='true'] svg {
+    rotate: 45deg;
+  }
+  .v1-subscribe__noscript {
+    display: block;
+    padding-block-start: var(--s-3);
+    color: var(--accent-text);
+  }
+  @media (hover: hover) {
+    .v1-subscribe__toggle:hover {
+      opacity: 0.8;
+    }
+  }
+</style>

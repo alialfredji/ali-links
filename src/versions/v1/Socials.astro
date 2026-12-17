@@ -1,0 +1,69 @@
+---
+/** Labelled social buttons, a little more compact than today's. */
+import { profile } from '../../config/profile';
+---
+
+<ul class="v1-socials" aria-label="Social profiles">
+  {
+    profile.socials.map((item) => (
+      <li>
+        <a
+          class="v1-social"
+          href={item.href}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d={item.icon.path} />
+          </svg>
+          <span>{item.label}</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .v1-socials {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-2);
+  }
+  @media (min-width: 420px) {
+    .v1-socials {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .v1-social {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-block-size: var(--tap);
+    padding-inline: var(--s-3);
+    border-radius: var(--r-md);
+    background: var(--bg-subtle);
+    font: var(--t-ui);
+    transition:
+      background-color var(--t-fast) var(--ease),
+      scale var(--t-fast) var(--ease);
+  }
+  .v1-social svg {
+    inline-size: 16px;
+    block-size: 16px;
+    flex: none;
+    fill: currentColor;
+  }
+  .v1-social span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .v1-social:active {
+    scale: 0.96;
+  }
+  @media (hover: hover) {
+    .v1-social:hover {
+      background: var(--bg-hover);
+    }
+  }
+</style>

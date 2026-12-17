@@ -1,0 +1,23 @@
+---
+/** A quiet h2 and whatever sits under it. */
+interface Props {
+  heading: string;
+}
+const { heading } = Astro.props;
+---
+
+<section class="v1-section">
+  <h2 class="v1-section__h">{heading}</h2>
+  <slot />
+</section>
+
+<style>
+  .v1-section {
+    display: grid;
+    gap: var(--s-1);
+    min-inline-size: 0;
+  }
+  .v1-section__h {
+    font: var(--t-h2);
+  }
+</style>

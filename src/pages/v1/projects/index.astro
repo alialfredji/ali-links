@@ -1,0 +1,77 @@
+---
+import { person, showcase, ventures } from '../../../versions/content';
+import { projectFacts } from '../../../versions/v1/format';
+import Item from '../../../versions/v1/Item.astro';
+import List from '../../../versions/v1/List.astro';
+import Section from '../../../versions/v1/Section.astro';
+import Shell from '../../../versions/v1/Shell.astro';
+import Title from '../../../versions/v1/Title.astro';
+
+const rest = 'Things I made because I needed them.';
+
+const projects = showcase.map((project) => ({
+  ...project,
+  facts: projectFacts(project.repo),
+  actions: [
+    ...(project.url ? [{ label: 'Visit', href: project.url }] : []),
+    ...(project.repo
+      ? [{ label: 'GitHub', href: `https://github.com/${project.repo}` }]
+      : []),
+  ],
+}));
+---
+
+<Shell
+  title={`Projects - ${person.name}`}
+  description={rest}
+  path="/v1/projects/"
+>
+  <div class="v1-projects">
+    <Title lead="Projects." {rest} />
+    <List>
+      {
+        projects.map((project) => (
+          <Item
+            name={project.name}
+            kind={project.kind}
+            line={project.line}
+            meta={project.facts}
+            install={project.install}
+            actions={project.actions}
+            phoneMeta="actions"
+          />
+        ))
+      }
+    </List>
+  </div>
+
+  <Section heading="Companies and writing">
+    <List>
+      {
+        ventures.map((venture) => (
+          <Item
+            name={venture.name}
+            kind={venture.role}
+            line={venture.line}
+            meta={[venture.years]}
+            actions={venture.url ? [{ label: 'Visit', href: venture.url }] : []}
+            phoneMeta="actions"
+          />
+        ))
+      }
+    </List>
+  </Section>
+
+  <p class="v1-note">Updated nightly from GitHub.</p>
+</Shell>
+
+<style>
+  .v1-projects {
+    display: grid;
+    gap: var(--s-4);
+  }
+  .v1-note {
+    color: var(--fg-3);
+    font: var(--t-small);
+  }
+</style>

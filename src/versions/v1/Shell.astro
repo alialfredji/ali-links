@@ -1,0 +1,275 @@
+---
+/**
+ * Version 1, "Signal". The page frame every v1 page shares: the portrait,
+ * the theme toggle, the content column and the footer.
+ *
+ * Phone: the portrait sits above the headline (home) or shrinks to an avatar
+ * next to the name (sub-pages). Desktop: it stays in a sticky left column.
+ */
+import { Picture } from 'astro:assets';
+import ThemeToggle from '../../components/ThemeToggle.astro';
+import { profile } from '../../config/profile';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../lib/paths';
+import { person } from '../content';
+import ProtoBar from '../ProtoBar.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Path below the site root, e.g. "/v1/about/". */
+  path: string;
+  home?: boolean;
+}
+
+const { title, description, path, home = false } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const canonicalPath = withBase(path, base);
+const homeHref = withBase('/v1/', base);
+const year = new Date().getFullYear();
+const widths = [88, 132, 208, 312, 600, 900];
+---
+
+<BaseLayout {title} {description} {canonicalPath} noindex>
+  <div class:list={['v1-shell', home && 'v1-shell--home']}>
+    <header class="v1-rail">
+      {
+        home ? (
+          <div class="v1-id">
+            <span class="v1-portrait">
+              <Picture
+                src={profile.image.src}
+                alt={profile.image.alt}
+                formats={['avif', 'webp']}
+                {widths}
+                sizes="(min-width: 960px) 300px, 104px"
+                quality={82}
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+              />
+            </span>
+          </div>
+        ) : (
+          <a class="v1-id" href={homeHref}>
+            <span class="v1-portrait">
+              <Picture
+                src={profile.image.src}
+                alt=""
+                formats={['avif', 'webp']}
+                {widths}
+                sizes="(min-width: 960px) 300px, 44px"
+                quality={82}
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+              />
+            </span>
+            <span class="v1-id__name">{person.name}</span>
+          </a>
+        )
+      }
+      <ThemeToggle />
+    </header>
+
+    <main id="main" class="v1-main">
+      <slot />
+    </main>
+
+    <footer class="v1-foot">
+      {
+        !home && (
+          <a class="v1-back" href={homeHref}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M19 12H5M11 6l-6 6 6 6" />
+            </svg>
+            Back to home
+          </a>
+        )
+      }
+      <p>© {year} {person.name}</p>
+    </footer>
+  </div>
+  <ProtoBar current={1} />
+</BaseLayout>
+
+<style>
+  .v1-shell {
+    display: grid;
+    gap: var(--s-6);
+    max-inline-size: 680px;
+    margin-inline: auto;
+    padding-block-start: max(var(--s-10), var(--safe-top));
+    padding-inline: max(20px, var(--safe-left)) max(20px, var(--safe-right));
+  }
+
+  /* ---------- portrait, name, toggle ---------- */
+
+  .v1-rail {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+  }
+  .v1-shell--home .v1-rail {
+    align-items: flex-start;
+  }
+
+  .v1-id {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    border-radius: var(--r-md);
+    font: 500 17px/24px var(--font-sans);
+  }
+
+  .v1-portrait {
+    position: relative;
+    display: block;
+    flex: none;
+    inline-size: 44px;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--r-md);
+    background: #f2f2f2;
+    view-transition-name: v1-portrait;
+  }
+  .v1-shell--home .v1-portrait {
+    inline-size: 104px;
+    border-radius: var(--r-xl);
+  }
+  .v1-portrait :global(img) {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    /* the source is shoulders-up; zoom in a little so the face reads when small */
+    scale: 1.22;
+    transform-origin: 50% 40%;
+  }
+
+  .v1-rail :global(.theme-toggle) {
+    position: static;
+    flex: none;
+    margin-inline-end: -12px;
+  }
+  .v1-shell--home .v1-rail :global(.theme-toggle) {
+    margin-block-start: -8px;
+  }
+
+  /* ---------- content ---------- */
+
+  .v1-main {
+    display: grid;
+    gap: var(--s-12);
+    min-inline-size: 0;
+  }
+
+  .v1-foot {
+    display: grid;
+    gap: var(--s-4);
+    justify-items: start;
+    margin-block-start: var(--s-6);
+    color: var(--fg-3);
+    font: var(--t-small);
+  }
+
+  .v1-back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-block-size: var(--tap);
+    border-radius: var(--r-sm);
+    color: var(--fg);
+    font: var(--t-ui);
+  }
+  .v1-back svg {
+    inline-size: 16px;
+    block-size: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: translate var(--t-fast) var(--ease);
+  }
+  .v1-back:active,
+  a.v1-id:active {
+    opacity: 0.6;
+  }
+
+  @media (hover: hover) {
+    .v1-back:hover svg {
+      translate: -3px 0;
+    }
+    a.v1-id:hover .v1-id__name {
+      text-decoration: underline;
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 3px;
+    }
+  }
+
+  /* ---------- desktop: sticky portrait column + content column ---------- */
+
+  @media (min-width: 960px) {
+    .v1-shell {
+      grid-template-columns: 300px minmax(0, 640px);
+      gap: 0 clamp(56px, 7vw, 112px);
+      justify-content: center;
+      max-inline-size: var(--wrap);
+      padding-block-start: var(--s-24);
+      padding-inline: 48px;
+    }
+
+    .v1-rail {
+      position: sticky;
+      inset-block-start: var(--s-24);
+      display: block;
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      align-self: start;
+    }
+
+    .v1-id {
+      display: grid;
+      gap: var(--s-4);
+      border-radius: var(--r-xl);
+    }
+    .v1-portrait,
+    .v1-shell--home .v1-portrait {
+      inline-size: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: var(--r-xl);
+    }
+    .v1-portrait :global(img) {
+      scale: 1;
+    }
+
+    .v1-rail :global(.theme-toggle),
+    .v1-shell--home .v1-rail :global(.theme-toggle) {
+      position: fixed;
+      margin: 0;
+    }
+
+    .v1-main {
+      grid-column: 2;
+      gap: var(--s-16);
+    }
+    .v1-foot {
+      grid-column: 2;
+      margin-block-start: var(--s-16);
+    }
+    /* the name under the portrait already leads home */
+    .v1-back {
+      display: none;
+    }
+  }
+
+  /* the portrait glides between its sizes when you move between pages */
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+  }
+</style>

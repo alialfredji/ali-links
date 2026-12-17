@@ -1,0 +1,104 @@
+---
+import { withBase } from '../../lib/paths';
+import { intro, links, live, person, showcase } from '../../versions/content';
+import { formatDay, projectFacts } from '../../versions/v1/format';
+import Item from '../../versions/v1/Item.astro';
+import Links from '../../versions/v1/Links.astro';
+import List from '../../versions/v1/List.astro';
+import MoreRow from '../../versions/v1/MoreRow.astro';
+import Section from '../../versions/v1/Section.astro';
+import Shell from '../../versions/v1/Shell.astro';
+import Socials from '../../versions/v1/Socials.astro';
+import Subscribe from '../../versions/v1/Subscribe.astro';
+import Title from '../../versions/v1/Title.astro';
+
+const base = import.meta.env.BASE_URL;
+const building = showcase.slice(0, 3);
+const writing = [...live.writing]
+  .sort((a, b) => b.date.localeCompare(a.date))
+  .slice(0, 3);
+---
+
+<Shell title={person.name} description={intro.v1.lead} path="/v1/" home>
+  <div class="v1-intro">
+    <Title lead={`${person.name}.`} rest={intro.v1.headline} />
+    <p class="v1-lead">{intro.v1.lead}</p>
+    <Socials />
+  </div>
+
+  <nav class="v1-actions" aria-label="Primary links">
+    <Subscribe />
+    <Links
+      items={[
+        { label: 'Work with me at ZAYL', href: links.studio },
+        { label: 'Book a free 30-minute call', href: links.call },
+        { label: 'Email me', href: links.email },
+      ]}
+    />
+  </nav>
+
+  <Section heading="Building">
+    <List>
+      {
+        building.map((project) => (
+          <Item
+            name={project.name}
+            line={project.line}
+            meta={projectFacts(project.repo)}
+            href={project.url ?? `https://github.com/${project.repo}`}
+          />
+        ))
+      }
+      <MoreRow
+        label="See all projects"
+        href={withBase('/v1/projects/', base)}
+      />
+    </List>
+  </Section>
+
+  <Section heading="Writing">
+    <List>
+      {
+        writing.map((essay) => (
+          <Item
+            name={essay.title}
+            meta={[formatDay(essay.date)]}
+            href={essay.url}
+            phoneMeta="below"
+          />
+        ))
+      }
+      <MoreRow label="All essays" href={links.newsletter} />
+    </List>
+  </Section>
+
+  <nav aria-label="More">
+    <Links
+      items={[
+        { label: 'About me', href: withBase('/v1/about/', base) },
+        { label: 'Uses', href: withBase('/v1/uses/', base) },
+      ]}
+    />
+  </nav>
+</Shell>
+
+<style>
+  .v1-intro {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .v1-lead {
+    color: var(--fg-2);
+    font: var(--t-lead);
+    text-wrap: pretty;
+  }
+  .v1-intro :global(.v1-socials) {
+    margin-block-start: var(--s-3);
+  }
+  .v1-actions {
+    display: grid;
+    gap: var(--s-3);
+    /* sits closer to the intro than the sections below sit to each other */
+    margin-block-start: calc(var(--s-4) * -1);
+  }
+</style>
