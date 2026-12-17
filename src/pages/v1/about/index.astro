@@ -1,54 +1,49 @@
 ---
-import { person, principles, story, timeline } from '../../../versions/content';
-import Item from '../../../versions/v1/Item.astro';
-import List from '../../../versions/v1/List.astro';
-import Section from '../../../versions/v1/Section.astro';
+import { about } from '../../../versions/about';
+import { person } from '../../../versions/content';
+import Facts from '../../../versions/v1/Facts.astro';
+import { paths } from '../../../versions/v1/format';
 import Shell from '../../../versions/v1/Shell.astro';
 import Title from '../../../versions/v1/Title.astro';
 
-const rest = 'How a founder became an engineer.';
+const description = `${about.headline.muted} ${about.headline.rest}`;
 ---
 
-<Shell title={`About - ${person.name}`} description={rest} path="/v1/about/">
+<Shell
+  title={`About - ${person.name}`}
+  {description}
+  path={paths.about}
+  current="about"
+  bigPortrait
+>
   <div class="v1-about">
-    <Title lead="About." {rest} />
-    <div class="v1-story">
-      {
-        story.map((part) => (
-          <p>
-            <span class="v1-story__year">{part.year}</span>
-            {part.body}
-          </p>
-        ))
-      }
+    <Title lead={about.headline.muted} rest={about.headline.rest} />
+    <div class="v1-about__intro">
+      {about.intro.map((paragraph) => <p>{paragraph}</p>)}
     </div>
+    <Facts items={about.facts} />
   </div>
 
-  <Section heading="Career">
-    <List>
-      {
-        timeline.map((job) => (
-          <Item
-            name={job.role}
-            line={job.org}
-            meta={[job.years]}
-            phoneMeta="line"
-          />
-        ))
-      }
-    </List>
-  </Section>
+  <ol class="v1-chapters">
+    {
+      about.chapters.map((chapter) => (
+        <li class="v1-chapter">
+          <p class="v1-chapter__period">{chapter.period}</p>
+          <div class="v1-chapter__text">
+            <h2 class="v1-chapter__title">{chapter.title}</h2>
+            {chapter.body.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
 
-  <Section heading="What I believe">
-    <ul class="v1-beliefs">
-      {principles.map((principle) => <li>{principle}</li>)}
-    </ul>
-  </Section>
-
-  <p class="v1-facts">
-    <span>{person.place}</span>
-    <span>{person.languages}</span>
-  </p>
+  <section class="v1-today">
+    <h2 class="v1-today__title">{about.today.title}</h2>
+    {about.today.body.map((paragraph) => <p>{paragraph}</p>)}
+  </section>
 </Shell>
 
 <style>
@@ -56,42 +51,83 @@ const rest = 'How a founder became an engineer.';
     display: grid;
     gap: var(--s-8);
   }
-  .v1-story {
+  .v1-about__intro {
     display: grid;
-    gap: var(--s-6);
+    gap: var(--s-4);
+    max-inline-size: 60ch;
+    font: 400 18px/1.6 var(--font-sans);
+  }
+  .v1-about__intro p,
+  .v1-chapter p,
+  .v1-today p {
+    text-wrap: pretty;
+  }
+
+  /* the story: one row per chapter, split by hairlines */
+  .v1-chapters {
+    padding: 0;
+    list-style: none;
+  }
+  .v1-chapter {
+    display: grid;
+    gap: var(--s-1);
+    padding-block: var(--s-6);
+  }
+  .v1-chapter:first-child {
+    padding-block-start: 0;
+  }
+  .v1-chapter + .v1-chapter {
+    border-block-start: 1px solid var(--border);
+  }
+  .v1-chapter__period {
+    color: var(--fg-2);
+    font: var(--t-ui);
+    font-variant-numeric: tabular-nums;
+  }
+  .v1-chapter__text {
+    display: grid;
+    gap: var(--s-3);
     max-inline-size: 60ch;
     font: 400 17px/1.6 var(--font-sans);
   }
-  .v1-story p {
-    text-wrap: pretty;
-  }
-  .v1-story__year {
-    display: block;
-    color: var(--fg-2);
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .v1-beliefs {
-    display: grid;
-    gap: var(--s-2);
-    padding-block-start: var(--s-3);
-    font: 500 20px/28px var(--font-sans);
+  .v1-chapter__title {
+    font: var(--t-h2);
     letter-spacing: var(--track-head);
   }
 
-  .v1-facts {
+  /* now: the one panel on the page */
+  .v1-today {
     display: grid;
-    color: var(--fg-2);
+    gap: var(--s-3);
+    padding: var(--s-6) var(--s-5);
+    border-radius: var(--r-lg);
+    background: var(--bg-subtle);
+    font: 400 17px/1.6 var(--font-sans);
+  }
+  .v1-today__title {
+    font: var(--t-h2);
+    letter-spacing: var(--track-head);
   }
 
   @media (min-width: 640px) {
-    .v1-story {
+    .v1-about__intro {
+      font-size: 20px;
+    }
+    .v1-chapter {
+      grid-template-columns: 112px minmax(0, 1fr);
+      gap: var(--s-4);
+      padding-block: var(--s-8);
+    }
+    .v1-chapter__period {
+      /* sits on the title's baseline */
+      line-height: 26px;
+    }
+    .v1-chapter__text,
+    .v1-today {
       font-size: 18px;
     }
-    .v1-story p {
-      display: grid;
-      grid-template-columns: 72px minmax(0, 1fr);
+    .v1-today {
+      padding: var(--s-8);
     }
   }
 </style>

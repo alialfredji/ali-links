@@ -1,0 +1,35 @@
+---
+/** Short label and value pairs, as many to a row as fit. */
+interface Props {
+  items: readonly { label: string; value: string }[];
+}
+const { items } = Astro.props;
+---
+
+<dl class="v1-facts">
+  {
+    items.map((item) => (
+      <div>
+        <dt>{item.label}</dt>
+        <dd>{item.value}</dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .v1-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+    gap: var(--s-5) var(--s-4);
+  }
+  .v1-facts dt {
+    color: var(--fg-3);
+    font: var(--t-small);
+  }
+  .v1-facts dd {
+    margin: 2px 0 0;
+    font: 500 16px/24px var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+</style>
