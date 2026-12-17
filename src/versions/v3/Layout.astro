@@ -23,7 +23,7 @@ interface Props {
   title: string;
   description: string;
   path: string;
-  current?: 'writing' | 'work' | undefined;
+  current?: 'notes' | 'writing' | 'work' | undefined;
 }
 
 const { title, description, path, current } = Astro.props;
@@ -62,6 +62,10 @@ const canonicalPath = withBase(path, import.meta.env.BASE_URL);
   }
   .v3-main {
     flex: 1;
+  }
+  /* global.css resets h1, h2, p and ul; v3 also uses these. */
+  .v3-page :where(h3, h4, dl, dd, ol, blockquote, pre, figure) {
+    margin: 0;
   }
   .v3-wrap {
     box-sizing: content-box;
@@ -246,6 +250,144 @@ const canonicalPath = withBase(path, import.meta.env.BASE_URL);
   }
   .v3-rows > li + li {
     border-block-start: 1px solid var(--border);
+  }
+
+  /* Draft: the one sign that a note is not public yet. */
+  .v3-draft {
+    display: inline-flex;
+    align-items: center;
+    block-size: 24px;
+    padding-inline: var(--s-2);
+    border-radius: var(--r-pill);
+    background: var(--amber-soft);
+    color: var(--amber-text);
+    font: 500 13px/16px var(--font-sans);
+    white-space: nowrap;
+  }
+
+  /* A line of small facts, separated by space, never by dots. */
+  .v3-facts-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-1) var(--s-4);
+    color: var(--fg-2);
+    font: 400 15px/20px var(--font-sans);
+  }
+
+  /* A row that is one big link: the title underlines on hover. */
+  .v3-hit {
+    text-decoration: underline transparent;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.14em;
+    transition: text-decoration-color var(--t-fast) var(--ease);
+  }
+  @media (hover: hover) {
+    a:hover .v3-hit {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  /* ---------- the reading column: rendered Markdown ---------- */
+  .v3-prose {
+    /* about 68 characters a line */
+    max-inline-size: 34em;
+    font: 400 18px/30px var(--font-sans);
+    text-wrap: pretty;
+    font-feature-settings: 'kern', 'liga', 'calt';
+    hanging-punctuation: first;
+  }
+  .v3-prose > * + * {
+    margin-block-start: 1.1em;
+  }
+  .v3-prose :where(h2) {
+    margin-block-start: 2.2em;
+    font: 600 24px/30px var(--font-sans);
+    letter-spacing: var(--track-head);
+    text-wrap: balance;
+  }
+  .v3-prose :where(h3) {
+    margin-block-start: 1.8em;
+    font: 600 20px/26px var(--font-sans);
+    letter-spacing: var(--track-head);
+  }
+  .v3-prose :where(h2, h3) + * {
+    margin-block-start: 0.6em;
+  }
+  .v3-prose > :first-child {
+    margin-block-start: 0;
+  }
+  .v3-prose :where(a) {
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    border-radius: 2px;
+  }
+  .v3-prose :where(strong) {
+    font-weight: 600;
+  }
+  .v3-prose :where(ul, ol) {
+    padding-inline-start: 1.4em;
+  }
+  .v3-prose :where(ul) {
+    list-style: disc;
+  }
+  .v3-prose :where(ol) {
+    list-style: decimal;
+  }
+  .v3-prose :where(li) + li {
+    margin-block-start: 0.4em;
+  }
+  .v3-prose :where(li)::marker {
+    color: var(--fg-3);
+  }
+  .v3-prose :where(blockquote) {
+    padding-inline-start: 1em;
+    border-inline-start: 2px solid var(--fg);
+    color: var(--fg-2);
+    font-size: 1.1em;
+  }
+  .v3-prose :where(code) {
+    padding: 0.1em 0.35em;
+    border-radius: 6px;
+    background: var(--bg-hover);
+    font: 400 0.85em/1 var(--font-mono);
+  }
+  .v3-prose :where(pre) {
+    overflow-x: auto;
+    padding: var(--s-4) var(--s-5);
+    border-radius: var(--r-md);
+    background: var(--bg-subtle);
+    box-shadow: var(--shadow-border);
+    font: 400 14px/22px var(--font-mono);
+  }
+  .v3-prose :where(pre code) {
+    padding: 0;
+    background: none;
+    font: inherit;
+  }
+  .v3-prose :where(img) {
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+    border-radius: var(--r-xl);
+  }
+  .v3-prose :where(hr) {
+    border: 0;
+    border-block-start: 1px solid var(--border);
+    margin-block: 2em;
+  }
+  @media (min-width: 900px) {
+    .v3-prose {
+      font: 400 20px/34px var(--font-sans);
+    }
+    .v3-prose :where(h2) {
+      font: 600 28px/34px var(--font-sans);
+    }
+    .v3-prose :where(h3) {
+      font: 600 22px/28px var(--font-sans);
+    }
   }
 
   /* ---------- motion ---------- */

@@ -1,0 +1,204 @@
+---
+import { getNotes } from '../../../lib/notes';
+import { notesPage } from '../../../versions/about';
+import Layout from '../../../versions/v3/Layout.astro';
+import NoteRow from '../../../versions/v3/NoteRow.astro';
+import Subscribe from '../../../versions/v3/Subscribe.astro';
+
+const notes = await getNotes();
+
+/* Topics in the data, most used first. */
+const counts = new Map<string, number>();
+for (const note of notes)
+  for (const topic of note.data.topics)
+    counts.set(topic, (counts.get(topic) ?? 0) + 1);
+const topics = [...counts.entries()]
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  .map(([topic]) => topic);
+---
+
+<Layout
+  title={`${notesPage.title} by Ali Alfredji`}
+  description={notesPage.lead}
+  path="/v3/notes/"
+  current="notes"
+>
+  <section class="v3-top">
+    <div class="v3-wrap v3-split">
+      <h1 class="v3-hero">{notesPage.title}.</h1>
+      <p class="v3-lead v3-top__lead">{notesPage.lead}</p>
+    </div>
+  </section>
+
+  <section class="v3-list" aria-label={notesPage.title}>
+    <div class="v3-wrap">
+      {
+        topics.length > 1 && (
+          <div class="v3-filter v3-split" data-v3-filter hidden>
+            <span class="v3-filter__count v3-meta" aria-live="polite">
+              <span data-v3-count>{notes.length}</span> notes
+            </span>
+            <div class="v3-filter__chips" role="group" aria-label="Topic">
+              <button
+                type="button"
+                class="v3-chip"
+                aria-pressed="true"
+                data-topic=""
+              >
+                All
+              </button>
+              {topics.map((topic) => (
+                <button
+                  type="button"
+                  class="v3-chip"
+                  aria-pressed="false"
+                  data-topic={topic}
+                >
+                  {topic}
+                </button>
+              ))}
+            </div>
+          </div>
+        )
+      }
+      <ul class="v3-rows v3-notes">
+        {
+          notes.map((note) => (
+            <li data-topics={note.data.topics.join('|')}>
+              <NoteRow note={note} layout="split" level={2} />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <Subscribe />
+
+  <script>
+    const bar = document.querySelector<HTMLElement>('[data-v3-filter]');
+    if (bar) {
+      bar.hidden = false;
+      const chips = [
+        ...bar.querySelectorAll<HTMLButtonElement>('[data-topic]'),
+      ];
+      const rows = [...document.querySelectorAll<HTMLElement>('[data-topics]')];
+      const count = bar.querySelector('[data-v3-count]');
+      const apply = (topic: string) => {
+        chips.forEach((chip) =>
+          chip.setAttribute(
+            'aria-pressed',
+            String(chip.dataset.topic === topic),
+          ),
+        );
+        let shown = 0;
+        rows.forEach((row) => {
+          const match =
+            !topic || (row.dataset.topics ?? '').split('|').includes(topic);
+          row.hidden = !match;
+          if (match) shown++;
+        });
+        if (count) count.textContent = String(shown);
+        const url = new URL(location.href);
+        if (topic) url.searchParams.set('topic', topic);
+        else url.searchParams.delete('topic');
+        history.replaceState(null, '', url);
+      };
+      chips.forEach((chip) =>
+        chip.addEventListener('click', () => apply(chip.dataset.topic ?? '')),
+      );
+      const start = new URL(location.href).searchParams.get('topic') ?? '';
+      if (start && chips.some((chip) => chip.dataset.topic === start))
+        apply(start);
+    }
+  </script>
+</Layout>
+
+<style>
+  .v3-top {
+    padding-block: var(--s-10) var(--s-12);
+  }
+  .v3-top__lead {
+    margin-block-start: var(--s-4);
+    color: var(--fg);
+  }
+  .v3-list {
+    border-block-start: 1px solid var(--border);
+    padding-block-end: var(--s-12);
+  }
+
+  /* ---------- topic filter ---------- */
+  .v3-filter {
+    display: grid;
+    row-gap: var(--s-3);
+    padding-block: var(--s-6) var(--s-2);
+  }
+  .v3-filter[hidden] {
+    display: none;
+  }
+  .v3-filter__count {
+    font-size: 15px;
+  }
+  .v3-filter__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .v3-chip {
+    min-block-size: 40px;
+    padding-inline: var(--s-4);
+    border-radius: var(--r-pill);
+    background: var(--bg-subtle);
+    box-shadow: var(--shadow-border);
+    color: var(--fg-2);
+    font: var(--t-ui);
+    touch-action: manipulation;
+    transition:
+      background-color var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease),
+      scale var(--t-fast) var(--ease);
+  }
+  .v3-chip[aria-pressed='true'] {
+    background: var(--fg);
+    box-shadow: none;
+    color: var(--fg-inverse);
+  }
+  .v3-chip:active {
+    scale: 0.96;
+  }
+  .v3-chip:focus-visible {
+    box-shadow: var(--focus);
+  }
+  @media (hover: hover) {
+    .v3-chip[aria-pressed='false']:hover {
+      background: var(--bg-hover);
+      color: var(--fg);
+    }
+  }
+  .v3-notes > li {
+    border-block-start: 1px solid var(--border);
+  }
+  .v3-notes > li[hidden] {
+    display: none;
+  }
+
+  @media (min-width: 900px) {
+    .v3-top {
+      padding-block: var(--s-24) var(--s-16);
+    }
+    .v3-top__lead {
+      margin-block-start: 0;
+    }
+    .v3-filter {
+      align-items: center;
+      padding-block: var(--s-8) var(--s-4);
+    }
+    .v3-filter__chips {
+      grid-column: 2;
+    }
+    .v3-filter__count {
+      grid-column: 1;
+      grid-row: 1;
+    }
+  }
+</style>

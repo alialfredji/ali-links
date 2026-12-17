@@ -1,0 +1,49 @@
+---
+/** The small round portrait used in bylines. Kept modest on purpose. */
+import { Picture } from 'astro:assets';
+import { profile } from '../../config/profile';
+
+interface Props {
+  size?: 40 | 56 | 72;
+  eager?: boolean;
+}
+
+const { size = 40, eager = false } = Astro.props;
+---
+
+<span class="v3-portrait" style={`--v3-size: ${size}px`}>
+  <Picture
+    src={profile.image.src}
+    alt={profile.image.alt}
+    widths={[size, size * 2, size * 3]}
+    sizes={`${size}px`}
+    formats={['avif', 'webp']}
+    width={size}
+    height={size}
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+  />
+</span>
+
+<style>
+  .v3-portrait {
+    position: relative;
+    display: block;
+    flex: none;
+    inline-size: var(--v3-size);
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--r-pill);
+    background: #f2f2f2;
+  }
+  .v3-portrait :global(img) {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    /* the source is shoulders-up; zoom in a little so the face reads when small */
+    scale: 1.22;
+    transform-origin: 50% 40%;
+  }
+</style>

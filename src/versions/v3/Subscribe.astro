@@ -5,11 +5,19 @@
  * without JavaScript (same idea as components/NewsletterPanel.astro).
  */
 import { links, newsletter } from '../content';
+
+interface Props {
+  /** A quieter line under a note, instead of the big closing headline. */
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
 ---
 
 <section class="v3-section">
   <div class="v3-wrap v3-split">
-    <h2 class="v3-h2 v3-h2--split">
+    <h2
+      class:list={['v3-h2 v3-h2--split', { 'v3-sub__head--compact': compact }]}
+    >
       <span class="muted">{newsletter.name}.</span>{' '}<span
         >{newsletter.pitch}</span
       >
@@ -41,6 +49,9 @@ import { links, newsletter } from '../content';
 </section>
 
 <style>
+  .v3-sub__head--compact {
+    font: 600 24px/30px var(--font-sans);
+  }
   .v3-sub {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -69,6 +80,9 @@ import { links, newsletter } from '../content';
     padding-inline: var(--s-5);
   }
   @media (min-width: 900px) {
+    .v3-sub__head--compact {
+      font: var(--t-title);
+    }
     .v3-sub {
       margin-block-start: var(--s-10);
     }
