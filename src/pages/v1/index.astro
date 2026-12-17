@@ -1,7 +1,14 @@
 ---
 import { getNotes } from '../../lib/notes';
 import { withBase } from '../../lib/paths';
-import { intro, links, live, person, showcase } from '../../versions/content';
+import {
+  intro,
+  links,
+  live,
+  person,
+  showcase,
+  workWithMe,
+} from '../../versions/content';
 import {
   coverThumb,
   formatDay,
@@ -43,7 +50,7 @@ const writing = [...live.writing]
     <Subscribe />
     <Links
       items={[
-        { label: 'Work with me at ZAYL', href: links.studio },
+        { label: workWithMe.title, href: withBase(paths.workWithMe, base) },
         { label: 'Book a free 30-minute call', href: links.call },
         { label: 'Email me', href: links.email },
       ]}
