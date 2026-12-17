@@ -1,0 +1,196 @@
+---
+/**
+ * Version 5, "Now": a living page plus a blog. Derives from base-design v2.
+ *
+ * The five decisions:
+ * 1. Primary screen: the Now rows. Six label and value rows, two of them built
+ *    from live data (newest release, newest essay).
+ * 2. Primary action: read a note. Booking a call is the one ink button.
+ * 3. Sheets: none. Everything is a row that links out or to a note page.
+ * 4. Empty state: the rows fall back to the hand-written lines in content.ts
+ *    when live.json has no release or essay.
+ * 5. Numbers that get explained: the "Updated" line. Its dot means freshness
+ *    and nothing else: green when the last sync is under 36 hours old.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProtoBar from '../ProtoBar.astro';
+import V5Header from './V5Header.astro';
+import V5Footer from './V5Footer.astro';
+import { withBase } from '../../lib/paths';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Path without the base, such as "/v5/notes/". */
+  path: string;
+  current: 'now' | 'notes';
+}
+
+const { title, description, path, current } = Astro.props;
+const canonicalPath = withBase(path, import.meta.env.BASE_URL);
+---
+
+<BaseLayout {title} {description} {canonicalPath} noindex>
+  <div class="v5">
+    <V5Header {current} />
+    <main id="main" class="v5-wrap">
+      <slot />
+    </main>
+    <V5Footer />
+  </div>
+  <ProtoBar current={5} />
+</BaseLayout>
+
+<style is:global>
+  /* Shared by the three v5 pages. Everything is prefixed, nothing leaks. */
+  .v5 {
+    --v5-gutter: 20px;
+    --v5-label: 25%;
+    --v5-space: 64px;
+  }
+  @media (min-width: 800px) {
+    .v5 {
+      --v5-gutter: 32px;
+      --v5-space: 96px;
+    }
+  }
+  @media (min-width: 1100px) {
+    .v5 {
+      --v5-gutter: 48px;
+      --v5-space: 128px;
+    }
+  }
+
+  .v5-wrap {
+    inline-size: min(
+      1344px,
+      100% - 2 * max(var(--v5-gutter), var(--safe-left), var(--safe-right))
+    );
+    margin-inline: auto;
+  }
+
+  .v5-display {
+    margin: 0;
+    font: var(--t-hero);
+    letter-spacing: var(--track-head);
+    text-wrap: balance;
+  }
+  .v5-headline {
+    margin: 0;
+    font: var(--t-display);
+    letter-spacing: var(--track-head);
+    text-wrap: balance;
+  }
+  .v5-lede {
+    max-inline-size: 44ch;
+    margin: 0;
+    color: var(--fg-2);
+    font: var(--t-lead);
+    text-wrap: pretty;
+  }
+
+  /* lists of rows: hairlines on the page, no boxes */
+  .v5-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .v5-rows > li {
+    border-block-start: 1px solid var(--border);
+  }
+  .v5-rows > li:last-child {
+    border-block-end: 1px solid var(--border);
+  }
+  @media (hover: hover) {
+    /* point at one row and the others step back */
+    .v5-rows:has(a.v5-row:hover) .v5-row:not(:hover) {
+      opacity: 0.4;
+    }
+  }
+
+  /* buttons: rounded rectangles that end in an arrow when they go somewhere */
+  .v5-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-2);
+    min-block-size: 48px;
+    padding-inline: var(--s-5);
+    border: 0;
+    border-radius: var(--r-lg);
+    background: var(--bg-hover);
+    color: var(--fg);
+    font: 500 16px/20px var(--font-sans);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      opacity var(--t-fast) var(--ease),
+      background-color var(--t-fast) var(--ease),
+      scale var(--t-fast) var(--ease);
+  }
+  .v5-btn--primary {
+    background: var(--fg);
+    color: var(--fg-inverse);
+  }
+  .v5-btn .v5-arrow {
+    transition: translate var(--t-fast) var(--ease);
+  }
+  .v5-btn:active {
+    scale: 0.98;
+  }
+
+  /* quiet text link with an arrow; the underline grows on hover */
+  .v5-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-block-size: var(--tap);
+    border-radius: var(--r-sm);
+    color: var(--fg);
+    font: 500 17px/24px var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .v5-link span {
+    position: relative;
+  }
+  .v5-link span::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: -2px;
+    block-size: 1.5px;
+    background: currentColor;
+    transform: scaleX(0.25);
+    transform-origin: left;
+    transition: transform 300ms var(--ease-out);
+  }
+  .v5-link .v5-arrow {
+    transition: translate var(--t-fast) var(--ease);
+  }
+  .v5-link:active {
+    opacity: 0.6;
+  }
+
+  @media (hover: hover) {
+    .v5-btn:hover {
+      background: var(--bg-active);
+    }
+    .v5-btn--primary:hover {
+      background: var(--fg);
+      opacity: 0.8;
+    }
+    .v5-btn:hover .v5-arrow,
+    .v5-link:hover .v5-arrow {
+      translate: 3px 0;
+    }
+    .v5-link--back:hover .v5-arrow {
+      translate: -3px 0;
+    }
+    .v5-link:hover span::after {
+      transform: none;
+    }
+  }
+</style>
