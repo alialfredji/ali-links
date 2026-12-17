@@ -1,0 +1,156 @@
+{
+  "syncedAt": "2026-12-17T15:36:50.484Z",
+  "projects": {
+    "alialfredji/lidrun": {
+      "name": "lidrun",
+      "description": "Keeps Claude Code and Codex running when you close your macbook lid",
+      "homepage": "https://zayl.dev/lidrun/",
+      "pushedAt": "2026-12-16T10:07:02Z",
+      "stars": 0,
+      "release": {
+        "tag": "v0.4.2",
+        "date": "2026-12-15T13:39:14Z"
+      }
+    },
+    "alialfredji/convos": {
+      "name": "convos",
+      "description": "Search & resume your AI coding conversations across every tool, from one terminal command",
+      "homepage": null,
+      "pushedAt": "2026-12-09T20:47:07Z",
+      "stars": 0,
+      "release": {
+        "tag": "v0.6.0",
+        "date": "2026-12-09T20:47:20Z"
+      }
+    },
+    "alialfredji/focused-break": {
+      "name": "focused-break",
+      "description": "A native macOS focus timer with visible desktop break reminders. SwiftUI, Metal, and local-only settings.",
+      "homepage": null,
+      "pushedAt": "2026-12-04T16:05:08Z",
+      "stars": 0,
+      "release": {
+        "tag": "v0.7.1",
+        "date": "2026-10-16T08:44:54Z"
+      }
+    },
+    "alialfredji/tools": {
+      "name": "tools",
+      "description": "A collection of standalone developer utility tools. Each tool is a single vanilla HTML file",
+      "homepage": "https://zayl.dev/tools/",
+      "pushedAt": "2026-12-16T10:07:35Z",
+      "stars": 0,
+      "release": null
+    },
+    "alialfredji/focus-veil": {
+      "name": "focus-veil",
+      "description": "A native macOS menu bar utility that keeps the focused window clear while softly blurring and dimming the background.",
+      "homepage": null,
+      "pushedAt": "2026-12-04T15:59:01Z",
+      "stars": 0,
+      "release": null
+    },
+    "alialfredji/voicenotes-controls": {
+      "name": "voicenotes-controls",
+      "description": "Unofficial Raycast extension to start, save, and cancel recordings in the Voicenotes Mac app.",
+      "homepage": null,
+      "pushedAt": "2026-12-04T15:44:57Z",
+      "stars": 0,
+      "release": {
+        "tag": "v0.2.0",
+        "date": "2026-11-11T23:17:07Z"
+      }
+    },
+    "alialfredji/substack-api": {
+      "name": "substack-api",
+      "description": "Typed TypeScript client and read-only REST gateway over Substack's public, undocumented API — 26 verified routes with OpenAPI docs",
+      "homepage": null,
+      "pushedAt": "2026-12-04T15:45:31Z",
+      "stars": 0,
+      "release": null
+    },
+    "alialfredji/lossless-opencode": {
+      "name": "lossless-opencode",
+      "description": "Lossless Context Management plugin for OpenCode — hierarchical DAG-based summarization with BM25 retrieval",
+      "homepage": null,
+      "pushedAt": "2026-12-04T16:00:08Z",
+      "stars": 6,
+      "release": null
+    }
+  },
+  "extra": [],
+  "writing": [
+    {
+      "title": "What your email inbox costs you every morning",
+      "subtitle": "Make AI read your inbox before you do. A 15-minute setup that turns the AI you already pay for into a morning assistant.",
+      "url": "https://alialf.substack.com/p/what-your-email-inbox-costs-you-every",
+      "date": "2026-12-10T17:00:49.000Z"
+    },
+    {
+      "title": "You can delegate thinking to AI. You still own the decision.",
+      "subtitle": "If I’d hand a task to a specialist and only judge the result, I’m now willing to hand the same task to AI.",
+      "url": "https://alialf.substack.com/p/you-can-delegate-thinking-to-ai-you",
+      "date": "2026-12-06T11:09:25.000Z"
+    },
+    {
+      "title": "Stop asking AI for summaries. Ask what to do next.",
+      "subtitle": "A simple way to make AI push you toward a decision.",
+      "url": "https://alialf.substack.com/p/stop-asking-ai-for-summaries-ask",
+      "date": "2026-11-29T11:08:29.000Z"
+    },
+    {
+      "title": "I kept skipping my breaks. So I built something harder to ignore.",
+      "subtitle": "How a video of a black hole distorting someone’s screen inspired me to build a Mac app with AI, and what I tested and changed along the way.",
+      "url": "https://alialf.substack.com/p/i-kept-skipping-my-breaks-so-i-built",
+      "date": "2026-10-22T09:31:30.000Z"
+    },
+    {
+      "title": "The 4 levels of a business process",
+      "subtitle": "Before you hire someone to take over repetitive work, look at what a system could handle first.",
+      "url": "https://alialf.substack.com/p/the-4-levels-of-a-business-process",
+      "date": "2026-09-27T08:01:23.000Z"
+    },
+    {
+      "title": "Start Here",
+      "subtitle": "Practical experiments in building products, running better businesses, and doing more with AI.",
+      "url": "https://alialf.substack.com/p/start-here",
+      "date": "2026-09-20T16:44:34.000Z"
+    },
+    {
+      "title": "Before you let AI work, let it interview you",
+      "subtitle": "A simple habit for anyone tired of getting a finished result from AI that misses the point",
+      "url": "https://alialf.substack.com/p/before-you-let-ai-work-let-it-interview",
+      "date": "2026-09-01T10:56:34.000Z"
+    },
+    {
+      "title": "How I built my personal website from a note sketch",
+      "subtitle": "From a rough notebook sketch to a live website with AI in less than 3 hours. Here is the process, the instructions and the tools I used.",
+      "url": "https://alialf.substack.com/p/how-i-built-my-personal-website-from",
+      "date": "2026-08-27T08:01:27.000Z"
+    },
+    {
+      "title": "Why generalists win with AI",
+      "subtitle": "AI is changing what one person can take on when building products",
+      "url": "https://alialf.substack.com/p/why-generalists-win-with-ai",
+      "date": "2026-08-24T16:02:03.000Z"
+    },
+    {
+      "title": "Stop being so afraid of vibe coding",
+      "subtitle": "I think we’re putting way too many rules between having an idea and actually seeing if it works.",
+      "url": "https://alialf.substack.com/p/stop-being-so-afraid-of-vibe-coding",
+      "date": "2026-08-20T08:05:20.000Z"
+    },
+    {
+      "title": "You are still the Driver (AI won't save you)",
+      "subtitle": "AI can take you very far, very fast, even when you’re heading in the wrong direction.",
+      "url": "https://alialf.substack.com/p/you-are-still-the-driver-ai-wont",
+      "date": "2026-08-09T14:55:32.000Z"
+    },
+    {
+      "title": "The AI speed trap",
+      "subtitle": "Three shifts for builders who feel behind, overwhelmed, or lost in the AI rush, starting with the one nobody wants to hear.",
+      "url": "https://alialf.substack.com/p/you-dont-have-an-ai-problem-you-have",
+      "date": "2026-07-15T08:01:52.000Z"
+    }
+  ]
+}

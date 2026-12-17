@@ -16,7 +16,8 @@
     "test": "vitest run",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "validate": "pnpm format:check && pnpm check && pnpm test && pnpm build"
+    "validate": "pnpm format:check && pnpm check && pnpm test && pnpm build",
+    "sync": "node scripts/sync-content.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",

@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { intro, showcase, live } from '../../versions/content';
+import { withBase } from '../../lib/paths';
+const canonicalPath = withBase('/versions/', import.meta.env.BASE_URL);
+---
+
+<BaseLayout
+  title="Five versions"
+  description="Prototype gallery"
+  {canonicalPath}
+  noindex
+>
+  <main id="main">
+    <p>
+      {intro.v1.headline}
+      {showcase.length}
+      {Object.keys(live.projects).length}
+    </p>
+  </main>
+</BaseLayout>
