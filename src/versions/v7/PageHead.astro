@@ -1,0 +1,67 @@
+---
+/**
+ * The top of a v7 page that is still a concept: a calm note that says so,
+ * then a two-tone headline and the lead.
+ */
+interface Props {
+  /** The concept line. A small bordered note, never a banner. */
+  concept?: string | undefined;
+  /** The grey lead phrase of the headline, e.g. "Shop.". */
+  muted: string;
+  headline: string;
+  lead: string;
+}
+
+const { concept, muted, headline, lead } = Astro.props;
+---
+
+<header class="v7-phead">
+  {
+    concept && (
+      <p class="v7-phead__note" role="note">
+        {concept}
+      </p>
+    )
+  }
+  <h1 class="v7-phead__title">
+    <span class="muted">{muted}</span>{' '}
+    {headline}
+  </h1>
+  <p class="v7-phead__lead">{lead}</p>
+</header>
+
+<style>
+  .v7-phead {
+    display: grid;
+    gap: var(--s-5);
+    padding-block: var(--s-6) var(--s-12);
+  }
+  .v7-phead__note {
+    justify-self: start;
+    margin-block-end: var(--s-3);
+    padding: var(--s-2) var(--s-3);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-md);
+    color: var(--fg-2);
+    font: var(--t-small);
+    text-wrap: pretty;
+  }
+  .v7-phead__title {
+    max-inline-size: 18ch;
+    font: var(--t-hero);
+    letter-spacing: var(--track-head);
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+  .v7-phead__lead {
+    max-inline-size: 36rem;
+    color: var(--fg-2);
+    font: var(--t-lead);
+    text-wrap: pretty;
+  }
+  @media (min-width: 960px) {
+    .v7-phead {
+      padding-block: var(--s-10) var(--s-16);
+    }
+  }
+</style>

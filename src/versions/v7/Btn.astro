@@ -1,0 +1,124 @@
+---
+/**
+ * The v7 button. Ink for the one main action on a page, quiet otherwise.
+ * A link when it has an href, a real disabled button when it is disabled.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'href'> {
+  href?: string | undefined;
+  /** The page's main action. */
+  ink?: boolean | undefined;
+  /** "out" opens a new tab and ends in ↗; "next" ends in →. */
+  arrow?: 'out' | 'next' | undefined;
+  disabled?: boolean | undefined;
+}
+
+const {
+  href,
+  ink = false,
+  arrow,
+  disabled = false,
+  class: extra,
+  ...rest
+} = Astro.props;
+const classes = ['v7-btn', ink && 'v7-btn--ink', extra];
+const out = arrow === 'out';
+---
+
+{
+  disabled || !href ? (
+    <button
+      type="button"
+      class:list={classes}
+      disabled={disabled}
+      {...(rest as HTMLAttributes<'button'>)}
+    >
+      <slot />
+    </button>
+  ) : (
+    <a
+      class:list={classes}
+      href={href}
+      target={out ? '_blank' : undefined}
+      rel={out ? 'noopener noreferrer' : undefined}
+      {...rest}
+    >
+      <slot />
+      {arrow && (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          {out ? (
+            <path d="M7 17 17 7M8 7h9v9" />
+          ) : (
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          )}
+        </svg>
+      )}
+    </a>
+  )
+}
+
+<style>
+  .v7-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-2);
+    min-block-size: var(--h-lg);
+    padding-inline: var(--s-5);
+    border-radius: var(--r-lg);
+    background: var(--bg-subtle);
+    box-shadow: var(--shadow-border);
+    color: var(--fg);
+    font: var(--t-ui);
+    text-align: center;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition:
+      opacity var(--t-fast) var(--ease),
+      scale var(--t-fast) var(--ease);
+  }
+  a.v7-btn:has(svg) {
+    padding-inline-end: var(--s-4);
+  }
+  .v7-btn--ink {
+    background: var(--fg);
+    box-shadow: none;
+    color: var(--fg-inverse);
+  }
+  .v7-btn:disabled {
+    background: var(--bg-hover);
+    box-shadow: none;
+    color: var(--fg-3);
+    cursor: not-allowed;
+  }
+  .v7-btn svg {
+    flex: none;
+    inline-size: 16px;
+    block-size: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: translate var(--t-fast) var(--ease);
+  }
+  .v7-btn:not(:disabled):active {
+    scale: 0.96;
+  }
+  .v7-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
+  }
+  @media (hover: hover) {
+    .v7-btn:not(:disabled):hover {
+      opacity: 0.8;
+    }
+    a.v7-btn[target='_blank']:hover svg {
+      translate: 2px -2px;
+    }
+    a.v7-btn:not([target='_blank']):hover svg {
+      translate: 3px 0;
+    }
+  }
+</style>

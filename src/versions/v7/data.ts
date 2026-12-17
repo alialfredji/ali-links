@@ -247,6 +247,20 @@ export function buildIndex(notes: Note[], base: string): Entry[] {
         peek,
       });
     }
+    // A "Shipped" line about the project on the day it started says the same
+    // as the project row, so it doesn't get a row of its own.
+    if (data?.createdAt) {
+      const day = dayKey(data.createdAt);
+      log.forEach((l, i) => {
+        if (
+          l.kind === 'Shipped' &&
+          'href' in l &&
+          l.href === `https://github.com/${p.repo}` &&
+          l.date === day
+        )
+          usedLog.add(i);
+      });
+    }
   }
 
   // Notes. Project stories live on their project page instead.
@@ -297,6 +311,10 @@ export function buildIndex(notes: Note[], base: string): Entry[] {
       : undefined;
     const type: EntryType =
       l.kind === 'Wrote' ? 'Essay' : l.kind === 'Shipped' ? 'Release' : 'Note';
+    // A line that links to a project's code opens its project page, like the
+    // releases do. A line about its site keeps the site link.
+    const toProject =
+      project?.repo && href === `https://github.com/${project.repo}`;
     entries.push({
       id: `log-${i}`,
       time: d.getTime(),
@@ -304,8 +322,8 @@ export function buildIndex(notes: Note[], base: string): Entry[] {
       date: shortDay(d),
       title: l.text,
       type,
-      href,
-      external: !!href,
+      href: toProject ? projectHref(project.slug, base) : href,
+      external: toProject ? false : !!href,
       peek: project
         ? { kind: 'case', tone: project.tone, name: project.name }
         : undefined,
