@@ -1,34 +1,35 @@
 ---
 /** One line of the log: date, kind, what happened. */
+import Draft from './Draft.astro';
 import Icon from './Icon.astro';
-import { shortDate, type LogEntry } from './lib';
+import { kindLabel, shortDate, type FeedItem } from './lib';
 
 interface Props {
-  entry: LogEntry;
+  item: FeedItem;
 }
-const { entry } = Astro.props;
-const href = 'href' in entry ? entry.href : undefined;
+const { item } = Astro.props;
 ---
 
-<li class="v2-row" data-kind={entry.kind}>
+<li class="v2-row" data-kind={item.kind}>
   <div class="v2-row__in">
-    <time datetime={entry.date}>{shortDate(entry.date)}</time>
-    <span class:list={['v2-kind', `v2-kind--${entry.kind.toLowerCase()}`]}>
-      <i aria-hidden="true"></i>{entry.kind}
+    <time datetime={item.day}>{shortDate(item.day)}</time>
+    <span class:list={['v2-kind', `v2-kind--${item.kind}`]}>
+      <i aria-hidden="true"></i>{kindLabel[item.kind]}
     </span>
     {
-      href ? (
+      item.href ? (
         <a
           class="v2-row__text"
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
+          href={item.href}
+          target={item.external ? '_blank' : undefined}
+          rel={item.external ? 'noopener noreferrer' : undefined}
         >
-          <span class="v2-uline">{entry.text}</span>
-          <Icon name="out" size={16} />
+          <span class="v2-uline">{item.text}</span>
+          {item.draft && <Draft />}
+          <Icon name={item.external ? 'out' : 'right'} size={16} />
         </a>
       ) : (
-        <span class="v2-row__text">{entry.text}</span>
+        <span class="v2-row__text">{item.text}</span>
       )
     }
   </div>
@@ -73,30 +74,38 @@ const href = 'href' in entry ? entry.href : undefined;
     margin-block-start: 14px;
   }
 
-  /* three quiet marks: filled, ring, diamond */
+  /* each kind keeps one soft colour, the same one everywhere in v2 */
   .v2-kind {
+    --v2-dot: var(--case-sand);
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     color: var(--fg-2);
     font: var(--t-small);
     font-weight: 500;
   }
   .v2-kind i {
-    inline-size: 8px;
-    block-size: 8px;
+    inline-size: 10px;
+    block-size: 10px;
     flex: none;
-    border: 1.5px solid var(--fg);
+    border: 1px solid color-mix(in srgb, var(--fg) 45%, transparent);
     border-radius: 50%;
+    background: var(--v2-dot);
   }
-  .v2-kind--shipped i {
-    background: var(--fg);
+  .v2-kind--shipped {
+    --v2-dot: var(--accent);
   }
-  .v2-kind--learned i {
-    inline-size: 7px;
-    block-size: 7px;
-    border-radius: 1.5px;
-    rotate: 45deg;
+  .v2-kind--release {
+    --v2-dot: var(--case-sky);
+  }
+  .v2-kind--note {
+    --v2-dot: var(--case-sage);
+  }
+  .v2-kind--essay {
+    --v2-dot: var(--case-blush);
+  }
+  .v2-kind--learned {
+    --v2-dot: var(--case-lilac);
   }
 
   .v2-row__text {
@@ -108,6 +117,10 @@ const href = 'href' in entry ? entry.href : undefined;
     font: 500 17px/24px var(--font-sans);
     text-wrap: pretty;
   }
+  .v2-row__text :global(.v2-draft) {
+    margin-inline-start: var(--s-2);
+    vertical-align: 1px;
+  }
   /* the row clips its content to collapse, so the focus ring sits inside */
   a.v2-row__text:focus-visible {
     border-radius: var(--r-sm);
@@ -117,7 +130,7 @@ const href = 'href' in entry ? entry.href : undefined;
   }
   .v2-row__text :global(.v2-icon) {
     display: inline-block;
-    margin-inline-start: 2px;
+    margin-inline-start: 4px;
     vertical-align: -2px;
     color: var(--fg-2);
     transition: translate var(--t-fast) var(--ease);
@@ -141,8 +154,11 @@ const href = 'href' in entry ? entry.href : undefined;
   }
 
   @media (hover: hover) {
-    a.v2-row__text:hover :global(.v2-icon) {
+    a.v2-row__text:hover :global(.v2-icon[data-icon='out']) {
       translate: 2px -2px;
+    }
+    a.v2-row__text:hover :global(.v2-icon[data-icon='right']) {
+      translate: 3px 0;
     }
   }
 </style>

@@ -1,41 +1,38 @@
 ---
 /** One project on its own soft colour. The whole tile is the link. */
-import { withBase } from '../../lib/paths';
 import Icon from './Icon.astro';
 import Visual from './Visual.astro';
-import { liveChip, outUrl, type Project } from './lib';
+import { liveChip, projectHref, type Project } from './lib';
 
 interface Props {
   project: Project;
   /** big: the lead tile. wide: text beside the drawing. small: "More projects". */
   size?: 'big' | 'wide' | 'regular' | 'small';
   uid?: string;
+  /** Heading level, so a tile fits the outline of the page it sits on. */
+  level?: 'h2' | 'h3';
 }
-const { project, size = 'regular', uid = project.slug } = Astro.props;
-
-const hasPage = project.slug === 'lidrun';
-const href = hasPage
-  ? withBase('/v2/projects/lidrun/', import.meta.env.BASE_URL)
-  : outUrl(project);
+const {
+  project,
+  size = 'regular',
+  uid = project.slug,
+  level: H = 'h3',
+} = Astro.props;
 const chip = liveChip(project);
 ---
 
 <a
   class:list={['v2-tile', `v2-tile--${project.tone}`, `v2-tile--${size}`]}
-  href={href}
-  target={hasPage ? undefined : '_blank'}
-  rel={hasPage ? undefined : 'noopener noreferrer'}
+  href={projectHref(project)}
   data-v2-ripple-host
 >
-  <span class:list={['v2-tile__go', !hasPage && 'v2-tile__go--out']}
-    ><Icon name={hasPage ? 'right' : 'out'} size={20} /></span
-  >
+  <span class="v2-tile__go"><Icon name="right" size={20} /></span>
   <div class="v2-tile__visual">
     <Visual slug={project.slug} {uid} />
   </div>
   <div class="v2-tile__text">
     <div class="v2-tile__head">
-      <h3>{project.name}</h3>
+      <H class="v2-tile__name">{project.name}</H>
       <span class="v2-tile__kind">{project.kind}</span>
     </div>
     <p>{project.line}</p>
@@ -103,7 +100,7 @@ const chip = liveChip(project);
     justify-content: space-between;
     gap: var(--s-3);
   }
-  h3 {
+  .v2-tile__name {
     margin: 0;
     font: var(--t-h2);
   }
@@ -135,7 +132,7 @@ const chip = liveChip(project);
   .v2-tile--big .v2-tile__visual {
     aspect-ratio: 4 / 3;
   }
-  .v2-tile--big h3 {
+  .v2-tile--big .v2-tile__name {
     font: var(--t-h1);
   }
   .v2-tile--small .v2-tile__visual {
@@ -153,7 +150,7 @@ const chip = liveChip(project);
       gap: var(--s-3);
       padding: 0 var(--s-8) var(--s-8);
     }
-    .v2-tile--big h3 {
+    .v2-tile--big .v2-tile__name {
       font: var(--t-title);
     }
     .v2-tile--big .v2-tile__head {
@@ -190,7 +187,7 @@ const chip = liveChip(project);
       align-items: flex-start;
       gap: var(--s-1);
     }
-    .v2-tile--wide h3 {
+    .v2-tile--wide .v2-tile__name {
       font: var(--t-h1);
     }
   }
@@ -209,9 +206,6 @@ const chip = liveChip(project);
   @media (hover: hover) {
     .v2-tile:hover .v2-tile__go {
       translate: 3px 0;
-    }
-    .v2-tile:hover .v2-tile__go--out {
-      translate: 2px -2px;
     }
   }
 </style>

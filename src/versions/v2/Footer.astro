@@ -3,27 +3,44 @@ import { profile } from '../../config/profile';
 import { links, newsletter, person } from '../content';
 import Icon from './Icon.astro';
 
+interface Props {
+  /** Off on pages that already end with their own subscribe line. */
+  pitch?: boolean | undefined;
+}
+const { pitch = true } = Astro.props;
+
 // The pitch is two sentences: the first becomes the headline, the rest the line under it.
 const [pitchLead = '', ...pitchRest] = newsletter.pitch.split(/(?<=\.)\s+/);
 ---
 
 <footer class="v2-foot">
   <div class="v2-wrap v2-split">
-    <h2 class="v2-h2">
-      <span class="muted">{newsletter.name}.</span>{' '}
-      {pitchLead}
-    </h2>
-    <div class="v2-foot__side">
-      {pitchRest.length > 0 && <p class="v2-lead">{pitchRest.join(' ')}</p>}
-      <a
-        class="v2-btn v2-btn--primary"
-        href={links.subscribe}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Subscribe
-        <Icon name="right" size={16} />
-      </a>
+    {
+      pitch && (
+        <h2 class="v2-h2">
+          <span class="muted">{newsletter.name}.</span> {pitchLead}
+        </h2>
+      )
+    }
+    <div class:list={['v2-foot__side', !pitch && 'v2-foot__side--solo']}>
+      {
+        pitch && pitchRest.length > 0 && (
+          <p class="v2-lead">{pitchRest.join(' ')}</p>
+        )
+      }
+      {
+        pitch && (
+          <a
+            class="v2-btn v2-btn--primary"
+            href={links.subscribe}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Subscribe
+            <Icon name="right" size={16} />
+          </a>
+        )
+      }
       <ul class="v2-foot__ways">
         <li>
           <a href={links.call} target="_blank" rel="noopener noreferrer">
@@ -74,6 +91,9 @@ const [pitchLead = '', ...pitchRest] = newsletter.pitch.split(/(?<=\.)\s+/);
     gap: var(--s-6);
   }
 
+  .v2-foot__side--solo {
+    gap: 0;
+  }
   .v2-foot__ways {
     display: grid;
     inline-size: 100%;
@@ -123,6 +143,15 @@ const [pitchLead = '', ...pitchRest] = newsletter.pitch.split(/(?<=\.)\s+/);
     inline-size: 20px;
     block-size: 20px;
     fill: currentColor;
+  }
+
+  .v2-foot__side--solo .v2-foot__ways {
+    margin-block-start: 0;
+  }
+  @media (min-width: 1000px) {
+    .v2-foot__side--solo {
+      grid-column: 2;
+    }
   }
 
   @media (hover: hover) {
