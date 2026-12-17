@@ -1,42 +1,66 @@
 ---
-/** One project on its own soft colour. The whole tile is the link. */
+/**
+ * One project, or one shop item, on its own soft colour. The whole tile is
+ * the link. A project's chip is its latest release; an item's is its price.
+ */
 import Icon from './Icon.astro';
 import Visual from './Visual.astro';
-import { liveChip, projectHref, type Project } from './lib';
+import {
+  liveChip,
+  projectHref,
+  shopHref,
+  type Project,
+  type ShopItem,
+  type TileSize,
+} from './lib';
 
-interface Props {
-  project: Project;
+type Props = {
   /** big: the lead tile. wide: text beside the drawing. small: "More projects". */
-  size?: 'big' | 'wide' | 'regular' | 'small';
+  size?: TileSize;
   uid?: string;
   /** Heading level, so a tile fits the outline of the page it sits on. */
   level?: 'h2' | 'h3';
-}
-const {
-  project,
-  size = 'regular',
-  uid = project.slug,
-  level: H = 'h3',
-} = Astro.props;
-const chip = liveChip(project);
+} & ({ project: Project; item?: never } | { item: ShopItem; project?: never });
+
+const { project, item, size = 'regular', level: H = 'h3' } = Astro.props;
+const tile = item
+  ? {
+      art: `shop-${item.slug}`,
+      name: item.name,
+      kind: item.kind,
+      line: item.line,
+      tone: item.tone,
+      href: shopHref(item),
+      chip: item.price,
+    }
+  : {
+      art: project.slug,
+      name: project.name,
+      kind: project.kind,
+      line: project.line,
+      tone: project.tone,
+      href: projectHref(project),
+      chip: liveChip(project),
+    };
+const uid = Astro.props.uid ?? tile.art;
 ---
 
 <a
-  class:list={['v2-tile', `v2-tile--${project.tone}`, `v2-tile--${size}`]}
-  href={projectHref(project)}
+  class:list={['v2-tile', `v2-tile--${tile.tone}`, `v2-tile--${size}`]}
+  href={tile.href}
   data-v2-ripple-host
 >
   <span class="v2-tile__go"><Icon name="right" size={20} /></span>
   <div class="v2-tile__visual">
-    <Visual slug={project.slug} {uid} />
+    <Visual slug={tile.art} {uid} />
   </div>
   <div class="v2-tile__text">
     <div class="v2-tile__head">
-      <H class="v2-tile__name">{project.name}</H>
-      <span class="v2-tile__kind">{project.kind}</span>
+      <H class="v2-tile__name">{tile.name}</H>
+      <span class="v2-tile__kind">{tile.kind}</span>
     </div>
-    <p>{project.line}</p>
-    {chip && <span class="v2-tile__chip">{chip}</span>}
+    <p>{tile.line}</p>
+    {tile.chip && <span class="v2-tile__chip">{tile.chip}</span>}
   </div>
 </a>
 

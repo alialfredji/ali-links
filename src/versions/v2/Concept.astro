@@ -1,0 +1,21 @@
+---
+/** A quiet note that a page is a concept. Dashed, like the Draft mark. */
+interface Props {
+  text: string;
+}
+const { text } = Astro.props;
+---
+
+<p class="v2-concept">{text}</p>
+
+<style>
+  .v2-concept {
+    max-inline-size: 56ch;
+    padding: var(--s-3) var(--s-4);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--r-lg);
+    color: var(--fg-2);
+    font: var(--t-small);
+    text-wrap: pretty;
+  }
+</style>

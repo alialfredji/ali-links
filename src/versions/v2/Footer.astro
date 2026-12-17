@@ -1,13 +1,21 @@
 ---
 import { profile } from '../../config/profile';
-import { links, newsletter, person } from '../content';
+import { links, newsletter, person, shop, workWithMe } from '../content';
 import Icon from './Icon.astro';
+import { href, type Section } from './lib';
 
 interface Props {
   /** Off on pages that already end with their own subscribe line. */
   pitch?: boolean | undefined;
+  current?: Section | undefined;
 }
-const { pitch = true } = Astro.props;
+const { pitch = true, current } = Astro.props;
+
+// the header drops these on a phone, so they live here instead
+const pages = [
+  { id: 'work', label: workWithMe.title, path: '/v2/work-with-me/' },
+  { id: 'shop', label: shop.title, path: '/v2/shop/' },
+].filter((page) => page.id !== current);
 
 // The pitch is two sentences: the first becomes the headline, the rest the line under it.
 const [pitchLead = '', ...pitchRest] = newsletter.pitch.split(/(?<=\.)\s+/);
@@ -42,6 +50,16 @@ const [pitchLead = '', ...pitchRest] = newsletter.pitch.split(/(?<=\.)\s+/);
         )
       }
       <ul class="v2-foot__ways">
+        {
+          pages.map((page) => (
+            <li class="v2-foot__page">
+              <a href={href(page.path)}>
+                <span class="v2-uline">{page.label}</span>
+                <Icon name="right" size={20} />
+              </a>
+            </li>
+          ))
+        }
         <li>
           <a href={links.call} target="_blank" rel="noopener noreferrer">
             <span class="v2-uline">Book a free 30-minute call</span>
@@ -148,6 +166,11 @@ const [pitchLead = '', ...pitchRest] = newsletter.pitch.split(/(?<=\.)\s+/);
   .v2-foot__side--solo .v2-foot__ways {
     margin-block-start: 0;
   }
+  @media (min-width: 820px) {
+    .v2-foot__page {
+      display: none;
+    }
+  }
   @media (min-width: 1000px) {
     .v2-foot__side--solo {
       grid-column: 2;
@@ -155,8 +178,11 @@ const [pitchLead = '', ...pitchRest] = newsletter.pitch.split(/(?<=\.)\s+/);
   }
 
   @media (hover: hover) {
-    .v2-foot__ways a:hover :global(.v2-icon) {
+    .v2-foot__ways a:hover :global(.v2-icon[data-icon='out']) {
       translate: 2px -2px;
+    }
+    .v2-foot__ways a:hover :global(.v2-icon[data-icon='right']) {
+      translate: 3px 0;
     }
     .v2-foot__socials a:hover {
       color: var(--fg-2);

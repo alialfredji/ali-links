@@ -1,11 +1,12 @@
 /** Small helpers for the Workshop version: dates, live facts, links, the feed. */
 import { withBase } from '../../lib/paths';
 import type { Note } from '../../lib/notes';
-import { live, log, showcase } from '../content';
+import { live, log, showcase, type ShopItem } from '../content';
 
 export type Project = (typeof showcase)[number];
 export type Tone = Project['tone'];
-export type Section = 'projects' | 'notes' | 'log' | 'about';
+export type { ShopItem };
+export type Section = 'projects' | 'notes' | 'log' | 'about' | 'shop' | 'work';
 
 export interface Release {
   tag: string;
@@ -94,6 +95,30 @@ export const projectHref = (project: Project) =>
 export const projectBySlug = (slug?: string) =>
   slug ? showcase.find((item) => item.slug === slug) : undefined;
 
+/** How many tiles the home page shows before "All projects". */
+export const HOME_TILES = 9;
+
+export type TileSize = 'big' | 'wide' | 'regular' | 'small';
+
+/**
+ * Tile sizes for a project grid. Lidrun leads, Focus Veil lies wide, and if
+ * the regular tiles would leave a hole in the last row, the last one goes
+ * wide too, so the grid always closes.
+ */
+export function tileSizes(projects: readonly Project[]): TileSize[] {
+  const sizes = projects.map<TileSize>((project) =>
+    project.slug === 'lidrun'
+      ? 'big'
+      : project.slug === 'focus-veil'
+        ? 'wide'
+        : 'regular',
+  );
+  const regular = sizes.filter((size) => size === 'regular').length;
+  const last = sizes.lastIndexOf('regular');
+  if (regular % 2 === 1 && last > 0) sizes[last] = 'wide';
+  return sizes;
+}
+
 /** The next few projects after this one, wrapping round. */
 export function moreProjects(project: Project, count = 3) {
   const at = showcase.findIndex((item) => item.slug === project.slug);
@@ -102,6 +127,10 @@ export function moreProjects(project: Project, count = 3) {
     (_, i) => showcase[(at + 1 + i) % showcase.length]!,
   );
 }
+
+/* ---------- shop ---------- */
+
+export const shopHref = (item: ShopItem) => href(`/v2/shop/${item.slug}/`);
 
 /* ---------- notes ---------- */
 

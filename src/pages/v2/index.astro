@@ -2,18 +2,18 @@
 import { getShortNotes } from '../../lib/notes';
 import { notesPage } from '../../versions/about';
 import { intro, person, showcase, ventures } from '../../versions/content';
+import Bento from '../../versions/v2/Bento.astro';
 import Icon from '../../versions/v2/Icon.astro';
 import Layout from '../../versions/v2/Layout.astro';
 import LogRow from '../../versions/v2/LogRow.astro';
 import NoteCard from '../../versions/v2/NoteCard.astro';
-import Tile from '../../versions/v2/Tile.astro';
-import { buildFeed, href } from '../../versions/v2/lib';
+import { buildFeed, HOME_TILES, href } from '../../versions/v2/lib';
 
 const notes = await getShortNotes();
 // notes have their own row above, so the log here is everything else
 const feed = buildFeed([]).slice(0, 6);
-const sizeFor = (slug: string) =>
-  slug === 'lidrun' ? 'big' : slug === 'focus-veil' ? 'wide' : 'regular';
+// the first few tiles here, every project on its own page
+const tiles = showcase.slice(0, HOME_TILES);
 ---
 
 <Layout
@@ -62,13 +62,16 @@ const sizeFor = (slug: string) =>
     aria-labelledby="v2-projects-title"
   >
     <h2 class="visually-hidden" id="v2-projects-title">Projects</h2>
-    <div class="v2-bento">
-      {
-        showcase.map((project) => (
-          <Tile {project} size={sizeFor(project.slug)} />
-        ))
-      }
-    </div>
+    <Bento projects={tiles} />
+    {
+      tiles.length < showcase.length && (
+        <a class="v2-btn v2-projects__all" href={href('/v2/projects/')}>
+          All projects
+          <span class="v2-projects__count">{showcase.length}</span>
+          <Icon name="right" size={16} />
+        </a>
+      )
+    }
   </section>
 
   {
@@ -178,9 +181,13 @@ const sizeFor = (slug: string) =>
     scroll-margin-block-start: var(--s-6);
     padding-block-end: clamp(64px, 8vw, 112px);
   }
-  .v2-bento {
-    display: grid;
-    gap: var(--s-4);
+  .v2-projects__all {
+    inline-size: 100%;
+    margin-block-start: var(--s-4);
+  }
+  .v2-projects__count {
+    color: var(--fg-2);
+    font-variant-numeric: tabular-nums;
   }
 
   .v2-head-row {
@@ -242,20 +249,8 @@ const sizeFor = (slug: string) =>
   }
 
   @media (min-width: 700px) {
-    .v2-bento {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      grid-auto-flow: dense;
-      gap: var(--s-5);
-    }
-    .v2-bento > :global(.v2-tile) {
-      grid-column: span 2;
-    }
-    .v2-bento > :global(.v2-tile--big) {
-      grid-column: span 4;
-      min-block-size: 520px;
-    }
-    .v2-bento > :global(.v2-tile--wide) {
-      grid-column: span 4;
+    .v2-projects__all {
+      margin-block-start: var(--s-5);
     }
     .v2-notes {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -285,14 +280,6 @@ const sizeFor = (slug: string) =>
     }
     .v2-hero .v2-lead {
       padding-block-end: 0.35em;
-    }
-    .v2-bento {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      grid-auto-rows: minmax(380px, auto);
-    }
-    .v2-bento > :global(.v2-tile--big) {
-      grid-row: span 2;
-      min-block-size: 0;
     }
     .v2-notes {
       grid-template-columns: repeat(3, minmax(0, 1fr));

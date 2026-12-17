@@ -1,0 +1,44 @@
+---
+import { intro, showcase } from '../../../versions/content';
+import Bento from '../../../versions/v2/Bento.astro';
+import Layout from '../../../versions/v2/Layout.astro';
+
+// the home lead ends on "This is everything I've made, newest first."
+const line = intro.v2.lead.split(/(?<=\.)\s+/).at(-1) ?? intro.v2.lead;
+---
+
+<Layout
+  title={`Projects. ${line}`}
+  description={line}
+  path="/v2/projects/"
+  current="projects"
+>
+  <div class="v2-wrap v2-top">
+    <h1 class="v2-h1">
+      <span class="muted">Projects.</span>{' '}
+      {line}
+    </h1>
+  </div>
+
+  <section class="v2-wrap v2-all" aria-label="Projects">
+    <Bento projects={showcase} level="h2" />
+  </section>
+</Layout>
+
+<style>
+  .v2-top {
+    padding-block: var(--s-8) var(--s-10);
+  }
+  .v2-top h1 {
+    max-inline-size: 16em;
+  }
+  .v2-all {
+    padding-block-end: clamp(64px, 8vw, 112px);
+  }
+
+  @media (min-width: 1000px) {
+    .v2-top {
+      padding-block: var(--s-16);
+    }
+  }
+</style>

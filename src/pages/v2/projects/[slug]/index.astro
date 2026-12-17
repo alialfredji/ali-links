@@ -37,7 +37,7 @@ const story = await getStory(project.slug);
 const Story = story ? (await render(story)).Content : undefined;
 const notes = await notesFor(project.slug);
 const more = moreProjects(project);
-const projectsHref = href('/v2/#projects');
+const projectsHref = href('/v2/projects/');
 const repo = repoUrl(project);
 ---
 
