@@ -1,0 +1,162 @@
+---
+/**
+ * One line drawing per project, all on the same board.
+ * Ink lines in currentColor, one yellow fill for the part that is "on".
+ * `v2-solid` shapes take the tile colour so they cover the lines behind them.
+ */
+interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
+// the laptop is long and flat, so its board is cropped to let it grow
+const board = slug === 'lidrun' ? '16 30 208 100' : '16 10 208 140';
+---
+
+<svg class="v2-art" viewBox={board} aria-hidden="true" focusable="false">
+  {
+    slug === 'lidrun' && (
+      <g transform="translate(120 80) scale(0.94) translate(-120 -97)">
+        <g transform="rotate(7 222 100)">
+          <rect class="v2-pop" x="55" y="100" width="164" height="5" rx="2.5" />
+          <rect
+            class="v2-solid"
+            x="52"
+            y="93"
+            width="170"
+            height="7"
+            rx="3.5"
+          />
+        </g>
+        <rect class="v2-solid" x="52" y="104" width="172" height="9" rx="4.5" />
+        <path d="M44 86 26 71M40 96.5H16M44 107l-18 15" />
+      </g>
+    )
+  }
+  {
+    slug === 'convos' && (
+      <g transform="translate(0 -6)">
+        <path d="M58 36h68a14 14 0 0 1 14 14v34a14 14 0 0 1-14 14H76l-16 14V98h-2a14 14 0 0 1-14-14V50a14 14 0 0 1 14-14Z" />
+        <path d="M62 56h56M62 70h28" />
+        <path
+          class="v2-solid"
+          d="M118 66h64a14 14 0 0 1 14 14v28a14 14 0 0 1-14 14h-2v14l-16-14h-46a14 14 0 0 1-14-14V80a14 14 0 0 1 14-14Z"
+        />
+        <circle class="v2-pop" cx="147" cy="91" r="12" />
+        <path d="m156 100 11 11" />
+      </g>
+    )
+  }
+  {
+    slug === 'focused-break' && (
+      <g>
+        <path class="v2-pop" d="M120 86V46a40 40 0 0 1 34.64 60Z" />
+        <circle cx="120" cy="86" r="48" />
+        <path d="M111 28h18M120 28v10M162 86h-6M120 128v-6M78 86h6" />
+        <path d="M120 86V46M120 86l34.64 20" />
+        <circle class="v2-ink" cx="120" cy="86" r="2.5" />
+      </g>
+    )
+  }
+  {
+    slug === 'tools' && (
+      <g transform="translate(-17 -6)">
+        <path d="M88 28h46l22 22v82a6 6 0 0 1-6 6H88a6 6 0 0 1-6-6V34a6 6 0 0 1 6-6Z" />
+        <path d="M134 28v16a6 6 0 0 0 6 6h16" />
+        <path d="m106 62-9 9 9 9M124 62l9 9-9 9M118 58l-6 26M96 100h22M96 112h14" />
+        <g transform="translate(130 82) scale(2.6)">
+          <path
+            class="v2-pop"
+            d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"
+          />
+        </g>
+      </g>
+    )
+  }
+  {
+    slug === 'focus-veil' && (
+      <Fragment>
+        <defs>
+          <filter id="v2-soft" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="1.8" />
+          </filter>
+        </defs>
+        <g filter="url(#v2-soft)" opacity="0.55">
+          <rect x="36" y="30" width="110" height="74" rx="8" />
+          <path d="M36 44h110" />
+          <rect x="104" y="62" width="106" height="72" rx="8" />
+          <path d="M104 76h106" />
+        </g>
+        <rect class="v2-solid" x="66" y="44" width="112" height="76" rx="8" />
+        <path d="M66 59h112" />
+        <circle class="v2-ink" cx="76" cy="51.5" r="1.8" />
+        <circle class="v2-ink" cx="83.5" cy="51.5" r="1.8" />
+        <circle class="v2-ink" cx="91" cy="51.5" r="1.8" />
+        <rect
+          class="v2-pop v2-pop--bare"
+          x="78"
+          y="70"
+          width="46"
+          height="9"
+          rx="4.5"
+        />
+        <path d="M78 90h82M78 103h50" />
+      </Fragment>
+    )
+  }
+  {
+    slug === 'voicenotes-controls' && (
+      <g>
+        <rect class="v2-pop" x="106" y="34" width="28" height="58" rx="14" />
+        <path d="M92 76a28 28 0 0 0 56 0M120 104v18M104 122h32" />
+        <path d="M40 70v16M52 58v40M64 66v24M76 74v8M164 72v12M176 60v36M188 50v56M200 68v20" />
+      </g>
+    )
+  }
+  {
+    slug === 'substack-api' && (
+      <g>
+        <path d="M70 32c-9 0-13 4-13 13v20c0 8-4 13-11 13 7 0 11 5 11 13v20c0 9 4 13 13 13M170 32c9 0 13 4 13 13v20c0 8 4 13 11 13-7 0-11 5-11 13v20c0 9-4 13-13 13" />
+        <rect x="84" y="52" width="72" height="52" rx="6" />
+        <path d="m86 57 34 26 34-26" />
+        <circle class="v2-pop" cx="156" cy="52" r="7.5" />
+      </g>
+    )
+  }
+  {
+    slug === 'lossless-opencode' && (
+      <g>
+        <path class="v2-pop" d="m120 22 68 34-68 34-68-34Z" />
+        <path d="m52 82 68 34 68-34M52 108l68 34 68-34" />
+      </g>
+    )
+  }
+</svg>
+
+<style>
+  .v2-art {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--v2-stroke, 1.5px);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .v2-art :where(path, rect, circle) {
+    vector-effect: non-scaling-stroke;
+  }
+  .v2-pop {
+    fill: var(--accent);
+  }
+  .v2-pop--bare {
+    stroke: none;
+  }
+  .v2-solid {
+    fill: var(--v2-tone, var(--bg));
+  }
+  .v2-ink {
+    fill: currentColor;
+    stroke: none;
+  }
+</style>

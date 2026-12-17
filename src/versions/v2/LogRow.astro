@@ -1,0 +1,148 @@
+---
+/** One line of the log: date, kind, what happened. */
+import Icon from './Icon.astro';
+import { shortDate, type LogEntry } from './lib';
+
+interface Props {
+  entry: LogEntry;
+}
+const { entry } = Astro.props;
+const href = 'href' in entry ? entry.href : undefined;
+---
+
+<li class="v2-row" data-kind={entry.kind}>
+  <div class="v2-row__in">
+    <time datetime={entry.date}>{shortDate(entry.date)}</time>
+    <span class:list={['v2-kind', `v2-kind--${entry.kind.toLowerCase()}`]}>
+      <i aria-hidden="true"></i>{entry.kind}
+    </span>
+    {
+      href ? (
+        <a
+          class="v2-row__text"
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span class="v2-uline">{entry.text}</span>
+          <Icon name="out" size={16} />
+        </a>
+      ) : (
+        <span class="v2-row__text">{entry.text}</span>
+      )
+    }
+  </div>
+</li>
+
+<style>
+  /* the row collapses and fades when the filter hides it, so nothing jumps */
+  .v2-row {
+    display: grid;
+    grid-template-rows: 1fr;
+    border-block-end: 1px solid var(--border);
+  }
+  .v2-row__in {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: var(--s-3);
+    min-block-size: 0;
+    overflow: hidden;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .v2-row {
+      transition:
+        grid-template-rows 320ms var(--ease-out),
+        opacity 200ms var(--ease),
+        border-color 200ms var(--ease);
+    }
+  }
+  .v2-row:global(.is-out) {
+    grid-template-rows: 0fr;
+    border-color: transparent;
+    opacity: 0;
+  }
+
+  time {
+    color: var(--fg-2);
+    font: var(--t-small);
+    white-space: nowrap;
+  }
+  time,
+  .v2-kind {
+    margin-block-start: 14px;
+  }
+
+  /* three quiet marks: filled, ring, diamond */
+  .v2-kind {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--fg-2);
+    font: var(--t-small);
+    font-weight: 500;
+  }
+  .v2-kind i {
+    inline-size: 8px;
+    block-size: 8px;
+    flex: none;
+    border: 1.5px solid var(--fg);
+    border-radius: 50%;
+  }
+  .v2-kind--shipped i {
+    background: var(--fg);
+  }
+  .v2-kind--learned i {
+    inline-size: 7px;
+    block-size: 7px;
+    border-radius: 1.5px;
+    rotate: 45deg;
+  }
+
+  .v2-row__text {
+    grid-column: 1 / -1;
+    display: block;
+    min-block-size: 44px;
+    padding-block: 6px 14px;
+    color: var(--fg);
+    font: 500 17px/24px var(--font-sans);
+    text-wrap: pretty;
+  }
+  /* the row clips its content to collapse, so the focus ring sits inside */
+  a.v2-row__text:focus-visible {
+    border-radius: var(--r-sm);
+    box-shadow: none;
+    outline: 2px solid var(--fg);
+    outline-offset: -2px;
+  }
+  .v2-row__text :global(.v2-icon) {
+    display: inline-block;
+    margin-inline-start: 2px;
+    vertical-align: -2px;
+    color: var(--fg-2);
+    transition: translate var(--t-fast) var(--ease);
+  }
+
+  @media (min-width: 700px) {
+    .v2-row__in {
+      grid-template-columns: 64px 96px minmax(0, 1fr);
+      align-items: baseline;
+      column-gap: var(--s-4);
+    }
+    time,
+    .v2-kind {
+      margin-block-start: 0;
+    }
+    .v2-row__text {
+      grid-column: auto;
+      padding-block: 18px;
+      font-size: 18px;
+    }
+  }
+
+  @media (hover: hover) {
+    a.v2-row__text:hover :global(.v2-icon) {
+      translate: 2px -2px;
+    }
+  }
+</style>

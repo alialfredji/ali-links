@@ -1,0 +1,136 @@
+---
+import { profile } from '../../config/profile';
+import { links, newsletter, person } from '../content';
+import Icon from './Icon.astro';
+
+// The pitch is two sentences: the first becomes the headline, the rest the line under it.
+const [pitchLead = '', ...pitchRest] = newsletter.pitch.split(/(?<=\.)\s+/);
+---
+
+<footer class="v2-foot">
+  <div class="v2-wrap v2-split">
+    <h2 class="v2-h2">
+      <span class="muted">{newsletter.name}.</span>{' '}
+      {pitchLead}
+    </h2>
+    <div class="v2-foot__side">
+      {pitchRest.length > 0 && <p class="v2-lead">{pitchRest.join(' ')}</p>}
+      <a
+        class="v2-btn v2-btn--primary"
+        href={links.subscribe}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Subscribe
+        <Icon name="right" size={16} />
+      </a>
+      <ul class="v2-foot__ways">
+        <li>
+          <a href={links.call} target="_blank" rel="noopener noreferrer">
+            <span class="v2-uline">Book a free 30-minute call</span>
+            <Icon name="out" size={20} />
+          </a>
+        </li>
+        <li>
+          <a href={links.email}>
+            <span class="v2-uline">Email me</span>
+            <Icon name="out" size={20} />
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <div class="v2-wrap v2-foot__end">
+    <ul class="v2-foot__socials" aria-label="Social profiles">
+      {
+        profile.socials.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={item.label}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d={item.icon.path} />
+              </svg>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p>© 2026 {person.name}</p>
+  </div>
+</footer>
+
+<style>
+  .v2-foot {
+    border-block-start: 1px solid var(--border);
+    padding-block-start: clamp(64px, 8vw, 112px);
+  }
+  .v2-foot__side {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-6);
+  }
+
+  .v2-foot__ways {
+    display: grid;
+    inline-size: 100%;
+    margin-block-start: var(--s-4);
+    border-block-start: 1px solid var(--border);
+  }
+  .v2-foot__ways a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    min-block-size: 64px;
+    border-block-end: 1px solid var(--border);
+    color: var(--fg);
+    font: 500 18px/24px var(--font-sans);
+  }
+  .v2-foot__ways :global(.v2-icon) {
+    color: var(--fg-2);
+    transition: translate var(--t-fast) var(--ease);
+  }
+
+  .v2-foot__end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-6);
+    margin-block-start: clamp(48px, 6vw, 96px);
+    color: var(--fg-2);
+    font: var(--t-small);
+  }
+  .v2-foot__socials {
+    display: flex;
+    flex-wrap: wrap;
+    margin-inline-start: -12px;
+  }
+  .v2-foot__socials a {
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    border-radius: var(--r-md);
+    color: var(--fg);
+    transition: color var(--t-fast) var(--ease);
+  }
+  .v2-foot__socials svg {
+    inline-size: 20px;
+    block-size: 20px;
+    fill: currentColor;
+  }
+
+  @media (hover: hover) {
+    .v2-foot__ways a:hover :global(.v2-icon) {
+      translate: 2px -2px;
+    }
+    .v2-foot__socials a:hover {
+      color: var(--fg-2);
+    }
+  }
+</style>
