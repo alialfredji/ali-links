@@ -1,0 +1,357 @@
+---
+/**
+ * Version 3, "Story". Derives from base-design v2 (see DESIGN.md).
+ *
+ * The five decisions:
+ * 1. Primary screen: the home page, read top to bottom like a magazine profile.
+ * 2. Primary action: "Book a free 30-minute call". Subscribe is the second.
+ * 3. Sheets: none. Three plain pages, nothing opens over anything.
+ * 4. Empty state: none. Every list is real content from content.ts and live.json.
+ * 5. Numbers: years and dates only, shown as they are.
+ *
+ * One layout idea carries all three pages: on desktop a narrow left column holds
+ * the grey marker (a year, a date, the lead phrase of a headline) and the wide
+ * right column holds the ink. On a phone the same pair stacks.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../lib/paths';
+import ProtoBar from '../ProtoBar.astro';
+import Footer from './Footer.astro';
+import Header from './Header.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  current?: 'writing' | 'work' | undefined;
+}
+
+const { title, description, path, current } = Astro.props;
+const canonicalPath = withBase(path, import.meta.env.BASE_URL);
+---
+
+<BaseLayout {title} {description} {canonicalPath} noindex>
+  <div class="v3-page">
+    <Header {current} />
+    <main id="main" class="v3-main">
+      <slot />
+    </main>
+    <Footer />
+  </div>
+  <ProtoBar current={3} />
+</BaseLayout>
+
+<style is:global>
+  /* ---------- page frame ---------- */
+  .v3-page {
+    --v3-gutter: 20px;
+    display: flex;
+    flex-direction: column;
+    min-block-size: 100vh;
+    min-block-size: 100dvh;
+  }
+  @media (min-width: 600px) {
+    .v3-page {
+      --v3-gutter: 32px;
+    }
+  }
+  @media (min-width: 900px) {
+    .v3-page {
+      --v3-gutter: 48px;
+    }
+  }
+  .v3-main {
+    flex: 1;
+  }
+  .v3-wrap {
+    box-sizing: content-box;
+    max-inline-size: 1344px;
+    margin-inline: auto;
+    padding-inline: max(var(--v3-gutter), var(--safe-left))
+      max(var(--v3-gutter), var(--safe-right));
+  }
+
+  /* Sections are split by a full-width hairline. */
+  .v3-section {
+    padding-block: clamp(64px, 9vw, 128px);
+    border-block-start: 1px solid var(--border);
+  }
+
+  /* The two columns: grey marker left, ink right. */
+  @media (min-width: 900px) {
+    .v3-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      column-gap: var(--s-12);
+      align-items: baseline;
+    }
+    .v3-right {
+      grid-column: 2;
+    }
+    .v3-sticky {
+      position: sticky;
+      inset-block-start: var(--s-8);
+    }
+  }
+
+  /* ---------- type ---------- */
+  .v3-hero {
+    max-inline-size: 22ch;
+    font: var(--t-hero);
+    letter-spacing: var(--track-head);
+    text-wrap: balance;
+  }
+  .v3-h2 {
+    font: var(--t-display);
+    letter-spacing: var(--track-head);
+    text-wrap: balance;
+  }
+  /* A two-tone headline whose grey lead sits in the left column on desktop. */
+  @media (min-width: 900px) {
+    @supports (grid-template-columns: subgrid) {
+      .v3-h2--split {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+      }
+    }
+  }
+  .v3-title {
+    margin: 0;
+    font: var(--t-h1);
+    letter-spacing: var(--track-head);
+    text-wrap: balance;
+  }
+  .v3-lead {
+    max-inline-size: 46ch;
+    color: var(--fg-2);
+    font: var(--t-lead);
+    text-wrap: pretty;
+  }
+  .v3-body {
+    max-inline-size: 60ch;
+    font: 400 18px/28px var(--font-sans);
+    text-wrap: pretty;
+  }
+  .v3-meta {
+    color: var(--fg-2);
+    font: 400 16px/24px var(--font-sans);
+  }
+  @media (min-width: 900px) {
+    .v3-title {
+      font: var(--t-title);
+    }
+    .v3-body {
+      font: 400 20px/32px var(--font-sans);
+    }
+  }
+
+  /* ---------- buttons and links ---------- */
+  .v3-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-2);
+    min-block-size: var(--h-xl);
+    padding-inline: var(--s-6);
+    border-radius: var(--r-lg);
+    font: 500 16px/20px var(--font-sans);
+    white-space: nowrap;
+    touch-action: manipulation;
+    transition:
+      opacity var(--t-fast) var(--ease),
+      background-color var(--t-fast) var(--ease),
+      scale var(--t-fast) var(--ease);
+  }
+  .v3-btn--primary {
+    background: var(--fg);
+    color: var(--fg-inverse);
+  }
+  .v3-btn--secondary {
+    background: var(--bg-subtle);
+    box-shadow: var(--shadow-border);
+    color: var(--fg);
+  }
+  .v3-btn:active {
+    scale: 0.98;
+  }
+  .v3-btn--secondary:focus-visible {
+    box-shadow: var(--focus);
+  }
+  .v3-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+  }
+  @media (max-width: 479px) {
+    .v3-actions {
+      align-self: stretch;
+      justify-self: stretch;
+    }
+    .v3-actions .v3-btn {
+      flex: 1 1 100%;
+    }
+  }
+
+  .v3-arrow {
+    flex: none;
+    transition: translate var(--t-fast) var(--ease);
+  }
+
+  /* Text link: the underline grows from a quarter to full width on hover. */
+  .v3-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-block-size: var(--tap);
+    border-radius: var(--r-sm);
+    font: 500 16px/20px var(--font-sans);
+  }
+  .v3-link > span {
+    position: relative;
+  }
+  .v3-link > span::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: -3px;
+    block-size: 1.5px;
+    background: currentColor;
+    scale: 0.25 1;
+    transform-origin: left;
+    transition: scale 300ms var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .v3-btn--primary:hover {
+      opacity: 0.8;
+    }
+    .v3-btn--secondary:hover {
+      background: var(--bg-hover);
+    }
+    .v3-btn:hover .v3-arrow,
+    .v3-link:hover .v3-arrow {
+      translate: 3px 0;
+    }
+    .v3-link:hover > span::after {
+      scale: 1 1;
+    }
+  }
+
+  /* ---------- rows: a list of things, hairlines between ---------- */
+  .v3-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .v3-rows > li + li {
+    border-block-start: 1px solid var(--border);
+  }
+
+  /* ---------- motion ---------- */
+  /* The hero headline arrives word by word, grey to ink, once. */
+  .v3-reveal .v3-w {
+    display: inline-block;
+    opacity: 0;
+    translate: 0 0.25em;
+  }
+  .v3-reveal.is-play .v3-w {
+    animation: v3-word-in 480ms var(--ease-out) forwards;
+    animation-delay: calc(var(--i) * 45ms);
+  }
+  .v3-reveal.is-play .muted .v3-w {
+    animation-name: v3-word-in-muted;
+  }
+  @keyframes v3-word-in {
+    0% {
+      opacity: 0;
+      translate: 0 0.25em;
+      color: var(--fg-2);
+    }
+    60% {
+      opacity: 1;
+      translate: 0 0;
+      color: var(--fg-2);
+    }
+    100% {
+      opacity: 1;
+      translate: 0 0;
+      color: var(--fg);
+    }
+  }
+  @keyframes v3-word-in-muted {
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  /* The one yellow highlight: the last clause of the home headline. */
+  .v3-mark {
+    position: relative;
+    isolation: isolate;
+    background: none;
+    color: var(--accent-ink);
+    white-space: nowrap;
+  }
+  .v3-mark::before {
+    content: '';
+    position: absolute;
+    inset: 0.1em -0.1em 0.04em;
+    z-index: -1;
+    border-radius: var(--r-sm);
+    background: var(--accent);
+    transform-origin: left;
+  }
+  .v3-reveal .v3-mark::before {
+    scale: 0 1;
+  }
+  .v3-reveal.is-play .v3-mark::before {
+    animation: v3-mark-in 600ms var(--ease-out) forwards;
+    animation-delay: calc(var(--i) * 45ms);
+  }
+  .v3-reveal.is-play .v3-mark .v3-w {
+    animation-name: v3-word-in-muted;
+  }
+  @keyframes v3-mark-in {
+    to {
+      scale: 1 1;
+    }
+  }
+
+  /* Blocks marked data-v3-fade rise once when they enter the screen. */
+  @media (prefers-reduced-motion: no-preference) {
+    .v3-js [data-v3-fade] {
+      opacity: 0;
+      translate: 0 20px;
+      transition:
+        opacity 600ms var(--ease),
+        translate 800ms var(--ease-out);
+    }
+    .v3-js [data-v3-fade].is-in {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .v3-reveal .v3-w {
+      opacity: 1;
+      translate: 0 0;
+      animation: none;
+    }
+    .v3-reveal .v3-mark::before {
+      scale: 1 1;
+      animation: none;
+    }
+  }
+  @media print {
+    .v3-reveal .v3-w,
+    .v3-reveal .v3-mark::before,
+    .v3-js [data-v3-fade] {
+      scale: 1 1;
+      opacity: 1;
+      translate: 0 0;
+      animation: none;
+    }
+  }
+</style>

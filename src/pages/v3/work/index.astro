@@ -1,0 +1,249 @@
+---
+import {
+  links,
+  live,
+  showcase,
+  ventures,
+  work,
+} from '../../../versions/content';
+import Arrow from '../../../versions/v3/Arrow.astro';
+import { leadAndRest, shortDate } from '../../../versions/v3/format';
+import Layout from '../../../versions/v3/Layout.astro';
+
+interface LiveProject {
+  pushedAt: string;
+  release: { tag: string; date: string } | null;
+}
+const liveProjects = live.projects as Record<string, LiveProject | undefined>;
+
+/** "v0.4.2, 15 Dec", or the last update when there is no release yet. */
+function liveFact(repo?: string) {
+  const data = repo ? liveProjects[repo] : undefined;
+  if (!data) return undefined;
+  if (data.release)
+    return `${data.release.tag}, ${shortDate(data.release.date)}`;
+  return `Updated ${shortDate(data.pushedAt)}`;
+}
+
+const built = [
+  ...showcase.slice(0, 3).map((project) => ({
+    name: project.name,
+    line: project.line,
+    kind: project.kind as string,
+    fact: liveFact(project.repo),
+    href:
+      project.url ??
+      (project.repo ? `https://github.com/${project.repo}` : undefined),
+  })),
+  ...ventures.map((venture) => ({
+    name: venture.name,
+    line: venture.line,
+    kind: venture.role,
+    fact: venture.years,
+    href: venture.url,
+  })),
+];
+
+/* A non-breaking hyphen keeps "30-minute" on one line in the big headline. */
+const [callLead, callRest] = leadAndRest(work.call.replaceAll('-', '\u2011'));
+---
+
+<Layout
+  title={`Work with Ali Alfredji`}
+  description={work.line}
+  path="/v3/work/"
+  current="work"
+>
+  <section class="v3-top">
+    <div class="v3-wrap v3-split">
+      <h1 class="v3-hero v3-top__title">
+        <span class="muted">{work.title}.</span>{' '}{work.line}
+      </h1>
+      <div class="v3-right v3-top__text">
+        <p>{work.what}</p>
+        <p>{work.who}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="v3-section">
+    <div class="v3-wrap v3-split">
+      <h2 class="v3-h2 v3-sticky v3-built__head muted">Things I’ve built.</h2>
+      <ul class="v3-rows v3-built">
+        {
+          built.map((item) => (
+            <li>
+              <a
+                class="v3-item"
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <div class="v3-item__text">
+                  <h3 class="v3-title v3-item__name">{item.name}</h3>
+                  <p class="v3-item__line">{item.line}</p>
+                </div>
+                <p class="v3-meta v3-item__meta">
+                  <span>{item.kind}</span>
+                  {item.fact && <span>{item.fact}</span>}
+                </p>
+                <span class="v3-item__arrow">
+                  <Arrow kind="out" size={20} />
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="v3-section">
+    <div class="v3-wrap v3-split">
+      <h2 class="v3-h2 v3-h2--split">
+        <span class="muted">{callLead}</span>{' '}<span>{callRest}</span>
+      </h2>
+      <div class="v3-right v3-actions v3-call">
+        <a
+          class="v3-btn v3-btn--primary"
+          href={links.call}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Book a free 30-minute call
+          <Arrow />
+        </a>
+        <a class="v3-btn v3-btn--secondary" href={links.email}>Email me</a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  /* ---------- top ---------- */
+  .v3-top {
+    padding-block: var(--s-10) var(--s-16);
+  }
+  .v3-top__text {
+    display: grid;
+    gap: var(--s-4);
+    max-inline-size: 46ch;
+    margin-block-start: var(--s-8);
+    font: var(--t-lead);
+    text-wrap: pretty;
+  }
+  .v3-top__text p + p {
+    color: var(--fg-2);
+  }
+
+  /* ---------- things I've built ---------- */
+  .v3-built__head {
+    margin-block-end: var(--s-6);
+  }
+  .v3-item {
+    position: relative;
+    display: grid;
+    gap: var(--s-3);
+    padding-block: var(--s-6);
+    /* 12px of air inside the focus ring, without moving the text */
+    margin-inline: calc(var(--s-3) * -1);
+    padding-inline: var(--s-3) calc(var(--s-8) + var(--s-3));
+    border-radius: var(--r-md);
+  }
+  .v3-built li:first-child .v3-item {
+    padding-block-start: 0;
+  }
+  .v3-built li:last-child .v3-item {
+    padding-block-end: 0;
+  }
+  .v3-item__text {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .v3-item__name {
+    text-decoration: underline transparent;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.14em;
+    transition: text-decoration-color var(--t-fast) var(--ease);
+  }
+  .v3-item__line {
+    max-inline-size: 48ch;
+    color: var(--fg-2);
+    font: 400 16px/24px var(--font-sans);
+    text-wrap: pretty;
+  }
+  .v3-item__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-4);
+    font-size: 15px;
+  }
+  .v3-item__arrow {
+    position: absolute;
+    inset-block-start: calc(var(--s-6) + 5px);
+    inset-inline-end: var(--s-3);
+    display: grid;
+    color: var(--fg-3);
+    transition: color var(--t-fast) var(--ease);
+  }
+  .v3-built li:first-child .v3-item__arrow {
+    inset-block-start: 5px;
+  }
+
+  /* ---------- the call ---------- */
+  .v3-call {
+    margin-block-start: var(--s-8);
+  }
+
+  @media (hover: hover) {
+    .v3-item:hover .v3-item__name {
+      text-decoration-color: currentColor;
+    }
+    .v3-item:hover .v3-item__arrow {
+      color: var(--fg);
+    }
+    .v3-item:hover .v3-item__arrow :global(svg) {
+      translate: 2px -2px;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .v3-top {
+      padding-block: var(--s-24) var(--s-32);
+    }
+    .v3-top__title {
+      grid-column: 1 / -1;
+    }
+    .v3-top__text {
+      gap: var(--s-5);
+      margin-block-start: var(--s-12);
+    }
+    .v3-built__head {
+      margin-block-end: 0;
+    }
+    .v3-item {
+      grid-template-columns: minmax(0, 1fr) 240px;
+      gap: var(--s-8);
+      align-items: baseline;
+      padding-block: var(--s-10);
+      padding-inline-end: calc(var(--s-12) + var(--s-3));
+    }
+    .v3-item__line {
+      font: 400 18px/28px var(--font-sans);
+    }
+    .v3-item__meta {
+      display: grid;
+      gap: 0;
+      font-size: 16px;
+    }
+    .v3-item__arrow {
+      inset-block-start: calc(var(--s-10) + 9px);
+    }
+    .v3-built li:first-child .v3-item__arrow {
+      inset-block-start: 9px;
+    }
+    .v3-call {
+      margin-block-start: var(--s-10);
+    }
+  }
+</style>
