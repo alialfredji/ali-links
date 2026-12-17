@@ -1,0 +1,97 @@
+---
+/**
+ * One note in a list. A story (a project write-up) links to its project page.
+ * `split`: the date sits in the grey left column on desktop, like the years
+ * on the home page. `compact`: everything stays in one column.
+ */
+import { readingMinutes, type Note } from '../../lib/notes';
+import { withBase } from '../../lib/paths';
+import { fullDate, isoDate } from './format';
+
+interface Props {
+  note: Note;
+  layout?: 'split' | 'compact';
+  level?: 2 | 3;
+}
+
+const { note, layout = 'compact', level = 3 } = Astro.props;
+const Heading = level === 2 ? 'h2' : 'h3';
+const base = import.meta.env.BASE_URL;
+const href =
+  note.data.kind === 'story' && note.data.project
+    ? withBase(`/v3/projects/${note.data.project}/`, base)
+    : withBase(`/v3/notes/${note.id}/`, base);
+const minutes = readingMinutes(note);
+---
+
+<a
+  class:list={[
+    'v3-nrow',
+    `v3-nrow--${layout}`,
+    { 'v3-split': layout === 'split' },
+  ]}
+  href={href}
+>
+  <time class="v3-nrow__date" datetime={isoDate(note.data.date)}>
+    {fullDate(note.data.date)}
+  </time>
+  <div class="v3-nrow__text">
+    <Heading class="v3-nrow__title">
+      <span class="v3-hit">{note.data.title}</span>
+    </Heading>
+    {note.data.summary && <p class="v3-nrow__sum">{note.data.summary}</p>}
+    <p class="v3-facts-line">
+      <span>{minutes} min read</span>
+      {note.draft && <span class="v3-draft">Draft</span>}
+    </p>
+  </div>
+</a>
+
+<style>
+  .v3-nrow {
+    display: grid;
+    row-gap: var(--s-2);
+    padding-block: var(--s-6);
+    border-radius: var(--r-md);
+  }
+  .v3-nrow__date {
+    color: var(--fg-2);
+    font: 400 15px/20px var(--font-sans);
+  }
+  .v3-nrow__text {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .v3-nrow__title {
+    font: 600 24px/30px var(--font-sans);
+    letter-spacing: var(--track-head);
+    text-wrap: balance;
+  }
+  .v3-nrow__sum {
+    max-inline-size: 56ch;
+    color: var(--fg-2);
+    font: 400 17px/26px var(--font-sans);
+    text-wrap: pretty;
+  }
+  .v3-nrow .v3-facts-line {
+    margin-block-start: var(--s-1);
+  }
+
+  @media (min-width: 900px) {
+    .v3-nrow {
+      padding-block: var(--s-8);
+    }
+    .v3-nrow--split {
+      display: grid;
+    }
+    .v3-nrow--split .v3-nrow__date {
+      font: 400 16px/32px var(--font-sans);
+    }
+    .v3-nrow__title {
+      font: var(--t-title);
+    }
+    .v3-nrow__sum {
+      font: 400 18px/28px var(--font-sans);
+    }
+  }
+</style>

@@ -1,0 +1,426 @@
+---
+/**
+ * One project as a long read. The right column tells the story; on desktop
+ * the left column holds the live facts and the links and stays in view.
+ */
+import { render } from 'astro:content';
+import type { ShowcaseProject } from '../../../data/showcase';
+import { getStory, notesFor } from '../../../lib/notes';
+import { withBase } from '../../../lib/paths';
+import { projectPage } from '../../../versions/about';
+import Arrow from '../../../versions/v3/Arrow.astro';
+import { fullDate, isoDate } from '../../../versions/v3/format';
+import Layout from '../../../versions/v3/Layout.astro';
+import Facts from '../../../versions/v3/Facts.astro';
+import NoteRow from '../../../versions/v3/NoteRow.astro';
+import { factsFor, liveFor, showcase } from '../../../versions/v3/projects';
+
+export function getStaticPaths() {
+  return showcase.map((project, index) => ({
+    params: { slug: project.slug },
+    props: { project, next: showcase[(index + 1) % showcase.length] },
+  }));
+}
+
+interface Props {
+  project: ShowcaseProject;
+  next: ShowcaseProject;
+}
+
+const { project, next } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const story = await getStory(project.slug);
+const Story = story ? (await render(story)).Content : undefined;
+const notes = await notesFor(project.slug);
+const releases = liveFor(project)?.releases ?? [];
+const facts = factsFor(project);
+const hasMain = Boolean(
+  story || project.why || releases.length > 0 || notes.length > 0,
+);
+const repoUrl = project.repo ? `https://github.com/${project.repo}` : undefined;
+---
+
+<Layout
+  title={project.name}
+  description={project.line}
+  path={`/v3/projects/${project.slug}/`}
+>
+  <article>
+    <header class="v3-top">
+      <div class="v3-wrap v3-split">
+        <p class="v3-pkind">{project.kind}</p>
+        <div class="v3-phead">
+          <h1 class="v3-hero">{project.name}</h1>
+          <p class="v3-lead v3-pline">{project.line}</p>
+          {
+            (project.url || repoUrl || project.essay) && (
+              <div class="v3-actions">
+                {project.url && (
+                  <a
+                    class="v3-btn v3-btn--primary"
+                    href={project.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Open {project.name}
+                    <Arrow kind="out" />
+                  </a>
+                )}
+                {repoUrl && (
+                  <a
+                    class:list={[
+                      'v3-btn',
+                      project.url ? 'v3-btn--secondary' : 'v3-btn--primary',
+                    ]}
+                    href={repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    GitHub
+                    <Arrow kind="out" />
+                  </a>
+                )}
+                {project.essay && (
+                  <a
+                    class="v3-btn v3-btn--secondary"
+                    href={project.essay}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Read the essay
+                    <Arrow kind="out" />
+                  </a>
+                )}
+              </div>
+            )
+          }
+          {
+            project.install && (
+              <div class="v3-install">
+                <code class="v3-install__cmd">{project.install}</code>
+                <button
+                  class="v3-install__copy"
+                  type="button"
+                  data-v3-copy={project.install}
+                >
+                  Copy
+                </button>
+              </div>
+            )
+          }
+          {!hasMain && facts.length > 0 && <Facts facts={facts} inline />}
+        </div>
+      </div>
+    </header>
+
+    {
+      hasMain && (
+        <div class="v3-section v3-pbody">
+          <div class="v3-wrap v3-pgrid">
+            {facts.length > 0 && (
+              <aside class="v3-pside" aria-label="Facts">
+                <Facts facts={facts} />
+              </aside>
+            )}
+
+            <div class="v3-pmain">
+              {Story ? (
+                <section aria-labelledby="v3-story-title">
+                  <h2 class="v3-h2" id="v3-story-title">
+                    {projectPage.storyTitle}
+                    {story?.draft && <span class="v3-draft">Draft</span>}
+                  </h2>
+                  <div class="v3-prose v3-pstory">
+                    <Story />
+                  </div>
+                </section>
+              ) : (
+                project.why && (
+                  <section aria-labelledby="v3-story-title">
+                    <h2 class="v3-h2" id="v3-story-title">
+                      {projectPage.storyTitle}
+                    </h2>
+                    <p class="v3-pwhy">{project.why}</p>
+                  </section>
+                )
+              )}
+
+              {releases.length > 0 && (
+                <section class="v3-psub" aria-labelledby="v3-releases">
+                  <h2 class="v3-h2" id="v3-releases">
+                    {projectPage.logTitle}
+                  </h2>
+                  <ul class="v3-rows v3-rel">
+                    {releases.map((release) => (
+                      <li>
+                        <a
+                          class="v3-rel__row"
+                          href={release.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <span class="v3-rel__tag">
+                            <span class="v3-hit">{release.tag}</span>
+                          </span>
+                          <span class="v3-rel__name">{release.name}</span>
+                          <time
+                            class="v3-rel__date"
+                            datetime={isoDate(release.date)}
+                          >
+                            {fullDate(release.date)}
+                          </time>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {notes.length > 0 && (
+                <section class="v3-psub" aria-labelledby="v3-pnotes">
+                  <h2 class="v3-h2" id="v3-pnotes">
+                    {projectPage.notesTitle}
+                  </h2>
+                  <ul class="v3-rows v3-pnotes">
+                    {notes.map((note) => (
+                      <li>
+                        <NoteRow note={note} />
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+            </div>
+          </div>
+        </div>
+      )
+    }
+  </article>
+
+  <nav class="v3-section v3-pnext" aria-label="Next project">
+    <div class="v3-wrap">
+      <a
+        class="v3-pnext__link v3-split"
+        href={withBase(`/v3/projects/${next.slug}/`, base)}
+      >
+        <span class="v3-pnext__label">Next project</span>
+        <span class="v3-pnext__text">
+          <span class="v3-pnext__name"
+            ><span class="v3-hit">{next.name}</span>
+            <Arrow size={24} /></span
+          >
+          <span class="v3-pnext__line">{next.line}</span>
+        </span>
+      </a>
+    </div>
+  </nav>
+
+  <script>
+    document
+      .querySelectorAll<HTMLButtonElement>('[data-v3-copy]')
+      .forEach((button) => {
+        button.addEventListener('click', async () => {
+          const text = button.dataset.v3Copy ?? '';
+          try {
+            await navigator.clipboard.writeText(text);
+          } catch {
+            /* No clipboard access: select the command so it can be copied by hand. */
+            const code = button.previousElementSibling;
+            if (code) getSelection()?.selectAllChildren(code);
+            return;
+          }
+          button.textContent = 'Copied';
+          setTimeout(() => (button.textContent = 'Copy'), 2000);
+        });
+      });
+  </script>
+</Layout>
+
+<style>
+  /* ---------- top ---------- */
+  .v3-top {
+    padding-block: var(--s-10) var(--s-12);
+  }
+  .v3-pkind {
+    margin-block-end: var(--s-3);
+    color: var(--fg-2);
+    font: 400 16px/24px var(--font-sans);
+  }
+  .v3-phead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: var(--s-5);
+  }
+  .v3-pline {
+    max-inline-size: 36ch;
+    color: var(--fg);
+  }
+  .v3-phead .v3-actions {
+    margin-block-start: var(--s-3);
+  }
+  .v3-install {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    max-inline-size: 100%;
+    padding: var(--s-1) var(--s-1) var(--s-1) var(--s-4);
+    border-radius: var(--r-md);
+    background: var(--bg-subtle);
+    box-shadow: var(--shadow-border);
+  }
+  .v3-install__cmd {
+    min-inline-size: 0;
+    padding-block: var(--s-2);
+    font: 400 14px/20px var(--font-mono);
+    overflow-wrap: anywhere;
+  }
+  .v3-install__copy {
+    flex: none;
+    min-block-size: var(--tap);
+    padding-inline: var(--s-4);
+    border-radius: var(--r-sm);
+    background: var(--bg-hover);
+    font: var(--t-ui);
+    touch-action: manipulation;
+    transition:
+      background-color var(--t-fast) var(--ease),
+      scale var(--t-fast) var(--ease);
+  }
+  .v3-install__copy:active {
+    scale: 0.96;
+  }
+
+  /* ---------- body: facts and story ---------- */
+  .v3-pgrid {
+    display: grid;
+    gap: var(--s-12);
+  }
+  .v3-pmain {
+    display: grid;
+    gap: var(--s-16);
+    min-inline-size: 0;
+  }
+  .v3-pmain h2 {
+    font: 600 24px/30px var(--font-sans);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3);
+    margin-block-end: var(--s-6);
+  }
+  .v3-pwhy {
+    max-inline-size: 36ch;
+    font: var(--t-lead);
+    text-wrap: pretty;
+  }
+  .v3-rel {
+    max-inline-size: 720px;
+  }
+  .v3-rel__row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--s-1) var(--s-4);
+    align-items: baseline;
+    padding-block: var(--s-4);
+    border-radius: var(--r-sm);
+  }
+  .v3-rel__tag {
+    font: 600 17px/24px var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  .v3-rel__name {
+    color: var(--fg-2);
+    font: 400 16px/24px var(--font-sans);
+  }
+  .v3-rel__date {
+    grid-column: 2;
+    color: var(--fg-2);
+    font: 400 15px/20px var(--font-sans);
+  }
+  .v3-pnotes :global(.v3-nrow) {
+    padding-block: var(--s-5);
+  }
+
+  /* ---------- next project ---------- */
+  .v3-pnext {
+    padding-block: var(--s-12);
+  }
+  .v3-pnext__link {
+    display: grid;
+    row-gap: var(--s-2);
+    border-radius: var(--r-md);
+  }
+  .v3-pnext__label {
+    color: var(--fg-2);
+    font: 400 16px/24px var(--font-sans);
+  }
+  .v3-pnext__text {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .v3-pnext__name {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-3);
+    font: var(--t-display);
+    letter-spacing: var(--track-head);
+  }
+  .v3-pnext__line {
+    max-inline-size: 48ch;
+    color: var(--fg-2);
+    font: 400 17px/26px var(--font-sans);
+  }
+
+  @media (hover: hover) {
+    .v3-install__copy:hover {
+      background: var(--bg-active);
+    }
+    .v3-pnext__link:hover .v3-arrow {
+      translate: 3px 0;
+    }
+  }
+
+  @media (min-width: 600px) {
+    .v3-rel__row {
+      grid-template-columns: 120px minmax(0, 1fr) auto;
+    }
+    .v3-rel__date {
+      grid-column: 3;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .v3-top {
+      padding-block: var(--s-24) var(--s-16);
+    }
+    .v3-pkind {
+      margin-block-end: 0;
+      font: var(--t-display);
+      letter-spacing: var(--track-head);
+    }
+    .v3-phead {
+      gap: var(--s-6);
+    }
+    .v3-pgrid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      column-gap: var(--s-12);
+    }
+    .v3-pside {
+      position: sticky;
+      inset-block-start: var(--s-8);
+      align-self: start;
+    }
+    .v3-pmain {
+      grid-column: 2;
+      gap: var(--s-24);
+    }
+    .v3-pmain h2 {
+      font: var(--t-title);
+      margin-block-end: var(--s-8);
+    }
+    .v3-pnext {
+      padding-block: var(--s-16);
+    }
+  }
+</style>
