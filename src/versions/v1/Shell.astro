@@ -12,11 +12,12 @@ import ThemeToggle from '../../components/ThemeToggle.astro';
 import { profile } from '../../config/profile';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { withBase } from '../../lib/paths';
-import { person } from '../content';
+import { person, shop, workWithMe } from '../content';
 import ProtoBar from '../ProtoBar.astro';
 import { paths } from './format';
 
-type Page = 'home' | 'about' | 'projects' | 'notes' | 'uses';
+type Page =
+  'home' | 'about' | 'projects' | 'notes' | 'uses' | 'work-with-me' | 'shop';
 
 interface Props {
   title: string;
@@ -44,6 +45,12 @@ const pages: { id: Page; label: string; href: string }[] = [
   { id: 'projects', label: 'Projects', href: paths.projects },
   { id: 'notes', label: 'Notes', href: paths.notes },
   { id: 'uses', label: 'Uses', href: paths.uses },
+];
+
+/** Quieter pages, linked from the footer so the top row stays one line. */
+const morePages: { id: Page; label: string; href: string }[] = [
+  { id: 'work-with-me', label: workWithMe.title, href: paths.workWithMe },
+  { id: 'shop', label: shop.title, href: paths.shop },
 ];
 ---
 
@@ -114,6 +121,20 @@ const pages: { id: Page; label: string; href: string }[] = [
     </main>
 
     <footer class="v1-foot">
+      <ul class="v1-foot__links">
+        {
+          morePages.map((page) => (
+            <li>
+              <a
+                href={withBase(page.href, base)}
+                aria-current={page.id === current ? 'page' : undefined}
+              >
+                {page.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
       <p>© {year} {person.name}</p>
     </footer>
   </div>
@@ -242,9 +263,35 @@ const pages: { id: Page; label: string; href: string }[] = [
   }
 
   .v1-foot {
+    display: grid;
+    gap: var(--s-2);
     margin-block-start: var(--s-6);
+    padding-block-start: var(--s-3);
+    border-block-start: 1px solid var(--border);
     color: var(--fg-3);
     font: var(--t-small);
+  }
+  /* the same quiet links as the top row, one step smaller */
+  .v1-foot__links {
+    display: flex;
+    flex-wrap: wrap;
+    margin-inline-start: -10px;
+  }
+  .v1-foot__links a {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--tap);
+    padding-inline: 10px;
+    border-radius: var(--r-sm);
+    color: var(--fg-2);
+    font: var(--t-ui);
+    transition: color var(--t-fast) var(--ease);
+  }
+  .v1-foot__links a[aria-current='page'] {
+    color: var(--fg);
+  }
+  .v1-foot__links a:active {
+    opacity: 0.6;
   }
 
   a.v1-id:active {
@@ -252,7 +299,8 @@ const pages: { id: Page; label: string; href: string }[] = [
   }
 
   @media (hover: hover) {
-    .v1-nav a:hover {
+    .v1-nav a:hover,
+    .v1-foot__links a:hover {
       color: var(--fg);
     }
     a.v1-id:hover .v1-id__name {

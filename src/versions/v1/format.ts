@@ -88,8 +88,11 @@ export const paths = {
   projects: '/v1/projects/',
   notes: '/v1/notes/',
   uses: '/v1/uses/',
+  workWithMe: '/v1/work-with-me/',
+  shop: '/v1/shop/',
   project: (slug: string) => `/v1/projects/${slug}/`,
   note: (id: string) => `/v1/notes/${id}/`,
+  shopItem: (slug: string) => `/v1/shop/${slug}/`,
 };
 
 /**
