@@ -22,12 +22,21 @@ export interface SocialLink {
   icon: { path: string };
 }
 
-export interface PrimaryLink {
-  id: string;
-  label: string;
-  href?: string;
-  /** Renders an inline panel below the row instead of navigating away. */
-  expands?: 'newsletter';
+export type PrimaryLink =
+  | { id: string; label: string; href: string }
+  | {
+      id: string;
+      label: string;
+      /** Small second line under the label. */
+      note?: string;
+      /** Renders an inline panel below the button instead of navigating away. */
+      expands: 'newsletter';
+    };
+
+export interface WorkWithMe {
+  intro: string;
+  callToAction: string;
+  button: { label: string; href: string };
 }
 
 export interface Newsletter {
@@ -40,7 +49,9 @@ export interface Newsletter {
    * JSON, so an in-page subscribe is not possible from another origin.
    */
   subscribeUrl: string;
+  name: string;
   pitch: string;
+  cadence: string;
 }
 
 export interface Company {
@@ -50,7 +61,10 @@ export interface Company {
 
 export interface Profile {
   name: string;
+  /** Shown big, after the name. No closing period; the page adds it. */
   headline: string;
+  /** The line under the headline. */
+  lead: string;
   email: string;
   /** The studio Ali runs. Shown as a link and used in JSON-LD (`worksFor`). */
   company: Company;
@@ -60,6 +74,7 @@ export interface Profile {
   socials: readonly SocialLink[];
   links: readonly PrimaryLink[];
   newsletter: Newsletter;
+  workWithMe: WorkWithMe;
 }
 
 const email = 'alfredjiali@gmail.com';
@@ -70,12 +85,15 @@ const linkedinIcon = {
 
 export const profile: Profile = {
   name: 'Ali Alfredji',
-  headline: `Tech Entrepreneur & Software Engineer`,
+  headline: 'Software engineer and founder',
+  lead: 'I build with AI every day. I write about what works in Modern Builder, and I run ZAYL Tech, a small studio that builds the systems a business runs on.',
   email: email,
   company,
-  // bio: [
-  //   '10+ years building scalable products and systems across startups and enterprises. I help businesses operate better with AI, and apply the same practices to products, workflows, and internal systems.',
-  // ],
+  bio: [
+    "I've built software for more than 10 years, in startups and in large companies.",
+    'In 2015 I started a business with my brother without knowing how to code, so I learned to build it myself.',
+    'Today I build most things together with AI, and I write down what I learn.',
+  ],
   image: {
     src: profilePic,
     alt: 'Ali Alfredji, black and white portrait',
@@ -131,7 +149,8 @@ export const profile: Profile = {
   links: [
     {
       id: 'newsletter',
-      label: 'Join my community',
+      label: 'Subscribe to Modern Builder',
+      note: 'A new essay every second Sunday',
       expands: 'newsletter',
     },
     {
@@ -144,24 +163,20 @@ export const profile: Profile = {
       label: 'Email me',
       href: `mailto:${email}`,
     },
-    // {
-    //   id: 'book-call',
-    //   label: 'Book a 15-min call',
-    //   href: 'https://cal.com/alialfredji/15min',
-    // },
-    {
-      id: 'portfolio',
-      label: 'Portfolio',
-    },
-    {
-      id: 'about',
-      label: 'About me',
-    },
   ],
   newsletter: {
     publicationUrl: 'https://alialf.substack.com',
     subscribeUrl: 'https://alialf.substack.com/subscribe',
+    name: 'Modern Builder',
     pitch:
-      'Practical field notes on building software, products, and workflows with AI. Future proof yourself to be relevant.',
+      'How I build software and products with AI, what works and what breaks.',
+    cadence: 'A new essay every second Sunday.',
+  },
+  workWithMe: {
+    intro:
+      'At ZAYL Tech we build the systems small businesses run on: web shops, internal tools, and the links between them. If your team types the same things into three places every week, we can take that work off them.',
+    callToAction:
+      'Start with a free 30-minute call. Bring one task that eats your week.',
+    button: { label: 'Book a call', href: 'https://cal.com/zayltech/30min' },
   },
 };

@@ -40,6 +40,11 @@ home-screen shortcuts. Keep these public URLs stable for crawler caching.
 
 Provide a 1200×630 raster image and set `socialImage` in `src/config/site.ts`. The image must remain legible when cropped and should not rely on text smaller than typical mobile preview sizes.
 
+The current card is `public/og-image.png`, built by
+`node scripts/generate-social-image.mjs` from the original portrait and the hero
+copy. Rerun it whenever the name, headline or subline in
+`src/config/profile.ts` changes.
+
 ## Launch checks
 
 - No informative image has empty or duplicated alt text.
