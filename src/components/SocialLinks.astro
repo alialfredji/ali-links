@@ -9,31 +9,23 @@ interface Props {
 const { items, label = 'Social profiles' } = Astro.props;
 ---
 
-<div class="social-links-wrap">
-  <nav class="social-links" aria-label={label}>
-    <ul>
-      {
-        items.map((item, index) => (
-          <li>
-            <a
-              class="social-link"
-              href={item.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={item.label}
-              title={item.label}
-              data-label={item.label}
-              data-social={item.id}
-              data-index={String(index + 1).padStart(2, '0')}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d={item.icon.path} />
-              </svg>
-              {/* <span class="social-link__name">{item.label}</span> */}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </nav>
-</div>
+<ul class="socials" aria-label={label}>
+  {
+    items.map((item) => (
+      <li>
+        <a
+          class="social"
+          href={item.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-social={item.id}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d={item.icon.path} />
+          </svg>
+          <span>{item.label}</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>

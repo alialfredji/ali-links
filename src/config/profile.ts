@@ -8,7 +8,7 @@ import {
 } from 'simple-icons';
 
 // import modernBuilderBanner from '../assets/modern-builder-banner-short.png';
-import profilePic from '../assets/profile-pic-square.webp';
+import profilePic from '../assets/profile-portrait.png';
 
 export interface ProfileImage {
   src: ImageMetadata;
@@ -78,7 +78,7 @@ export const profile: Profile = {
   // ],
   image: {
     src: profilePic,
-    alt: 'Ali Alfredji portrait photo',
+    alt: 'Ali Alfredji, black and white portrait',
   },
   // banner: {
   //   src: modernBuilderBanner,
@@ -133,11 +133,6 @@ export const profile: Profile = {
       id: 'newsletter',
       label: 'Join my community',
       expands: 'newsletter',
-    },
-    {
-      id: 'notes',
-      label: 'Notes and writing',
-      href: 'https://substack.com/@alialfredji',
     },
     {
       id: 'studio',

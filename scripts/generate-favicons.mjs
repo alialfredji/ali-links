@@ -3,12 +3,10 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 // Use the original PNG, avoiding another lossy encode of the site's WebP.
-// Keep the whole face and hair while removing space around the shoulders.
+// Keep the whole face and hair, trimming the shoulders so it reads at 16px.
 const portrait = sharp(
-  fileURLToPath(
-    new URL('../src/assets/profile-pic-square.png', import.meta.url),
-  ),
-).extract({ left: 177, top: 70, width: 900, height: 900 });
+  fileURLToPath(new URL('../src/assets/profile-portrait.png', import.meta.url)),
+).extract({ left: 162, top: 50, width: 700, height: 700 });
 
 async function png(size) {
   return portrait
