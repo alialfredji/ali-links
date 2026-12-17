@@ -1,0 +1,261 @@
+---
+import { Picture } from 'astro:assets';
+import { profile } from '../../../config/profile';
+import { about } from '../../../versions/about';
+import Layout from '../../../versions/v2/Layout.astro';
+import type { Tone } from '../../../versions/v2/lib';
+
+const tones: Tone[] = ['sand', 'sage', 'sky', 'blush', 'lilac'];
+const [first, ...rest] = about.intro;
+---
+
+<Layout
+  title={`${about.headline.muted} ${about.headline.rest}`}
+  description={about.headline.rest}
+  path="/v2/about/"
+  current="about"
+>
+  <section class="v2-wrap v2-me">
+    <h1 class="v2-h1">
+      <span class="muted">{about.headline.muted}</span>{' '}
+      {about.headline.rest}
+    </h1>
+    <div class="v2-me__grid">
+      <div class="v2-me__side">
+        <div class="v2-me__face">
+          <Picture
+            src={profile.image.src}
+            alt={profile.image.alt}
+            widths={[200, 320, 480]}
+            sizes="(min-width: 1000px) 240px, 160px"
+            formats={['avif', 'webp']}
+            loading="eager"
+          />
+        </div>
+        {
+          about.facts.length > 0 && (
+            <dl class="v2-me__facts">
+              {about.facts.map((fact) => (
+                <div>
+                  <dt>{fact.label}</dt>
+                  <dd>{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )
+        }
+      </div>
+      <div class="v2-me__intro">
+        {first && <p class="v2-me__first">{first}</p>}
+        {rest.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+    </div>
+  </section>
+
+  {
+    about.chapters.length > 0 && (
+      <section class="v2-wrap v2-chapters">
+        <ol class="v2-chapters__wall">
+          {about.chapters.map((chapter, index) => (
+            <li class:list={['v2-ch', `v2-ch--${tones[index % tones.length]}`]}>
+              <p class="v2-ch__period">{chapter.period}</p>
+              <h2 class="v2-ch__title">{chapter.title}</h2>
+              <div class="v2-ch__body">
+                {chapter.body.map((paragraph) => (
+                  <p>{paragraph}</p>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )
+  }
+
+  <section class="v2-section">
+    <div class="v2-wrap v2-split">
+      <h2 class="v2-h2 v2-today">
+        <i aria-hidden="true"></i>
+        {about.today.title}
+      </h2>
+      <div class="v2-today__body">
+        {about.today.body.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .v2-me {
+    display: grid;
+    gap: var(--s-10);
+    padding-block: var(--s-8) clamp(64px, 8vw, 112px);
+  }
+  .v2-me h1 {
+    max-inline-size: 15em;
+  }
+  .v2-me__grid {
+    display: grid;
+    gap: var(--s-8);
+  }
+  .v2-me__side {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--s-5) var(--s-8);
+  }
+
+  /* a modest portrait on a soft tile, like a project */
+  .v2-me__face {
+    inline-size: 160px;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--r-xl);
+    background: var(--case-sand);
+  }
+  .v2-me__face :global(img) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .v2-me__facts {
+    display: grid;
+    gap: var(--s-3);
+    margin: 0;
+  }
+  .v2-me__facts dt {
+    color: var(--fg-2);
+    font: var(--t-small);
+  }
+  .v2-me__facts dd {
+    margin: 0;
+    font: 500 16px/22px var(--font-sans);
+  }
+
+  .v2-me__intro {
+    display: grid;
+    align-content: start;
+    gap: var(--s-5);
+    max-inline-size: 60ch;
+    font: 400 18px/28px var(--font-sans);
+    text-wrap: pretty;
+  }
+  .v2-me__first {
+    font: var(--t-lead);
+  }
+
+  /* the story: one soft tile per chapter, a wall you read left to right */
+  .v2-chapters {
+    padding-block-end: clamp(64px, 8vw, 112px);
+  }
+  .v2-chapters__wall {
+    display: grid;
+    gap: var(--s-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .v2-ch {
+    --v2-tone: var(--case-sand);
+    --v2-soft-ink: color-mix(in srgb, var(--fg) 72%, var(--v2-tone));
+    display: grid;
+    align-content: start;
+    gap: var(--s-3);
+    padding: var(--s-6) var(--s-5);
+    border-radius: var(--r-xl);
+    background: var(--v2-tone);
+  }
+  .v2-ch--sage {
+    --v2-tone: var(--case-sage);
+  }
+  .v2-ch--sky {
+    --v2-tone: var(--case-sky);
+  }
+  .v2-ch--blush {
+    --v2-tone: var(--case-blush);
+  }
+  .v2-ch--lilac {
+    --v2-tone: var(--case-lilac);
+  }
+  .v2-ch__period {
+    color: var(--v2-soft-ink);
+    font: var(--t-display);
+    font-variant-numeric: tabular-nums;
+  }
+  .v2-ch__title {
+    margin-block-start: var(--s-4);
+    font: var(--t-h1);
+    text-wrap: balance;
+  }
+  .v2-ch__body {
+    display: grid;
+    gap: var(--s-3);
+    max-inline-size: 52ch;
+    font: 400 17px/26px var(--font-sans);
+    text-wrap: pretty;
+  }
+
+  /* "now" gets the one yellow mark */
+  .v2-today {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-4);
+  }
+  .v2-today i {
+    flex: none;
+    inline-size: 0.42em;
+    block-size: 0.42em;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 1.5px var(--fg);
+    translate: 0 -0.08em;
+  }
+  .v2-today__body {
+    display: grid;
+    gap: var(--s-5);
+    max-inline-size: 60ch;
+    font: 400 18px/28px var(--font-sans);
+    text-wrap: pretty;
+  }
+  .v2-today__body p:first-child {
+    font: var(--t-lead);
+  }
+
+  @media (min-width: 700px) {
+    .v2-chapters__wall {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-5);
+    }
+    .v2-ch {
+      padding: var(--s-8);
+    }
+    .v2-me__face {
+      inline-size: 200px;
+    }
+  }
+  @media (min-width: 1000px) {
+    .v2-me {
+      padding-block-start: var(--s-16);
+      gap: var(--s-16);
+    }
+    .v2-me__grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--s-12);
+    }
+    .v2-me__side {
+      flex-direction: column;
+      align-items: start;
+    }
+    .v2-me__face {
+      inline-size: 240px;
+    }
+    .v2-chapters__wall {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    /* the first chapter is where it starts: give it two columns */
+    .v2-ch:first-child:not(:only-child) {
+      grid-column: span 2;
+    }
+  }
+</style>

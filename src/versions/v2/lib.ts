@@ -1,14 +1,30 @@
-/** Small helpers for the Workshop version: dates, live facts, links. */
+/** Small helpers for the Workshop version: dates, live facts, links, the feed. */
+import { withBase } from '../../lib/paths';
+import type { Note } from '../../lib/notes';
 import { live, log, showcase } from '../content';
 
 export type Project = (typeof showcase)[number];
-export type LogEntry = (typeof log)[number];
+export type Tone = Project['tone'];
+export type Section = 'projects' | 'notes' | 'log' | 'about';
 
-interface LiveProject {
+export interface Release {
+  tag: string;
+  name: string;
+  date: string;
+  url: string;
+}
+
+export interface LiveProject {
+  language: string | null;
+  createdAt: string;
   pushedAt: string;
   stars: number;
   release: { tag: string; date: string } | null;
+  releases?: Release[];
 }
+
+const base = import.meta.env.BASE_URL;
+export const href = (path: string) => withBase(path, base);
 
 // UTC, so a release date reads the same as its line in the log
 const TZ = 'UTC';
@@ -30,12 +46,18 @@ const month = new Intl.DateTimeFormat('en-GB', {
 });
 const relative = new Intl.RelativeTimeFormat('en-GB', { numeric: 'always' });
 
+type DateLike = string | Date;
+const toDate = (value: DateLike) => new Date(value);
+
 /** "16 Dec" */
-export const shortDate = (iso: string) => short.format(new Date(iso));
+export const shortDate = (value: DateLike) => short.format(toDate(value));
 /** "16 Dec 2026" */
-export const longDate = (iso: string) => long.format(new Date(iso));
+export const longDate = (value: DateLike) => long.format(toDate(value));
 /** "December 2026" */
-export const monthName = (iso: string) => month.format(new Date(iso));
+export const monthName = (value: DateLike) => month.format(toDate(value));
+/** "2026-12-16", for datetime attributes and sorting by day. */
+export const isoDay = (value: DateLike) =>
+  toDate(value).toISOString().slice(0, 10);
 
 /** "2 days ago", measured against the last data sync (build time). */
 export function ago(iso: string) {
@@ -66,6 +88,163 @@ export function liveChip(project: Project): string | undefined {
 export const repoUrl = (project: Project) =>
   project.repo ? `https://github.com/${project.repo}` : undefined;
 
-/** Where a tile goes when it has no page of its own. */
-export const outUrl = (project: Project) =>
-  project.url ?? repoUrl(project) ?? 'https://github.com/alialfredji';
+export const projectHref = (project: Project) =>
+  href(`/v2/projects/${project.slug}/`);
+
+export const projectBySlug = (slug?: string) =>
+  slug ? showcase.find((item) => item.slug === slug) : undefined;
+
+/** The next few projects after this one, wrapping round. */
+export function moreProjects(project: Project, count = 3) {
+  const at = showcase.findIndex((item) => item.slug === project.slug);
+  return Array.from(
+    { length: Math.min(count, showcase.length - 1) },
+    (_, i) => showcase[(at + 1 + i) % showcase.length]!,
+  );
+}
+
+/* ---------- notes ---------- */
+
+// a note without a project takes the colour of its first topic
+const topicTone: Record<string, Tone> = {
+  Building: 'sand',
+  Tools: 'sky',
+  Business: 'sage',
+  Writing: 'lilac',
+  Life: 'blush',
+};
+
+export function noteTone(note: Note): Tone {
+  const project = projectBySlug(note.data.project);
+  if (project) return project.tone;
+  return topicTone[note.data.topics[0] ?? ''] ?? 'sand';
+}
+
+export const noteHref = (note: Note) => href(`/v2/notes/${note.id}/`);
+
+/* ---------- the log: everything, by date ---------- */
+
+export type FeedKind = 'shipped' | 'release' | 'note' | 'essay' | 'learned';
+
+export interface FeedItem {
+  key: string;
+  day: string;
+  kind: FeedKind;
+  text: string;
+  href?: string | undefined;
+  external: boolean;
+  draft?: boolean;
+}
+
+/** Singular labels on a row. */
+export const kindLabel: Record<FeedKind, string> = {
+  shipped: 'Shipped',
+  release: 'Release',
+  note: 'Note',
+  essay: 'Essay',
+  learned: 'Learned',
+};
+
+/** The filter, in the order it shows. */
+export const feedFilters: { kind: FeedKind | 'all'; label: string }[] = [
+  { kind: 'all', label: 'All' },
+  { kind: 'shipped', label: 'Shipped' },
+  { kind: 'release', label: 'Releases' },
+  { kind: 'note', label: 'Notes' },
+  { kind: 'essay', label: 'Essays' },
+  { kind: 'learned', label: 'Learned' },
+];
+
+const repoOf = (url?: string) =>
+  url?.match(/github\.com\/([^/]+\/[^/]+)/)?.[1]?.toLowerCase();
+
+/**
+ * Log lines, notes, essays and releases in one list, newest first.
+ * A hand-written log line wins over the data it describes: an essay already
+ * in the log is skipped, and so are a project's releases on a day the log
+ * already mentions that project.
+ */
+export function buildFeed(notes: Note[]): FeedItem[] {
+  const items: FeedItem[] = [];
+  const loggedUrls = new Set<string>();
+  const loggedRepoDays = new Set<string>();
+
+  log.forEach((entry, i) => {
+    const link = 'href' in entry ? entry.href : undefined;
+    if (link) loggedUrls.add(link);
+    const repo = repoOf(link);
+    if (repo) loggedRepoDays.add(`${repo} ${entry.date}`);
+    for (const project of showcase)
+      if (link && project.url === link && project.repo)
+        loggedRepoDays.add(`${project.repo.toLowerCase()} ${entry.date}`);
+    items.push({
+      key: `log-${i}`,
+      day: entry.date,
+      kind:
+        entry.kind === 'Wrote'
+          ? 'essay'
+          : entry.kind === 'Learned'
+            ? 'learned'
+            : 'shipped',
+      text: entry.text,
+      href: link,
+      external: true,
+    });
+  });
+
+  for (const note of notes)
+    items.push({
+      key: `note-${note.id}`,
+      day: isoDay(note.data.date),
+      kind: 'note',
+      text: note.data.title,
+      href: noteHref(note),
+      external: false,
+      draft: note.draft,
+    });
+
+  live.writing.forEach((essay, i) => {
+    if (loggedUrls.has(essay.url)) return;
+    items.push({
+      key: `essay-${i}`,
+      day: isoDay(essay.date),
+      kind: 'essay',
+      text: essay.title,
+      href: essay.url,
+      external: true,
+    });
+  });
+
+  for (const project of showcase) {
+    for (const release of liveFor(project)?.releases ?? []) {
+      const day = isoDay(release.date);
+      if (loggedRepoDays.has(`${project.repo?.toLowerCase()} ${day}`)) continue;
+      items.push({
+        key: `release-${project.slug}-${release.tag}`,
+        day,
+        kind: 'release',
+        text: `${project.name} ${release.tag}`,
+        href: projectHref(project),
+        external: false,
+      });
+    }
+  }
+
+  // newest day first; within a day keep the order above (log lines lead)
+  return items
+    .map((item, i) => ({ item, i }))
+    .sort((a, b) => b.item.day.localeCompare(a.item.day) || a.i - b.i)
+    .map(({ item }) => item);
+}
+
+/** Group feed items by month, keeping order. */
+export function byMonth<T>(items: T[], dayOf: (item: T) => string) {
+  const months: { name: string; items: T[] }[] = [];
+  for (const item of items) {
+    const name = monthName(dayOf(item));
+    const last = months.at(-1);
+    if (last && last.name === name) last.items.push(item);
+    else months.push({ name, items: [item] });
+  }
+  return months;
+}

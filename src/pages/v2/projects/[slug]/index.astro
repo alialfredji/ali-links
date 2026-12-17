@@ -1,0 +1,546 @@
+---
+import { render } from 'astro:content';
+import { getStory, notesFor } from '../../../../lib/notes';
+import { projectPage } from '../../../../versions/about';
+import { showcase } from '../../../../versions/content';
+import Icon from '../../../../versions/v2/Icon.astro';
+import Layout from '../../../../versions/v2/Layout.astro';
+import NoteCard from '../../../../versions/v2/NoteCard.astro';
+import Prose from '../../../../versions/v2/Prose.astro';
+import Tile from '../../../../versions/v2/Tile.astro';
+import Visual from '../../../../versions/v2/Visual.astro';
+import {
+  ago,
+  href,
+  isoDay,
+  liveFor,
+  longDate,
+  moreProjects,
+  repoUrl,
+  type Project,
+} from '../../../../versions/v2/lib';
+
+export function getStaticPaths() {
+  return showcase.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const facts = liveFor(project);
+const releases = facts?.releases ?? [];
+const story = await getStory(project.slug);
+const Story = story ? (await render(story)).Content : undefined;
+const notes = await notesFor(project.slug);
+const more = moreProjects(project);
+const projectsHref = href('/v2/#projects');
+const repo = repoUrl(project);
+---
+
+<Layout
+  title={`${project.name}. ${project.line}`}
+  description={project.line}
+  path={`/v2/projects/${project.slug}/`}
+  current="projects"
+>
+  <div class="v2-wrap">
+    <a class="v2-more v2-back" href={projectsHref}>
+      <Icon name="left" size={16} />
+      Projects
+    </a>
+
+    <header
+      class:list={['v2-stage', `v2-stage--${project.tone}`]}
+      data-v2-ripple-host
+    >
+      <div class="v2-stage__visual">
+        <Visual slug={project.slug} uid={`stage-${project.slug}`} />
+      </div>
+      <div class="v2-stage__text">
+        <div class="v2-stage__lead">
+          <h1 class="v2-h2">
+            <span class="v2-stage__soft">{project.name}.</span>{' '}
+            {project.line}
+          </h1>
+          <div class="v2-stage__actions">
+            {
+              project.url && (
+                <a
+                  class="v2-btn v2-btn--primary"
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Visit site
+                  <Icon name="out" size={16} />
+                </a>
+              )
+            }
+            {
+              repo && (
+                <a
+                  class:list={[
+                    'v2-btn',
+                    !project.url && !project.install && 'v2-btn--primary',
+                  ]}
+                  href={repo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  GitHub
+                  <Icon name="out" size={16} />
+                </a>
+              )
+            }
+            {
+              project.essay && (
+                <a
+                  class="v2-btn"
+                  href={project.essay}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Essay
+                  <Icon name="out" size={16} />
+                </a>
+              )
+            }
+          </div>
+          {
+            project.install && (
+              <div class="v2-install">
+                <code>{project.install}</code>
+                <button
+                  type="button"
+                  class="v2-install__copy"
+                  data-v2-copy={project.install}
+                >
+                  <span data-v2-copy-label aria-live="polite">
+                    Copy
+                  </span>
+                  <span class="visually-hidden">install command</span>
+                </button>
+              </div>
+            )
+          }
+        </div>
+        <dl class="v2-facts">
+          <div>
+            <dt>Type</dt>
+            <dd>{project.kind}</dd>
+          </div>
+          {
+            facts && (
+              <Fragment>
+                {facts.release && (
+                  <div>
+                    <dt>Version</dt>
+                    <dd>{facts.release.tag}</dd>
+                  </div>
+                )}
+                {facts.release && (
+                  <div>
+                    <dt>Released</dt>
+                    <dd>{longDate(facts.release.date)}</dd>
+                  </div>
+                )}
+                <div>
+                  <dt>Started</dt>
+                  <dd>{longDate(facts.createdAt)}</dd>
+                </div>
+                <div>
+                  <dt>Last update</dt>
+                  <dd>{ago(facts.pushedAt)}</dd>
+                </div>
+                {facts.language && (
+                  <div>
+                    <dt>Language</dt>
+                    <dd>{facts.language}</dd>
+                  </div>
+                )}
+                {facts.stars > 0 && (
+                  <div>
+                    <dt>Stars</dt>
+                    <dd>{facts.stars}</dd>
+                  </div>
+                )}
+              </Fragment>
+            )
+          }
+        </dl>
+      </div>
+    </header>
+  </div>
+
+  {
+    (Story || project.why) && (
+      <section class="v2-section v2-story">
+        <div class="v2-wrap v2-split">
+          <h2 class="v2-h2">{projectPage.storyTitle}</h2>
+          {Story ? (
+            <Prose>
+              <Story />
+            </Prose>
+          ) : (
+            <p class="v2-why">{project.why}</p>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    releases.length > 0 && (
+      <section class="v2-section">
+        <div class="v2-wrap v2-split">
+          <h2 class="v2-h2">{projectPage.logTitle}</h2>
+          <ol class="v2-rail">
+            {releases.map((release, index) => (
+              <li class:list={[index === 0 && 'v2-rail__latest']}>
+                <i aria-hidden="true" />
+                <a href={release.url} target="_blank" rel="noopener noreferrer">
+                  <span class="v2-rail__tag">
+                    <span class="v2-uline">{release.tag}</span>
+                    <Icon name="out" size={16} />
+                  </span>
+                  {isoDay(release.date) !==
+                    isoDay(releases[index - 1]?.date ?? '1970-01-01') && (
+                    <time datetime={isoDay(release.date)}>
+                      {longDate(release.date)}
+                    </time>
+                  )}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    notes.length > 0 && (
+      <section class="v2-section">
+        <div class="v2-wrap v2-split">
+          <h2 class="v2-h2">{projectPage.notesTitle}</h2>
+          <ul class="v2-notes">
+            {notes.map((note) => (
+              <li>
+                <NoteCard {note} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="v2-section">
+    <div class="v2-wrap">
+      <div class="v2-more-head">
+        <h2 class="v2-h2">More projects</h2>
+        <a class="v2-more" href={projectsHref}>
+          All projects
+          <Icon name="right" size={16} />
+        </a>
+      </div>
+      <div class="v2-more-grid">
+        {
+          more.map((item) => (
+            <Tile project={item} size="small" uid={`more-${item.slug}`} />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  document
+    .querySelectorAll<HTMLButtonElement>('[data-v2-copy]')
+    .forEach((button) => {
+      const label = button.querySelector<HTMLElement>('[data-v2-copy-label]');
+      let timer = 0;
+      button.addEventListener('click', async () => {
+        const text = button.dataset.v2Copy ?? '';
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          return;
+        }
+        if (!label) return;
+        label.textContent = 'Copied';
+        button.classList.add('is-done');
+        clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          label.textContent = 'Copy';
+          button.classList.remove('is-done');
+        }, 1800);
+      });
+    });
+</script>
+
+<style>
+  .v2-back {
+    margin-block: var(--s-2) var(--s-3);
+  }
+
+  /* the header is one big tile on the project's colour, its drawing on top */
+  .v2-stage {
+    --v2-tone: var(--case-sand);
+    --v2-soft-ink: color-mix(in srgb, var(--fg) 74%, var(--v2-tone));
+    --v2-stroke: 1.75px;
+    overflow: hidden;
+    border-radius: var(--r-xl);
+    background: var(--v2-tone);
+    margin-block-end: clamp(64px, 8vw, 112px);
+  }
+  .v2-stage--sage {
+    --v2-tone: var(--case-sage);
+  }
+  .v2-stage--sky {
+    --v2-tone: var(--case-sky);
+  }
+  .v2-stage--blush {
+    --v2-tone: var(--case-blush);
+  }
+  .v2-stage--lilac {
+    --v2-tone: var(--case-lilac);
+  }
+  .v2-stage__visual {
+    position: relative;
+    block-size: clamp(220px, 34vw, 440px);
+  }
+  .v2-stage__text {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-8);
+    padding: 0 var(--s-5) var(--s-6);
+  }
+  .v2-stage h1 {
+    text-wrap: pretty;
+  }
+  .v2-stage__soft {
+    color: color-mix(in srgb, var(--fg) 58%, var(--v2-tone));
+  }
+  .v2-stage__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin-block-start: var(--s-6);
+  }
+  .v2-stage .v2-btn:not(.v2-btn--primary) {
+    background: color-mix(in srgb, var(--bg-subtle) 62%, var(--v2-tone));
+  }
+
+  /* install command with a copy button, sitting on the tile */
+  .v2-install {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    max-inline-size: 100%;
+    margin-block-start: var(--s-3);
+    padding: 4px 4px 4px var(--s-4);
+    border-radius: var(--r-lg);
+    background: color-mix(in srgb, var(--bg-subtle) 62%, var(--v2-tone));
+  }
+  .v2-install code {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-x: auto;
+    font: 14px/20px var(--font-mono);
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  .v2-install__copy {
+    flex: none;
+    min-inline-size: 72px;
+    min-block-size: 44px;
+    padding-inline: var(--s-4);
+    border-radius: var(--r-md);
+    background: var(--fg);
+    color: var(--fg-inverse);
+    font: var(--t-ui);
+    transition:
+      background-color var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease),
+      scale var(--t-fast) var(--ease);
+  }
+  .v2-install__copy:active {
+    scale: 0.96;
+  }
+  .v2-install__copy:global(.is-done) {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .v2-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, max-content));
+    justify-content: start;
+    gap: var(--s-4) var(--s-8);
+    margin: 0;
+  }
+  .v2-facts dt {
+    color: var(--v2-soft-ink);
+    font: var(--t-small);
+  }
+  .v2-facts dd {
+    margin: 2px 0 0;
+    font: var(--t-h3);
+    white-space: nowrap;
+  }
+
+  .v2-why {
+    max-inline-size: 34ch;
+    font: var(--t-lead);
+    text-wrap: pretty;
+  }
+
+  /* releases: a rail with one dot per version, the newest one yellow */
+  .v2-rail {
+    position: relative;
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .v2-rail li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    align-items: center;
+  }
+  .v2-rail li::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 11px;
+    inline-size: 1.5px;
+    background: var(--border-strong);
+  }
+  .v2-rail li:first-child::before {
+    inset-block-start: 50%;
+  }
+  .v2-rail li:last-child::before {
+    inset-block-end: 50%;
+  }
+  .v2-rail li:only-child::before {
+    display: none;
+  }
+  .v2-rail i {
+    position: relative;
+    justify-self: center;
+    inline-size: 11px;
+    block-size: 11px;
+    border: 1.5px solid var(--fg);
+    border-radius: 50%;
+    background: var(--bg);
+  }
+  .v2-rail__latest i {
+    inline-size: 17px;
+    block-size: 17px;
+    background: var(--accent);
+  }
+  .v2-rail a {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-1) var(--s-4);
+    min-block-size: 56px;
+    margin-inline-start: var(--s-3);
+    padding-block: var(--s-4);
+    border-block-end: 1px solid var(--border);
+    color: var(--fg);
+  }
+  .v2-rail__tag {
+    font: 600 18px/24px var(--font-sans);
+  }
+  .v2-rail__latest .v2-rail__tag {
+    font: var(--t-h1);
+  }
+  .v2-rail__tag :global(.v2-icon) {
+    display: inline-block;
+    margin-inline-start: 4px;
+    vertical-align: -1px;
+    color: var(--fg-2);
+    transition: translate var(--t-fast) var(--ease);
+  }
+  .v2-rail time {
+    color: var(--fg-2);
+    font: var(--t-small);
+  }
+
+  .v2-notes {
+    display: grid;
+    gap: var(--s-4);
+  }
+  .v2-notes > li {
+    display: grid;
+  }
+
+  .v2-more-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-6);
+    margin-block-end: var(--s-8);
+  }
+  .v2-more-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: var(--s-4);
+  }
+
+  @media (min-width: 560px) {
+    .v2-facts {
+      grid-template-columns: repeat(3, auto);
+    }
+  }
+  @media (min-width: 700px) {
+    .v2-stage {
+      --v2-art-pad: 32px;
+      --v2-stroke: 2px;
+    }
+    .v2-stage__text {
+      padding: 0 var(--s-8) var(--s-8);
+    }
+    .v2-install {
+      display: inline-flex;
+    }
+    .v2-more-grid,
+    .v2-notes {
+      gap: var(--s-5);
+    }
+    .v2-notes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1000px) {
+    .v2-stage__text {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: end;
+      gap: var(--s-12);
+      padding: 0 var(--s-12) var(--s-12);
+    }
+    .v2-facts {
+      justify-content: end;
+      padding-block-end: var(--s-1);
+    }
+  }
+
+  @media (hover: hover) {
+    .v2-rail a:hover :global(.v2-icon) {
+      translate: 2px -2px;
+    }
+    .v2-install__copy:hover {
+      opacity: 0.8;
+    }
+  }
+</style>

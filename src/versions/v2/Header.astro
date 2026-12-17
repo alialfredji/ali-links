@@ -4,13 +4,20 @@ import ThemeToggle from '../../components/ThemeToggle.astro';
 import { profile } from '../../config/profile';
 import { withBase } from '../../lib/paths';
 import { links, person } from '../content';
+import type { Section } from './lib';
 
 interface Props {
-  /** Marks the nav link of the page you are on. */
-  current?: 'log' | undefined;
+  /** Marks the nav link of the section you are in. */
+  current?: Section | undefined;
 }
 const { current } = Astro.props;
 const base = import.meta.env.BASE_URL;
+const nav: { id: Section; label: string; path: string }[] = [
+  { id: 'projects', label: 'Projects', path: '/v2/#projects' },
+  { id: 'notes', label: 'Notes', path: '/v2/notes/' },
+  { id: 'log', label: 'Log', path: '/v2/log/' },
+  { id: 'about', label: 'About', path: '/v2/about/' },
+];
 ---
 
 <header class="v2-head v2-wrap">
@@ -33,13 +40,28 @@ const base = import.meta.env.BASE_URL;
     <span class="v2-head__name">{person.name}</span>
   </a>
   <nav class="v2-head__nav" aria-label="Main">
-    <a href={withBase('/v2/#projects', base)}>Projects</a>
+    {
+      nav.map((item) => (
+        <a
+          href={withBase(item.path, base)}
+          aria-current={
+            current === item.id
+              ? item.path.endsWith('/')
+                ? 'page'
+                : 'true'
+              : undefined
+          }
+          class:list={[item.id === 'projects' && 'v2-head__wide']}
+        >
+          {item.label}
+        </a>
+      ))
+    }
     <a
-      href={withBase('/v2/log/', base)}
-      aria-current={current === 'log' ? 'page' : undefined}>Log</a
-    >
-    <a href={links.studio} target="_blank" rel="noopener noreferrer"
-      >Work with me</a
+      class="v2-head__wide"
+      href={links.studio}
+      target="_blank"
+      rel="noopener noreferrer">Work with me</a
     >
   </nav>
   <ThemeToggle />
@@ -101,7 +123,7 @@ const base = import.meta.env.BASE_URL;
     transition: color var(--t-fast) var(--ease);
   }
 
-  .v2-head__nav a[aria-current='page'] {
+  .v2-head__nav a[aria-current] {
     text-decoration: underline;
     text-decoration-thickness: 1.5px;
     text-underline-offset: 6px;
@@ -112,6 +134,11 @@ const base = import.meta.env.BASE_URL;
     position: static;
     flex: none;
     margin-inline-end: -10px;
+  }
+
+  /* a phone keeps the three sections; the face already goes home to the projects */
+  .v2-head__nav a.v2-head__wide {
+    display: none;
   }
 
   @media (min-width: 560px) {
@@ -125,6 +152,11 @@ const base = import.meta.env.BASE_URL;
     .v2-head__nav a {
       padding-inline: var(--s-3);
       font-size: 16px;
+    }
+  }
+  @media (min-width: 820px) {
+    .v2-head__nav a.v2-head__wide {
+      display: grid;
     }
   }
   @media (min-width: 900px) {

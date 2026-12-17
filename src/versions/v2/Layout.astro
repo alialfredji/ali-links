@@ -3,7 +3,7 @@
   Version 2, "Workshop". Built on base-design v2 (see DESIGN.md).
   1. Primary screen: the home page, where the project tiles are the hero.
   2. Primary action: open a project. Subscribe is the one ink button, in the footer.
-  3. Nothing opens in a sheet: three pages, every secondary thing is a plain link.
+  3. Nothing opens in a sheet: every secondary thing is a plain link or its own page.
   4. Empty state: none. All content is real and comes from content.ts and live.json.
   5. Numbers: versions and dates on the tiles are live facts from the last sync.
 */
@@ -12,15 +12,18 @@ import { withBase } from '../../lib/paths';
 import ProtoBar from '../ProtoBar.astro';
 import Footer from './Footer.astro';
 import Header from './Header.astro';
+import type { Section } from './lib';
 
 interface Props {
   title: string;
   description: string;
   /** Path under the site root, e.g. "/v2/log/". */
   path: string;
-  current?: 'log';
+  current?: Section;
+  /** Off when the page ends with its own subscribe line. */
+  pitch?: boolean;
 }
-const { title, description, path, current } = Astro.props;
+const { title, description, path, current, pitch } = Astro.props;
 const canonicalPath = withBase(path, import.meta.env.BASE_URL);
 ---
 
@@ -30,7 +33,7 @@ const canonicalPath = withBase(path, import.meta.env.BASE_URL);
     <main id="main">
       <slot />
     </main>
-    <Footer />
+    <Footer {pitch} />
   </div>
   <ProtoBar current={2} />
 </BaseLayout>

@@ -1,17 +1,17 @@
 ---
-import { log } from '../../../versions/content';
+import { getShortNotes } from '../../../lib/notes';
 import Layout from '../../../versions/v2/Layout.astro';
 import LogRow from '../../../versions/v2/LogRow.astro';
-import { monthName, type LogEntry } from '../../../versions/v2/lib';
+import Seg from '../../../versions/v2/Seg.astro';
+import { buildFeed, byMonth, feedFilters } from '../../../versions/v2/lib';
 
-const months: { name: string; entries: LogEntry[] }[] = [];
-for (const entry of log) {
-  const name = monthName(entry.date);
-  const last = months.at(-1);
-  if (last && last.name === name) last.entries.push(entry);
-  else months.push({ name, entries: [entry] });
-}
-const filters = ['All', 'Shipped', 'Wrote', 'Learned'];
+const feed = buildFeed(await getShortNotes());
+const months = byMonth(feed, (item) => item.day);
+// only offer the kinds there is something for
+const kinds = new Set(feed.map((item) => item.kind));
+const filters = feedFilters
+  .filter((f) => f.kind === 'all' || kinds.has(f.kind))
+  .map((f) => ({ value: f.kind, label: f.label }));
 ---
 
 <Layout
@@ -24,20 +24,7 @@ const filters = ['All', 'Shipped', 'Wrote', 'Learned'];
     <h1 class="v2-h1">
       <span class="muted">Log.</span> What I shipped, wrote and learned lately.
     </h1>
-    <div class="v2-seg" role="group" aria-label="Show" data-v2-seg>
-      <i class="v2-seg__thumb" aria-hidden="true"></i>
-      {
-        filters.map((name, index) => (
-          <button
-            type="button"
-            aria-pressed={index === 0 ? 'true' : 'false'}
-            data-kind={name}
-          >
-            {name}
-          </button>
-        ))
-      }
-    </div>
+    <Seg items={filters} label="Show" />
     <p class="visually-hidden" aria-live="polite" data-v2-count></p>
   </div>
 
@@ -49,8 +36,8 @@ const filters = ['All', 'Shipped', 'Wrote', 'Learned'];
             <div class="v2-month__grid v2-split">
               <h2>{month.name}</h2>
               <ul>
-                {month.entries.map((entry) => (
-                  <LogRow {entry} />
+                {month.items.map((item) => (
+                  <LogRow {item} />
                 ))}
               </ul>
             </div>
@@ -63,63 +50,30 @@ const filters = ['All', 'Shipped', 'Wrote', 'Learned'];
 
 <script>
   const seg = document.querySelector<HTMLElement>('[data-v2-seg]');
-  const thumb = seg?.querySelector<HTMLElement>('.v2-seg__thumb');
   const count = document.querySelector<HTMLElement>('[data-v2-count]');
   const rows = [
     ...document.querySelectorAll<HTMLElement>('[data-v2-log] .v2-row'),
   ];
   const months = [...document.querySelectorAll<HTMLElement>('.v2-month')];
 
-  if (seg && thumb) {
-    const buttons = [...seg.querySelectorAll<HTMLButtonElement>('button')];
-
-    /** Slide the thumb under the pressed button. */
-    const place = (animate: boolean) => {
-      const on = seg.querySelector<HTMLElement>('[aria-pressed="true"]');
-      if (!on) return;
-      if (!animate) thumb.style.transition = 'none';
-      thumb.style.inlineSize = `${on.offsetWidth}px`;
-      thumb.style.translate = `${on.offsetLeft}px 0`;
-      if (!animate) {
-        void thumb.offsetWidth;
-        thumb.style.transition = '';
-      }
-      seg.classList.add('is-live');
-    };
-
-    /** Rows that don't match fade and fold away; empty months go with them. */
-    const show = (kind: string) => {
-      let shown = 0;
-      rows.forEach((row) => {
-        const out = kind !== 'All' && row.dataset.kind !== kind;
-        row.classList.toggle('is-out', out);
-        row.inert = out;
-        if (!out) shown += 1;
-      });
-      months.forEach((month) => {
-        const empty = !month.querySelector('.v2-row:not(.is-out)');
-        month.classList.toggle('is-out', empty);
-        month.inert = empty;
-      });
-      if (count)
-        count.textContent = `${shown} ${shown === 1 ? 'entry' : 'entries'}`;
-    };
-
-    buttons.forEach((button) => {
-      button.addEventListener('click', () => {
-        if (button.getAttribute('aria-pressed') === 'true') return;
-        buttons.forEach((other) =>
-          other.setAttribute('aria-pressed', String(other === button)),
-        );
-        place(true);
-        show(button.dataset.kind ?? 'All');
-      });
+  /** Rows that don't match fade and fold away; empty months go with them. */
+  seg?.addEventListener('v2-seg', (event) => {
+    const kind = (event as CustomEvent<string>).detail;
+    let shown = 0;
+    rows.forEach((row) => {
+      const out = kind !== 'all' && row.dataset.kind !== kind;
+      row.classList.toggle('is-out', out);
+      row.inert = out;
+      if (!out) shown += 1;
     });
-
-    place(false);
-    addEventListener('resize', () => place(false));
-    document.fonts?.ready.then(() => place(false));
-  }
+    months.forEach((month) => {
+      const empty = !month.querySelector('.v2-row:not(.is-out)');
+      month.classList.toggle('is-out', empty);
+      month.inert = empty;
+    });
+    if (count)
+      count.textContent = `${shown} ${shown === 1 ? 'entry' : 'entries'}`;
+  });
 </script>
 
 <style>
@@ -130,55 +84,10 @@ const filters = ['All', 'Shipped', 'Wrote', 'Learned'];
     max-inline-size: 16em;
   }
 
-  /* segmented filter with a sliding thumb */
-  .v2-seg {
-    position: relative;
-    isolation: isolate;
-    display: flex;
+  .v2-logtop :global(.v2-seg) {
     margin-block-start: var(--s-8);
-    padding: 3px;
-    border-radius: var(--r-md);
-    background: var(--bg-hover);
-  }
-  .v2-seg button {
-    flex: 1;
-    min-block-size: 44px;
-    padding-inline: var(--s-2);
-    border-radius: 9px;
-    color: var(--fg-2);
-    font: var(--t-ui);
-    white-space: nowrap;
-    transition: color var(--t-fast) var(--ease);
-  }
-  /* without the script the pressed button carries the thumb itself */
-  .v2-seg button[aria-pressed='true'] {
-    color: var(--fg);
-    background: var(--bg);
-    box-shadow: var(--shadow-sm);
-  }
-  .v2-seg:global(.is-live) button[aria-pressed='true'] {
-    background: none;
-    box-shadow: none;
-  }
-  .v2-seg__thumb {
-    position: absolute;
-    inset-block: 3px;
-    inset-inline-start: 0;
-    z-index: -1;
-    border-radius: 9px;
-    background: var(--bg);
-    box-shadow: var(--shadow-sm);
-    opacity: 0;
-  }
-  .v2-seg:global(.is-live) .v2-seg__thumb {
-    opacity: 1;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .v2-seg__thumb {
-      transition:
-        translate 320ms var(--ease-out),
-        inline-size 320ms var(--ease-out);
-    }
     .v2-month {
       transition:
         grid-template-rows 320ms var(--ease-out),
@@ -210,16 +119,6 @@ const filters = ['All', 'Shipped', 'Wrote', 'Learned'];
     border-block-start: 1px solid var(--border);
   }
 
-  @media (min-width: 700px) {
-    .v2-seg {
-      display: inline-flex;
-    }
-    .v2-seg button {
-      flex: none;
-      min-block-size: 40px;
-      padding-inline: var(--s-5);
-    }
-  }
   @media (min-width: 1000px) {
     .v2-logtop {
       padding-block: var(--s-16) var(--s-16);
@@ -229,12 +128,6 @@ const filters = ['All', 'Shipped', 'Wrote', 'Learned'];
     }
     .v2-month h2 {
       padding-block-start: var(--s-4);
-    }
-  }
-
-  @media (hover: hover) {
-    .v2-seg button:hover {
-      color: var(--fg);
     }
   }
 </style>

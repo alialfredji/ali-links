@@ -1,0 +1,144 @@
+---
+import { getShortNotes } from '../../../lib/notes';
+import { notesPage } from '../../../versions/about';
+import Layout from '../../../versions/v2/Layout.astro';
+import NoteCard from '../../../versions/v2/NoteCard.astro';
+import Seg from '../../../versions/v2/Seg.astro';
+
+const notes = await getShortNotes();
+
+// topics in the order the data defines them, only those in use
+const order = ['Building', 'Tools', 'Business', 'Writing', 'Life'];
+const used = new Set(notes.flatMap((note) => note.data.topics));
+const topics = [
+  ...order.filter((topic) => used.has(topic)),
+  ...[...used].filter((topic) => !order.includes(topic)),
+];
+const filter = [
+  { value: 'all', label: 'All' },
+  ...topics.map((topic) => ({ value: topic, label: topic })),
+];
+---
+
+<Layout
+  title={`${notesPage.title}. ${notesPage.lead}`}
+  description={notesPage.lead}
+  path="/v2/notes/"
+  current="notes"
+>
+  <div class="v2-wrap v2-top">
+    <h1 class="v2-h1">
+      <span class="muted">{notesPage.title}.</span>{' '}
+      {notesPage.lead}
+    </h1>
+    {topics.length > 1 && <Seg items={filter} label="Topic" />}
+    <p class="visually-hidden" aria-live="polite" data-v2-count></p>
+  </div>
+
+  <div class="v2-wrap">
+    <ul class="v2-wall" data-v2-wall>
+      {
+        notes.map((note, index) => (
+          <li
+            class:list={[index === 0 && 'v2-wall__lead']}
+            data-topics={note.data.topics.join('|')}
+          >
+            <NoteCard
+              {note}
+              level="h2"
+              size={index === 0 && notes.length > 2 ? 'lead' : 'regular'}
+            />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Layout>
+
+<script>
+  const seg = document.querySelector<HTMLElement>('[data-v2-seg]');
+  const count = document.querySelector<HTMLElement>('[data-v2-count]');
+  const cards = [
+    ...document.querySelectorAll<HTMLElement>('[data-v2-wall] > li'),
+  ];
+
+  seg?.addEventListener('v2-seg', (event) => {
+    const topic = (event as CustomEvent<string>).detail;
+    let shown = 0;
+    cards.forEach((card) => {
+      const on =
+        topic === 'all' ||
+        (card.dataset.topics ?? '').split('|').includes(topic);
+      if (on && card.hidden) {
+        card.hidden = false;
+        card.classList.remove('is-in');
+        void card.offsetWidth;
+        card.classList.add('is-in');
+      } else if (!on) card.hidden = true;
+      if (on) shown += 1;
+    });
+    if (count) count.textContent = `${shown} ${shown === 1 ? 'note' : 'notes'}`;
+  });
+</script>
+
+<style>
+  .v2-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: var(--s-8);
+    padding-block: var(--s-8) var(--s-10);
+  }
+  .v2-top h1 {
+    max-inline-size: 16em;
+  }
+  .v2-top :global(.v2-seg) {
+    justify-self: stretch;
+  }
+
+  .v2-wall {
+    display: grid;
+    gap: var(--s-4);
+    padding-block-end: clamp(64px, 8vw, 112px);
+  }
+  .v2-wall > li {
+    display: grid;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .v2-wall > li:global(.is-in) {
+      animation: v2-card-in 420ms var(--ease-out) both;
+    }
+  }
+  @keyframes v2-card-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+
+  @media (min-width: 700px) {
+    .v2-top :global(.v2-seg) {
+      justify-self: start;
+    }
+    .v2-wall {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-5);
+    }
+    .v2-wall__lead {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 1000px) {
+    .v2-top {
+      padding-block: var(--s-16);
+    }
+    .v2-wall {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    /* the newest note takes a two-by-two corner of the wall */
+    .v2-wall__lead {
+      grid-column: span 2;
+      grid-row: span 2;
+    }
+  }
+</style>

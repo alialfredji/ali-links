@@ -1,0 +1,148 @@
+---
+/**
+ * One note on the wall: a small card on a soft colour, the whole card is the
+ * link. A note about a project carries that project's drawing in its corner.
+ */
+import type { Note } from '../../lib/notes';
+import { readingMinutes } from '../../lib/notes';
+import Art from './Art.astro';
+import Draft from './Draft.astro';
+import { isoDay, longDate, noteHref, noteTone, projectBySlug } from './lib';
+
+interface Props {
+  note: Note;
+  /** lead: the newest note, wider with a bigger title. */
+  size?: 'lead' | 'regular';
+  level?: 'h2' | 'h3';
+}
+const { note, size = 'regular', level: H = 'h3' } = Astro.props;
+const project = projectBySlug(note.data.project);
+---
+
+<a
+  class:list={['v2-note', `v2-note--${noteTone(note)}`, `v2-note--${size}`]}
+  href={noteHref(note)}
+>
+  {
+    project && (
+      <span class="v2-note__art">
+        <Art slug={project.slug} />
+      </span>
+    )
+  }
+  <span class="v2-note__meta">
+    <time datetime={isoDay(note.data.date)}>{longDate(note.data.date)}</time>
+    <span>{readingMinutes(note)} min</span>
+    {note.draft && <Draft />}
+  </span>
+  <H class="v2-note__title">{note.data.title}</H>
+  {note.data.summary && <p>{note.data.summary}</p>}
+</a>
+
+<style>
+  .v2-note {
+    --v2-tone: var(--case-sand);
+    --v2-soft-ink: color-mix(in srgb, var(--fg) 72%, var(--v2-tone));
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    min-block-size: 220px;
+    padding: var(--s-5);
+    border-radius: var(--r-xl);
+    background: var(--v2-tone);
+    color: var(--fg);
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      scale var(--t-fast) var(--ease),
+      rotate var(--t-med, 240ms) var(--ease-out);
+  }
+  .v2-note--sage {
+    --v2-tone: var(--case-sage);
+  }
+  .v2-note--sky {
+    --v2-tone: var(--case-sky);
+  }
+  .v2-note--blush {
+    --v2-tone: var(--case-blush);
+  }
+  .v2-note--lilac {
+    --v2-tone: var(--case-lilac);
+  }
+  .v2-note:active {
+    scale: 0.99;
+  }
+
+  .v2-note__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-1) var(--s-3);
+    padding-inline-end: 72px;
+    color: var(--v2-soft-ink);
+    font: var(--t-small);
+  }
+  .v2-note__title {
+    margin: auto 0 0;
+    padding-block-start: var(--s-6);
+    max-inline-size: 22ch;
+    font: var(--t-h1);
+    text-wrap: balance;
+  }
+  p {
+    max-inline-size: 42ch;
+    color: var(--v2-soft-ink);
+    font: var(--t-body);
+    text-wrap: pretty;
+  }
+
+  /* the project's drawing, small, tucked in the corner */
+  .v2-note__art {
+    position: absolute;
+    inset-block-start: var(--s-3);
+    inset-inline-end: var(--s-3);
+    inline-size: 76px;
+    block-size: 56px;
+    --v2-stroke: 1.25px;
+    transition: rotate var(--t-med, 240ms) var(--ease-out);
+  }
+
+  @media (min-width: 700px) {
+    .v2-note {
+      padding: var(--s-6);
+    }
+    .v2-note--lead {
+      min-block-size: 320px;
+    }
+    .v2-note--lead .v2-note__title {
+      max-inline-size: 18ch;
+      font: var(--t-display);
+    }
+    .v2-note--lead p {
+      font: 400 18px/27px var(--font-sans);
+    }
+    /* on the lead card the drawing is the picture, not a stamp */
+    .v2-note--lead .v2-note__art {
+      position: relative;
+      inset: auto;
+      inline-size: auto;
+      block-size: clamp(120px, 18vw, 240px);
+      margin-block: var(--s-4) 0;
+      --v2-stroke: 1.75px;
+    }
+    .v2-note--lead .v2-note__meta {
+      order: -1;
+      padding-inline-end: 0;
+    }
+  }
+
+  /* a small tilt, like picking a card off the wall */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .v2-note:hover {
+      rotate: -0.6deg;
+    }
+    .v2-note:hover .v2-note__art {
+      rotate: 4deg;
+    }
+  }
+</style>
