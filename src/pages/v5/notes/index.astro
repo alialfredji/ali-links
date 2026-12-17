@@ -1,0 +1,321 @@
+---
+import { withBase } from '../../../lib/paths';
+import { person } from '../../../versions/content';
+import V5Page from '../../../versions/v5/V5Page.astro';
+import V5Row from '../../../versions/v5/V5Row.astro';
+import { feed, type FeedItem } from '../../../versions/v5/data';
+import { dayOf, fmtDate, fmtMonth } from '../../../versions/v5/time';
+
+const base = import.meta.env.BASE_URL;
+
+/** Newest first, so months come out in order too. */
+const months: {
+  key: string;
+  month: string;
+  year: string;
+  items: FeedItem[];
+}[] = [];
+for (const item of feed) {
+  const key = dayOf(item.date).slice(0, 7);
+  let group = months.at(-1);
+  if (group?.key !== key) {
+    const [month = '', year = ''] = fmtMonth(item.date).split(' ');
+    group = { key, month, year, items: [] };
+    months.push(group);
+  }
+  group.items.push(item);
+}
+
+const filters = [
+  { id: 'all', label: 'All' },
+  { id: 'notes', label: 'Notes' },
+  { id: 'essays', label: 'Essays' },
+];
+const filterOf = (item: FeedItem) =>
+  item.type === 'Note' ? 'notes' : 'essays';
+---
+
+<V5Page
+  title={`Notes, ${person.name}`}
+  description="Short things I learned, built or noticed."
+  path="/v5/notes/"
+  current="notes"
+>
+  <header class="v5-top">
+    <h1 class="v5-display">
+      <span class="muted">Notes.</span> Short things I learned, built or noticed.
+    </h1>
+    <div class="v5-seg" role="group" aria-label="Show" data-v5-filter>
+      <i class="v5-seg__thumb" aria-hidden="true"></i>
+      {
+        filters.map((filter) => (
+          <button
+            type="button"
+            data-filter={filter.id}
+            aria-pressed={filter.id === 'all' ? 'true' : 'false'}
+          >
+            {filter.label}
+          </button>
+        ))
+      }
+    </div>
+  </header>
+
+  <div class="v5-feed" data-v5-feed>
+    {
+      months.map((group) => (
+        <section
+          class="v5-fold"
+          data-v5-month
+          aria-labelledby={`m-${group.key}`}
+        >
+          <div class="v5-fold__clip">
+            <div class="v5-month">
+              <h2 class="v5-month__title" id={`m-${group.key}`}>
+                {group.month} <span class="muted">{group.year}</span>
+              </h2>
+              <ul class="v5-month__list">
+                {group.items.map((item) => (
+                  <li class="v5-fold" data-v5-type={filterOf(item)}>
+                    <div class="v5-fold__clip v5-item">
+                      <V5Row
+                        label={fmtDate(item.date, false)}
+                        datetime={item.date}
+                        chip={item.type}
+                        lead={item.title}
+                        excerpt={item.excerpt}
+                        href={
+                          item.external ? item.href : withBase(item.href, base)
+                        }
+                        external={item.external}
+                        size="md"
+                        heading
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</V5Page>
+
+<script>
+  const seg = document.querySelector<HTMLElement>('[data-v5-filter]');
+  const feed = document.querySelector<HTMLElement>('[data-v5-feed]');
+
+  if (seg && feed) {
+    const thumb = seg.querySelector<HTMLElement>('.v5-seg__thumb');
+    const buttons = [...seg.querySelectorAll<HTMLButtonElement>('button')];
+    const items = [...feed.querySelectorAll<HTMLElement>('[data-v5-type]')];
+    const months = [...feed.querySelectorAll<HTMLElement>('[data-v5-month]')];
+    let settle = 0;
+
+    // The thumb slides to the pressed option (base-design kit pattern).
+    const moveThumb = (animate: boolean) => {
+      const on = seg.querySelector<HTMLElement>('button[aria-pressed="true"]');
+      if (!thumb || !on) return;
+      if (!animate) thumb.style.transition = 'none';
+      thumb.style.width = `${on.offsetWidth}px`;
+      thumb.style.transform = `translateX(${on.offsetLeft - 3}px)`;
+      if (!animate) {
+        void thumb.offsetWidth;
+        thumb.style.transition = '';
+      }
+      seg.dataset.live = '';
+    };
+
+    const apply = (filter: string, animate: boolean) => {
+      buttons.forEach((button) =>
+        button.setAttribute(
+          'aria-pressed',
+          String(button.dataset.filter === filter),
+        ),
+      );
+      // Rows are only clipped while they fold, so focus rings stay whole.
+      feed.toggleAttribute('data-v5-instant', !animate);
+      feed.dataset.v5Moving = '';
+      items.forEach((item) => {
+        const off = filter !== 'all' && item.dataset.v5Type !== filter;
+        item.toggleAttribute('data-off', off);
+        item.inert = off;
+      });
+      months.forEach((month) => {
+        const empty = !month.querySelector('[data-v5-type]:not([data-off])');
+        month.toggleAttribute('data-off', empty);
+        month.inert = empty;
+      });
+      moveThumb(animate);
+      clearTimeout(settle);
+      settle = window.setTimeout(
+        () => {
+          feed.removeAttribute('data-v5-instant');
+          delete feed.dataset.v5Moving;
+        },
+        animate ? 380 : 50,
+      );
+    };
+
+    const fromHash = () => {
+      const id = location.hash.slice(1);
+      return buttons.some((button) => button.dataset.filter === id)
+        ? id
+        : 'all';
+    };
+
+    buttons.forEach((button) =>
+      button.addEventListener('click', () => {
+        const filter = button.dataset.filter ?? 'all';
+        // Keep the choice in the URL so a shared link opens the same list.
+        history.replaceState(
+          null,
+          '',
+          filter === 'all' ? location.pathname + location.search : `#${filter}`,
+        );
+        apply(filter, true);
+      }),
+    );
+    addEventListener('hashchange', () => apply(fromHash(), true));
+    addEventListener('resize', () => moveThumb(false));
+    document.fonts?.ready.then(() => moveThumb(false));
+    apply(fromHash(), false);
+  }
+</script>
+
+<style>
+  .v5-top {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-8);
+    padding-block: var(--s-12) var(--s-10);
+  }
+  .v5-top .v5-display {
+    max-inline-size: 13em;
+  }
+
+  /* segmented control: the thumb slides, it never jumps */
+  .v5-seg {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    padding: 3px;
+    border-radius: var(--r-lg);
+    background: var(--bg-hover);
+  }
+  .v5-seg__thumb {
+    position: absolute;
+    inset-block: 3px;
+    inset-inline-start: 0;
+    z-index: -1;
+    border-radius: 13px;
+    background: var(--bg-subtle);
+    box-shadow: var(--shadow-sm), var(--shadow-border);
+    pointer-events: none;
+    transition:
+      transform var(--t-med) var(--ease-out),
+      width var(--t-med) var(--ease-out);
+  }
+  .v5-seg button {
+    min-inline-size: 84px;
+    min-block-size: var(--tap);
+    padding-inline: var(--s-4);
+    border-radius: 13px;
+    color: var(--fg-2);
+    font: 500 15px/20px var(--font-sans);
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+    transition: color var(--t-fast) var(--ease);
+  }
+  .v5-seg button[aria-pressed='true'] {
+    color: var(--fg);
+  }
+  /* before the script runs, the pressed button carries the thumb look */
+  .v5-seg:not([data-live]) button[aria-pressed='true'] {
+    background: var(--bg-subtle);
+    box-shadow: var(--shadow-sm), var(--shadow-border);
+  }
+
+  /* anything that can be filtered away folds to nothing */
+  .v5-fold {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition:
+      grid-template-rows var(--t-sheet) var(--ease-out),
+      opacity var(--t-med) var(--ease);
+  }
+  .v5-fold[data-off] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  .v5-fold__clip {
+    min-block-size: 0;
+  }
+  [data-v5-moving] .v5-fold__clip,
+  .v5-fold[data-off] > .v5-fold__clip {
+    overflow: hidden;
+  }
+  [data-v5-instant] .v5-fold {
+    transition: none;
+  }
+
+  /* the last month's bottom padding would stack on the footer's gap */
+  .v5-feed {
+    margin-block-end: calc(-1 * var(--s-12));
+  }
+  .v5-month {
+    --v5-label: 124px;
+    padding-block-end: var(--s-12);
+  }
+  .v5-month__title {
+    padding-block-end: var(--s-3);
+    font: var(--t-h2);
+  }
+  .v5-month__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .v5-item::before {
+    content: '';
+    display: block;
+    block-size: 1px;
+    background: var(--border);
+  }
+
+  @media (min-width: 800px) {
+    .v5-top {
+      padding-block: var(--s-24) var(--s-16);
+    }
+    .v5-feed {
+      margin-block-end: calc(-1 * var(--s-16));
+    }
+    .v5-month {
+      padding-block-end: var(--s-16);
+    }
+  }
+  @media (min-width: 1000px) {
+    .v5-month {
+      display: grid;
+      grid-template-columns: 25% minmax(0, 1fr);
+      align-items: start;
+    }
+    .v5-month__title {
+      position: sticky;
+      inset-block-start: var(--s-6);
+      padding-block: var(--s-6) 0;
+      font: var(--t-h1);
+    }
+  }
+
+  @media (hover: hover) {
+    .v5-seg button:hover {
+      color: var(--fg);
+    }
+    .v5-feed:has(:global(a.v5-row:hover)) :global(.v5-row:not(:hover)) {
+      opacity: 0.4;
+    }
+  }
+</style>

@@ -1,0 +1,91 @@
+---
+/**
+ * Newsletter panel. A plain GET form: submitting lands on Substack's own
+ * subscribe page with the address filled in. No JavaScript needed.
+ */
+import { links, newsletter } from '../content';
+
+interface Props {
+  id: string;
+  /** Alone on a full-width row: statement left, form right on desktop. */
+  wide?: boolean;
+}
+
+const { id, wide = false } = Astro.props;
+---
+
+<section
+  class:list={['v5-subscribe', { 'v5-subscribe--wide': wide }]}
+  aria-labelledby={`${id}-title`}
+>
+  <h2 class="v5-subscribe__title" id={`${id}-title`}>
+    <span class="muted">{newsletter.name}.</span>{' '}
+    {newsletter.pitch}
+  </h2>
+  <form class="v5-subscribe__form" method="get" action={links.subscribe}>
+    <label class="visually-hidden" for={`${id}-email`}>Email address</label>
+    <input
+      class="v5-subscribe__input"
+      id={`${id}-email`}
+      type="email"
+      name="email"
+      inputmode="email"
+      autocomplete="email"
+      enterkeyhint="send"
+      spellcheck="false"
+      required
+      placeholder="you@example.com"
+    />
+    <button class="v5-btn v5-btn--primary" type="submit">Subscribe</button>
+  </form>
+</section>
+
+<style>
+  .v5-subscribe {
+    display: grid;
+    align-content: space-between;
+    gap: var(--s-8);
+    padding: var(--s-6) var(--s-5);
+    border-radius: var(--r-xl);
+    background: var(--bg-subtle);
+  }
+  .v5-subscribe__title {
+    max-inline-size: 24em;
+    margin: 0;
+    font: 600 clamp(22px, 0.9vw + 19px, 30px) / 1.22 var(--font-sans);
+    letter-spacing: var(--track-head);
+    text-wrap: pretty;
+  }
+  .v5-subscribe__form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s-2);
+    max-inline-size: 520px;
+  }
+  .v5-subscribe__input {
+    min-inline-size: 0;
+    block-size: 48px;
+    padding-inline: var(--s-4);
+    border: 0;
+    border-radius: var(--r-md);
+    background: var(--bg);
+    box-shadow: inset 0 0 0 1px var(--border);
+    font: 400 16px/24px var(--font-sans);
+  }
+  .v5-subscribe__input::placeholder {
+    color: var(--fg-3);
+  }
+
+  @media (min-width: 800px) {
+    .v5-subscribe {
+      padding: var(--s-10);
+    }
+  }
+  @media (min-width: 1000px) {
+    .v5-subscribe--wide {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+      align-items: end;
+      gap: var(--s-12);
+    }
+  }
+</style>

@@ -1,0 +1,196 @@
+---
+/**
+ * The one row every list in version 5 uses: a small meta label, a line of big
+ * type, and an arrow when it goes somewhere. Label left on desktop, on top on
+ * a phone.
+ */
+import V5Arrow from './V5Arrow.astro';
+
+interface Props {
+  label: string;
+  /** Set when the label is a date, so it renders as <time>. */
+  datetime?: string | undefined;
+  /** A small type chip next to the label, such as "Note" or "Essay". */
+  chip?: string | undefined;
+  lead: string;
+  rest?: string | undefined;
+  excerpt?: string | undefined;
+  href?: string | undefined;
+  external?: boolean;
+  /** Render the line as an h3 (lists under an h2) and not a paragraph. */
+  heading?: boolean;
+  size?: 'lg' | 'md';
+}
+
+const {
+  label,
+  datetime,
+  chip,
+  lead,
+  rest,
+  excerpt,
+  href,
+  external = false,
+  heading = false,
+  size = 'lg',
+} = Astro.props;
+
+const Tag = href ? 'a' : 'div';
+const Line = heading ? 'h3' : 'p';
+const linkProps = href
+  ? {
+      href,
+      ...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {}),
+    }
+  : {};
+---
+
+<Tag class:list={['v5-row', `v5-row--${size}`]} {...linkProps}>
+  <div class="v5-row__label">
+    {datetime ? <time datetime={datetime}>{label}</time> : label}
+    {chip && <span class="v5-row__chip">{chip}</span>}
+  </div>
+  <div class="v5-row__body">
+    <Line class="v5-row__line">
+      {lead}
+      {rest && <span class="v5-row__rest"> {rest}</span>}
+    </Line>
+    {excerpt && <p class="v5-row__excerpt">{excerpt}</p>}
+    {
+      Astro.slots.has('meta') && (
+        <div class="v5-row__meta">
+          <slot name="meta" />
+        </div>
+      )
+    }
+  </div>
+  {
+    href && (
+      <V5Arrow
+        class="v5-row__arrow"
+        dir={external ? 'up-right' : 'right'}
+        size={24}
+      />
+    )
+  }
+</Tag>
+
+<style>
+  .v5-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 24px;
+    gap: var(--s-2) var(--s-4);
+    /* room for the focus ring without moving the text off the page grid */
+    margin-inline: calc(-1 * var(--s-3));
+    padding: var(--s-5) var(--s-3);
+    border-radius: var(--r-md);
+    color: var(--fg);
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity var(--t-med) var(--ease);
+  }
+  .v5-row__label {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: var(--s-2);
+    min-block-size: 20px;
+    color: var(--fg-3);
+    font: var(--t-label);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+  }
+  .v5-row__chip {
+    padding: 2px var(--s-2);
+    border-radius: var(--r-pill);
+    background: var(--bg-hover);
+    color: var(--fg-2);
+  }
+  .v5-row__body {
+    display: grid;
+    gap: var(--s-2);
+    min-inline-size: 0;
+  }
+  .v5-row__line {
+    margin: 0;
+    color: var(--fg);
+    font: 600 clamp(22px, 1.1vw + 18px, 32px) / 1.2 var(--font-sans);
+    letter-spacing: var(--track-head);
+    text-wrap: pretty;
+  }
+  .v5-row--md .v5-row__line {
+    font-size: clamp(20px, 0.5vw + 18px, 24px);
+    line-height: 1.25;
+  }
+  .v5-row__rest {
+    color: var(--fg-2);
+  }
+  .v5-row__excerpt {
+    display: -webkit-box;
+    max-inline-size: 62ch;
+    margin: 0;
+    overflow: hidden;
+    color: var(--fg-2);
+    font: 400 16px/24px var(--font-sans);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+  .v5-row__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-1) var(--s-2);
+    margin-block-start: var(--s-1);
+    color: var(--fg-2);
+    font: var(--t-small);
+  }
+  .v5-row :global(.v5-row__arrow) {
+    grid-column: 2;
+    align-self: start;
+    margin-block-start: 0.15em;
+    color: var(--fg-3);
+    transition:
+      translate var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease);
+  }
+  a.v5-row:active {
+    opacity: 0.6;
+  }
+
+  @media (min-width: 800px) {
+    .v5-row {
+      grid-template-columns: var(--v5-label, 25%) minmax(0, 1fr) 24px;
+      column-gap: var(--s-6);
+      align-items: baseline;
+      padding-block: var(--s-8);
+    }
+    .v5-row--md {
+      padding-block: var(--s-6);
+    }
+    /* the label shares a baseline with the first line of the big type */
+    .v5-row__label {
+      grid-column: 1;
+      min-block-size: 0;
+    }
+    .v5-row__line {
+      max-inline-size: 34ch;
+    }
+    .v5-row--md .v5-row__line {
+      max-inline-size: 44ch;
+    }
+    .v5-row :global(.v5-row__arrow) {
+      grid-column: 3;
+      margin-block-start: 0.3em;
+    }
+  }
+
+  @media (hover: hover) {
+    a.v5-row:hover :global(.v5-row__arrow) {
+      color: var(--fg);
+      translate: 3px 0;
+    }
+    a.v5-row[target='_blank']:hover :global(.v5-row__arrow) {
+      translate: 2px -2px;
+    }
+  }
+</style>
