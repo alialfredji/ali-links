@@ -121,13 +121,23 @@ export const principles = [
 /** Things he made, dated. Newest first. Feeds the shipping log. */
 export const log = [
   {
+    date: '2026-12-17',
+    kind: 'Shipped',
+    text: 'Made 14 more of my projects public on GitHub.',
+    href: 'https://github.com/alialfredji?tab=repositories',
+  },
+  {
     date: '2026-12-16',
     kind: 'Shipped',
     text: 'Lidrun got its own site.',
     href: 'https://zayl.dev/lidrun/',
   },
-  // HIDDEN until Ali says the reading list can be public:
-  // 2026-12-16 Shipped: My reading list can now read articles out loud.
+  {
+    date: '2026-12-16',
+    kind: 'Shipped',
+    text: 'My reading list can now read articles out loud.',
+    href: 'https://github.com/alialfredji/reading-shelf',
+  },
   {
     date: '2026-12-15',
     kind: 'Shipped',
@@ -156,8 +166,18 @@ export const log = [
     text: 'convos 0.6.0. It finds old AI coding conversations, and now installs with one command.',
     href: 'https://github.com/alialfredji/convos',
   },
-  // HIDDEN until Ali says browser history search can be public:
-  // 2026-12-09 Shipped: A Raycast extension that searches my history in every browser at once.
+  {
+    date: '2026-12-09',
+    kind: 'Shipped',
+    text: 'A Raycast extension that searches my history in every browser at once.',
+    href: 'https://github.com/alialfredji/browser-history-raycast',
+  },
+  {
+    date: '2026-12-09',
+    kind: 'Shipped',
+    text: 'Convos for Raycast, so I can reopen an old AI conversation without a terminal.',
+    href: 'https://github.com/alialfredji/convos-raycast',
+  },
   {
     date: '2026-12-06',
     kind: 'Wrote',
@@ -287,6 +307,19 @@ export const uses = [
         name: 'Voicenotes Controls',
         role: 'Records voice notes from Raycast.',
       },
+      {
+        name: 'Browser History',
+        role: 'Finds any page I visited, in any browser.',
+      },
+      // CHECK: Ali uses these daily?
+      {
+        name: 'Reading Shelf',
+        role: 'My read-later list. Claude adds to it for me.',
+      },
+      {
+        name: 'Ask Claude for Raycast',
+        role: 'Quick answers from Claude without leaving what I’m doing.',
+      },
     ],
   },
 ];
@@ -326,6 +359,199 @@ export const work = {
   what: 'Products, internal tools, integrations, data and websites. AI where it helps, and sometimes no AI at all.',
   who: 'Founders, teams of 4 to 100, and shop owners who know what they need but have no time to set it up.',
   call: 'Book a free 30-minute call. Tell me what you need, and I’ll tell you what the next step is.',
+};
+
+/**
+ * Round 5. Every way to work with Ali, on one page (/vX/work-with-me/).
+ * Only the studio is open today. The other options are CONCEPTS: Ali wants to
+ * offer them later. CHECK every line with Ali before anything goes live.
+ */
+export type OfferStatus = 'open' | 'later';
+
+export interface Offer {
+  id: string;
+  name: string;
+  status: OfferStatus;
+  statusLabel: string;
+  /** Who it is for, one short line. */
+  for: string;
+  body: string;
+  cta: { label: string; href: string };
+  secondary?: { label: string; href: string };
+}
+
+export const workWithMe = {
+  title: 'Work with me',
+  headline: 'A few ways we can work together.',
+  lead: 'Pick the one that fits what you need right now. If you’re not sure, send me a message and I’ll point you to the right one.',
+  concept:
+    'Concept page. Only the studio is open today. The other three are ideas for later.',
+  offers: [
+    {
+      id: 'studio',
+      name: 'Build it with my studio',
+      status: 'open',
+      statusLabel: 'Open now',
+      for: 'For founders and teams who need software built.',
+      body: 'My studio, ZAYL, builds the systems a business runs on. Products, internal tools, integrations and websites.',
+      cta: { label: 'Book a free 30-minute call', href: links.call },
+      secondary: { label: 'See ZAYL Tech', href: links.studio },
+    },
+    {
+      id: 'one-to-one',
+      name: 'A 1:1 call',
+      status: 'later',
+      statusLabel: 'Coming later',
+      for: 'For anyone stuck on one problem.',
+      body: 'One hour with me on a video call. Bring the thing you’re stuck on, and leave with your next step.',
+      cta: { label: 'Tell me when it opens', href: links.subscribe },
+    },
+    {
+      id: 'coaching',
+      name: 'Coaching',
+      status: 'later',
+      statusLabel: 'Coming later',
+      for: 'For people who want to build their own apps with AI coding tools.',
+      body: 'A few sessions over a few weeks, on your own project. I show you how I build, and you do the building.',
+      cta: { label: 'Tell me when it opens', href: links.subscribe },
+    },
+    {
+      id: 'teaching',
+      name: 'Workshops and talks',
+      status: 'later',
+      statusLabel: 'Coming later',
+      for: 'For teams, schools and meetups.',
+      body: 'I show how I go from an idea to a working app in one session. Then everyone tries it on an idea of their own.',
+      cta: { label: 'Tell me when it opens', href: links.subscribe },
+    },
+  ] satisfies Offer[],
+  help: 'Not sure which one fits?',
+  helpCta: { label: 'Send me a message', href: links.email },
+};
+
+/**
+ * Round 5 CONCEPT. A shop for digital things Ali makes, some paid, some free
+ * for newsletter subscribers. Nothing is for sale: the items are examples
+ * built from things he already made, and every price is a placeholder.
+ * Pages: /vX/shop/ and /vX/shop/<slug>/.
+ */
+export interface ShopItem {
+  slug: string;
+  name: string;
+  kind: 'Guide' | 'Checklist' | 'Kit' | 'Templates';
+  /** 'Free' for subscribers, or a placeholder price. */
+  price: string;
+  free: boolean;
+  line: string;
+  inside: string[];
+  /** Slug of the project in showcase.ts it comes from, if any. */
+  from?: string;
+  tone: 'sand' | 'sage' | 'sky' | 'blush' | 'lilac';
+}
+
+export const shop = {
+  title: 'Shop',
+  headline: 'Things I made that you can use too.',
+  lead: 'Kits, templates and guides from my own work. Some cost a little. Some are free when you subscribe to my newsletter.',
+  concept:
+    'Concept page. Nothing is for sale yet. The items are examples and the prices are placeholders.',
+  freeTitle: 'Free when you subscribe',
+  freeLead:
+    'Subscribe to Modern Builder and you get these in your inbox, free.',
+  paidTitle: 'Kits and templates',
+  paidLead: 'Pay once and use them in your own projects.',
+  /** Labels for the item page. */
+  insideTitle: 'What you get',
+  fromTitle: 'Made from',
+  buyLabel: 'Buy',
+  freeLabel: 'Subscribe to get it free',
+  notYet: 'Not on sale yet. This is a concept.',
+  freeNote: 'Concept. Subscribing works today, but the file isn’t sent yet.',
+  back: 'All items',
+  items: [
+    {
+      slug: 'writing-rules',
+      name: 'Writing that doesn’t sound like AI',
+      kind: 'Checklist',
+      price: 'Free',
+      free: true,
+      line: 'The list I check every post against before I publish it, with what to write instead.',
+      inside: [
+        'The words and patterns I cut',
+        'Before and after examples from my own posts',
+      ],
+      tone: 'sand',
+    },
+    {
+      slug: 'voice-note-to-app',
+      name: 'From voice note to first version',
+      kind: 'Guide',
+      price: 'Free',
+      free: true,
+      line: 'How I turn a rough voice note into a first working version, step by step.',
+      inside: [
+        'The apps I use and how they connect',
+        'The questions I answer before anything gets built',
+        'A template for the idea note',
+      ],
+      tone: 'sage',
+    },
+    {
+      slug: 'agent-ready-repo',
+      name: 'Agent-ready repo checklist',
+      kind: 'Checklist',
+      price: 'Free',
+      free: true,
+      line: 'What I set up in a code project before I let a coding agent work in it.',
+      inside: ['A one-page checklist', 'Example files to copy'],
+      from: 'ai-native-kit',
+      tone: 'lilac',
+    },
+    {
+      slug: 'design-kit',
+      name: 'Design kit for AI-built pages',
+      kind: 'Kit',
+      price: '$29',
+      free: false,
+      line: 'The design rules and parts my coding tools use, with five example pages to start from.',
+      inside: [
+        'Colours, fonts and spacing, ready to drop in',
+        'Five example pages',
+        'A setup guide for Claude Code and Codex',
+        'Updates when the kit changes',
+      ],
+      from: 'base-design',
+      tone: 'sky',
+    },
+    {
+      slug: 'video-templates',
+      name: 'Product video templates',
+      kind: 'Templates',
+      price: '$39',
+      free: false,
+      line: 'Ready-made templates for product demos and explainers. Change the text and colours, then export an MP4.',
+      inside: [
+        'Templates for demos and explainers',
+        'A guide to make your first video in an afternoon',
+      ],
+      from: 'creator-video-studio',
+      tone: 'blush',
+    },
+    {
+      slug: 'my-setup',
+      name: 'My AI coding setup',
+      kind: 'Guide',
+      price: '$19',
+      free: false,
+      line: 'The tools and settings behind how I build most weeks, with the files to copy into your own setup.',
+      inside: [
+        'Every tool I use and what it’s for',
+        'My settings files',
+        'The small apps I made to fill the gaps',
+      ],
+      tone: 'sand',
+    },
+  ] satisfies ShopItem[],
 };
 
 /** Newsletter pitch. */

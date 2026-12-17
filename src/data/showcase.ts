@@ -6,7 +6,13 @@
  * release, last update and stars for every row into `live.json`.
  */
 export type ProjectKind =
-  'Mac app' | 'CLI' | 'Web' | 'Raycast extension' | 'Library' | 'Plugin';
+  | 'Mac app'
+  | 'CLI'
+  | 'Web'
+  | 'Raycast extension'
+  | 'Library'
+  | 'Plugin'
+  | 'Kit';
 
 export interface ShowcaseProject {
   slug: string;
@@ -56,6 +62,56 @@ export const showcase: readonly ShowcaseProject[] = [
     tone: 'sage',
   },
   {
+    slug: 'browser-history',
+    name: 'Browser History',
+    kind: 'Raycast extension',
+    line: 'Search every page you visited in Chrome, Arc, Brave and Safari from one Raycast list.',
+    repo: 'alialfredji/browser-history-raycast',
+    tone: 'lilac',
+  },
+  {
+    slug: 'ask-claude-raycast',
+    name: 'Ask Claude for Raycast',
+    kind: 'Raycast extension',
+    line: 'Quick AI answers and commands in Raycast, on the Claude plan you already pay for.',
+    repo: 'alialfredji/ask-claude-raycast',
+    tone: 'blush',
+  },
+  {
+    slug: 'base-design',
+    name: 'base-design',
+    kind: 'Kit',
+    line: 'The design rules my coding tools follow, so every app and site I build gets the same clean look.',
+    repo: 'alialfredji/base-design',
+    install:
+      'git clone https://github.com/alialfredji/base-design ~/.agents/skills/base-design && ~/.agents/skills/base-design/install.sh',
+    tone: 'sand',
+  },
+  {
+    slug: 'reading-shelf',
+    name: 'Reading Shelf',
+    kind: 'Web',
+    line: 'My read-later list for articles, videos and podcasts. Claude can add to it, and it reads articles out loud.',
+    repo: 'alialfredji/reading-shelf',
+    tone: 'sage',
+  },
+  {
+    slug: 'media-extractor',
+    name: 'Media Extractor',
+    kind: 'Web',
+    line: 'Paste a public YouTube, Instagram or LinkedIn link and get back the text, transcript, images and video.',
+    repo: 'alialfredji/media-extractor-tool',
+    tone: 'sky',
+  },
+  {
+    slug: 'creator-video-studio',
+    name: 'Creator Video Studio',
+    kind: 'Kit',
+    line: 'Make product videos and explainers from code. Start from an example, change it, export an MP4.',
+    repo: 'alialfredji/creator-video-studio',
+    tone: 'blush',
+  },
+  {
     slug: 'tools',
     name: 'Tools',
     kind: 'Web',
@@ -81,11 +137,44 @@ export const showcase: readonly ShowcaseProject[] = [
     tone: 'sand',
   },
   {
+    slug: 'convos-raycast',
+    name: 'Convos for Raycast',
+    kind: 'Raycast extension',
+    line: 'Find an old AI conversation from Raycast and jump straight back into it.',
+    repo: 'alialfredji/convos-raycast',
+    tone: 'sand',
+  },
+  {
+    slug: 'ai-native-kit',
+    name: 'ai-native-kit',
+    kind: 'CLI',
+    line: 'One command that sets up a code project with the rules and checks coding agents need to work in it.',
+    repo: 'alialfredji/ai-native-kit',
+    tone: 'lilac',
+  },
+  {
+    slug: 'substack-reply-inbox',
+    name: 'Substack Reply Inbox',
+    kind: 'Web',
+    line: 'One list of every reply and mention on your Substack posts and notes, so you don’t miss one.',
+    repo: 'alialfredji/substack-reply-inbox',
+    tone: 'sage',
+  },
+  {
     slug: 'substack-api',
     name: 'substack-api',
     kind: 'Library',
     line: "A typed client for Substack's public data, with every route documented.",
     repo: 'alialfredji/substack-api',
+    tone: 'sky',
+  },
+  {
+    slug: 'yt-transcript-mcp',
+    name: 'yt-transcript-mcp',
+    kind: 'Plugin',
+    line: 'Lets Claude read the transcript of any YouTube video.',
+    repo: 'alialfredji/yt-transcript-mcp',
+    install: 'claude mcp add yt-transcript -- npx -y yt-transcript-mcp',
     tone: 'sky',
   },
   {
@@ -95,6 +184,15 @@ export const showcase: readonly ShowcaseProject[] = [
     line: 'Lets OpenCode remember long sessions without losing the details.',
     repo: 'alialfredji/lossless-opencode',
     tone: 'sage',
+  },
+  {
+    slug: 'cc-switch',
+    name: 'cc-switch',
+    kind: 'CLI',
+    line: 'Switch Claude Code to a different AI provider with one command.',
+    repo: 'alialfredji/cc-switch',
+    install: 'npm install -g @alialf/cc-switch',
+    tone: 'sand',
   },
 ];
 
