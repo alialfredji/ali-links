@@ -1,15 +1,27 @@
 ---
-/** Prototype-only switcher between the five versions. Not part of any design. */
+/** Prototype-only switcher between the versions. Not part of any design. */
 import { withBase } from '../lib/paths';
 
+const versions = [
+  { n: 1, name: 'Signal' },
+  { n: 2, name: 'Workshop' },
+  { n: 3, name: 'Story' },
+  { n: 6, name: 'Notebook' },
+  { n: 7, name: 'Index' },
+] as const;
+
 interface Props {
-  current: 1 | 2 | 3 | 4 | 5;
+  current: (typeof versions)[number]['n'];
 }
 const { current } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const names = ['Signal', 'Workshop', 'Story', 'Desk', 'Now'];
-const prev = current === 1 ? 5 : current - 1;
-const next = current === 5 ? 1 : current + 1;
+const i = Math.max(
+  0,
+  versions.findIndex((v) => v.n === current),
+);
+const at = (k: number) => versions[(k + versions.length) % versions.length]!;
+const prev = at(i - 1).n;
+const next = at(i + 1).n;
 ---
 
 <div class="protobar-space" aria-hidden="true"></div>
@@ -24,8 +36,8 @@ const next = current === 5 ? 1 : current + 1;
     >
   </a>
   <a class="protobar__label" href={withBase('/versions/', base)}>
-    <span>{current}/5</span>
-    {names[current - 1]}
+    <span>{i + 1}/{versions.length}</span>
+    {at(i).name}
   </a>
   <a
     class="protobar__step"

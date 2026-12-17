@@ -42,13 +42,14 @@ export const intro = {
       'In 2015 I wanted to start a software company. I couldn’t code, so I learned.',
     lead: 'Ten years later I’m an engineer, a founder and a writer, and I’m still learning something new every week.',
   },
-  v4: {
-    headline: 'I build software and the tools I wish existed.',
-    lead: 'Engineer and founder in Malmö. Search my projects, essays and setup, or find out how we can work together.',
+  /** Round 4. The copy pass writes these. */
+  v6: {
+    headline: 'PLACEHOLDER Notebook headline.',
+    lead: 'PLACEHOLDER Notebook lead.',
   },
-  v5: {
-    headline: 'What I’m up to right now.',
-    lead: 'Engineer and founder in Malmö. This page updates itself from what I ship and write.',
+  v7: {
+    headline: 'PLACEHOLDER Index headline.',
+    lead: 'PLACEHOLDER Index lead.',
   },
 };
 
@@ -323,6 +324,8 @@ export const newsletter = {
 };
 
 /**
+ * OLD (round 3). Notes now live as Markdown in src/content/notes and
+ * drafts/notes; read them with src/lib/notes.ts. Kept until v2 and v3 move.
  * Short blog notes. DRAFTS written from Ali's voice notes (15 Dec, 9 Dec,
  * 2 Dec) to show what the blog could look like. Not published anywhere.
  */
