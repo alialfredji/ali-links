@@ -1,90 +1,40 @@
-# Astro Brand Starter
+# ali.alfredji.com
 
-A minimal, bilingual Astro foundation for a business, product, or public source of truth. It ships static HTML, a token-driven design system, strong image defaults, and current SEO/AEO fundamentals without a client framework.
+My personal site. Who I am, what I build, and short notes on what I learn along the way.
 
-## Requirements
+It is a static Astro site. GitHub Pages builds and publishes it from `main`.
 
-- Node.js 24 LTS
-- pnpm 10
+## Run it
 
-## Start
+You need Node.js 24 and pnpm 10.
 
 ```sh
 pnpm install
-pnpm dev
+pnpm dev        # local site at http://localhost:4321
+pnpm validate   # format, type checks, tests and a full build
 ```
 
-Run the complete local quality gate before pushing:
+Run `pnpm validate` before you push.
 
-```sh
-pnpm validate
-```
+## Where things live
 
-## Make it yours
+- **Notes**: one Markdown file each in `src/content/notes/`. The file name is the URL. A note with `kind: story` and a `project` is the story behind a project and shows on that project's page.
+- **Drafts**: `drafts/notes/`. Git ignores this folder, so drafts never reach GitHub. Run `SHOW_DRAFTS=1 pnpm dev` to see them on the site.
+- **Projects**: `src/data/showcase.ts`. Add a row, or add the topic `showcase` to a public repo on GitHub. `pnpm sync` (and the nightly build) pulls releases, stars and dates into `src/data/live.json`.
+- **Words on the pages**: `src/versions/content.ts` and `src/versions/about.ts`.
+- **On/off switches**: `src/data/features.ts`. Flip a value and rebuild. A page that is off is not built and leaves the menu.
+- **Look**: `src/styles/tokens.css` and `DESIGN.md`.
 
-1. Replace the identity, email, and optional social image in `src/config/site.ts`.
-2. Replace English and Swedish copy in `src/i18n/translations.ts`.
-3. Change colors, type, spacing, and shape in `src/styles/tokens.css`.
-4. Change page composition in `src/components/HomePage.astro`.
-5. Replace `public/favicon.svg` and add a 1200×630 social image before launch.
-6. Set the production `SITE_URL` and, for project-based GitHub Pages, `BASE_PATH`.
+## Admin
 
-Search the repository for `example.com`, `Your Brand`, and `hello@example.com` before launch.
+`pnpm admin` starts a small local app for writing and publishing notes. See `admin/README.md`.
 
-## Languages
+## What the build makes
 
-The home page exists at `/en/` and `/sv/`. The root page uses a previously selected language, then the browser language, and finally English. The visible language selector always wins and stores the next preference locally.
+- `/rss.xml`: everything new on the site. Notes, new projects, releases and essays.
+- `/og/...png`: a share image for every note, project and main page, made at build time.
+- `/404.html`, `/sitemap-index.xml`, `/robots.txt` and `/llms.txt`.
 
-Every translated page must have:
+## Analytics
 
-- a real translation rather than silent English fallback content;
-- a self-referencing canonical URL;
-- reciprocal `hreflang` links;
-- localized titles, descriptions, image text, and structured data.
-
-## Images
-
-Keep transformable images under `src/assets/` and render them with `ResponsiveImage.astro`. It generates AVIF and WebP sources, responsive widths, lazy loading, and required alt-text validation. Use `priority` only for the single likely LCP image.
-
-Keep files under `public/` only when they must be copied without processing, such as favicons. Remote images must be explicitly allowlisted in `astro.config.mjs` and given trusted dimensions before use.
-
-See [docs/images.md](docs/images.md) for the complete image contract.
-
-## SEO and AI discovery
-
-- Static, textual HTML is the default.
-- `SeoHead.astro` owns canonical, alternate, Open Graph, Twitter, and JSON-LD metadata.
-- `robots.txt` allows all crawlers and advertises the sitemap.
-- `llms.txt` is generated from the same configuration and copy as the site.
-- Structured data must match visible page content; add schema types only when the page genuinely represents them.
-
-## Deployment
-
-### Cloudflare Pages
-
-- Build command: `pnpm build`
-- Output directory: `dist`
-- Node version: `24`
-- Environment: `SITE_URL=https://your-domain.example`, `BASE_PATH=/`
-
-### GitHub Pages
-
-The included Pages workflow publishes `dist/` after changes land on `main` and builds canonical URLs for `https://alfredji.com`.
-
-One-time repository and DNS setup:
-
-1. In **Settings → Pages**, choose **GitHub Actions** as the source and set the custom domain to `alfredji.com`.
-2. At the DNS provider, point the apex domain to GitHub Pages with `A` records for `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, and `185.199.111.153`.
-3. Add a `www` `CNAME` record pointing to `alialfredji.github.io` so GitHub can redirect `www.alfredji.com` to the apex domain.
-4. After DNS propagation, enable **Enforce HTTPS** in the repository's Pages settings.
-
-## Project commands
-
-| Command         | Purpose                         |
-| --------------- | ------------------------------- |
-| `pnpm dev`      | Start local development         |
-| `pnpm check`    | Type-check Astro and TypeScript |
-| `pnpm test`     | Run unit tests                  |
-| `pnpm build`    | Build production output         |
-| `pnpm format`   | Format supported files          |
-| `pnpm validate` | Run all required local checks   |
+Cloudflare Web Analytics. No cookies. The build reads the site token from `PUBLIC_CF_ANALYTICS_TOKEN`. Without it, the site has no analytics at all.

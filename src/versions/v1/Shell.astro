@@ -15,6 +15,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { withBase } from '../../lib/paths';
 import { person } from '../content';
 import { paths } from './format';
+import { cardImagePath, shareCardFor } from '../../lib/share';
 
 type Page =
   | 'home'
@@ -35,9 +36,18 @@ interface Props {
   current?: Page | undefined;
   /** Phone only: show the bigger portrait instead of the avatar. */
   bigPortrait?: boolean;
+  /** Keep the page out of search results (the 404). */
+  noindex?: boolean;
 }
 
-const { title, description, path, current, bigPortrait = false } = Astro.props;
+const {
+  title,
+  description,
+  path,
+  current,
+  bigPortrait = false,
+  noindex = false,
+} = Astro.props;
 const base = import.meta.env.BASE_URL;
 const home = current === 'home';
 const big = home || bigPortrait;
@@ -63,9 +73,16 @@ const pages: { id: Page; label: string; href: string; on: boolean }[] = [
   { id: 'tools', label: 'Tools I use', href: paths.tools, on: true },
 ];
 const menu = pages.filter((page) => page.on);
+
+// The page's share card, made at build time; the portrait when it has none.
+const card = noindex ? undefined : await shareCardFor(path);
+const image = card ? cardImagePath(card) : undefined;
+const imageAlt = card
+  ? [card.lead, card.rest].filter(Boolean).join(' ')
+  : undefined;
 ---
 
-<BaseLayout {title} {description} {canonicalPath}>
+<BaseLayout {title} {description} {canonicalPath} {noindex} {image} {imageAlt}>
   <div class:list={['v1-shell', big && 'v1-shell--big']}>
     <header class="v1-rail">
       {

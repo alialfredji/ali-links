@@ -1,33 +1,28 @@
 ---
+/**
+ * Cloudflare Web Analytics: cookie-free page views. The token comes from
+ * PUBLIC_CF_ANALYTICS_TOKEN at build time; without it nothing renders.
+ */
 import { siteConfig } from '../config/site';
-import { shouldLoadAnalytics } from '../lib/analytics';
+import { beaconConfig, shouldLoadAnalytics } from '../lib/analytics';
 
-const measurementId = siteConfig.analytics.googleMeasurementId;
+const token = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN?.trim();
 
 const enabled = shouldLoadAnalytics({
   isProduction: import.meta.env.PROD,
   hostname: Astro.site?.hostname,
   productionHostname: siteConfig.productionHostname,
-  measurementId,
+  token,
 });
-
-const loaderSrc = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
-
-// Kept as a string so the canonical gtag.js snippet reaches the browser
-// unchanged, the same way SeoHead emits JSON-LD.
-const bootstrap = [
-  'window.dataLayer = window.dataLayer || [];',
-  'function gtag(){dataLayer.push(arguments);}',
-  "gtag('js', new Date());",
-  `gtag('config', '${measurementId}');`,
-].join('\n');
 ---
 
 {
-  enabled && (
-    <Fragment>
-      <script is:inline async src={loaderSrc} />
-      <script is:inline set:html={bootstrap} />
-    </Fragment>
+  enabled && token && (
+    <script
+      is:inline
+      defer
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon={beaconConfig(token)}
+    />
   )
 }

@@ -27,6 +27,29 @@ export const person = {
   linkedinFollowers: '20K+',
 };
 
+/** Headlines of the list pages: grey lead, ink rest. */
+export const heads = {
+  projects: { lead: 'Projects.', rest: 'Things I made because I needed them.' },
+  log: { lead: 'Log.', rest: 'What I shipped, wrote and learned lately.' },
+  tools: {
+    lead: 'Tools I use.',
+    rest: 'The apps I open every day, and the ones I made for myself.',
+  },
+};
+
+/** The page for a link that goes nowhere. */
+export const notFound = {
+  lead: 'Not found.',
+  rest: 'This page isn’t here.',
+  line: 'Maybe it moved, or the link has a typo. These are good places to start.',
+};
+
+/** Under each note: ways to answer it. */
+export const noteReplies = {
+  email: 'Reply by email',
+  linkedin: 'Discuss on LinkedIn',
+};
+
 /** Home headline and intro. */
 export const intro = {
   v1: {
