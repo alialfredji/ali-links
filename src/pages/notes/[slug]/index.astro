@@ -3,7 +3,12 @@ import { render } from 'astro:content';
 import { features } from '../../../data/features';
 import { getNotes, readingMinutes, type Note } from '../../../lib/notes';
 import { withBase } from '../../../lib/paths';
-import { person, showcase } from '../../../versions/content';
+import {
+  links,
+  noteReplies,
+  person,
+  showcase,
+} from '../../../versions/content';
 import Draft from '../../../versions/v1/Draft.astro';
 import { formatLong, isProjectStory, paths } from '../../../versions/v1/format';
 import Links from '../../../versions/v1/Links.astro';
@@ -38,6 +43,16 @@ const { title, date, summary, topics, origin, link } = note.data;
 const project = showcase.find((p) => p.slug === note.data.project);
 const minutes = readingMinutes(note);
 const linkLabel = link ? new URL(link).hostname.replace(/^www\./, '') : '';
+
+// Ways to answer the note: an email with its title as the subject, or
+// LinkedIn, where I post most of what I write.
+const replies = [
+  {
+    label: noteReplies.email,
+    href: `${links.email}?subject=${encodeURIComponent(`Re: ${title}`)}`,
+  },
+  { label: noteReplies.linkedin, href: links.linkedin },
+];
 
 const around = [
   ...(newer ? [{ label: 'Previous note', note: newer }] : []),
@@ -105,6 +120,29 @@ const around = [
         </ul>
       )
     }
+
+    <ul class="v1-note__replies" aria-label="Reply">
+      {
+        replies.map((reply) => (
+          <li>
+            <a
+              href={reply.href}
+              target={reply.href.startsWith('http') ? '_blank' : undefined}
+              rel={
+                reply.href.startsWith('http')
+                  ? 'noopener noreferrer'
+                  : undefined
+              }
+            >
+              {reply.label}
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 17 17 7M8 7h9v9" />
+              </svg>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
   </article>
 
   {
@@ -168,6 +206,36 @@ const around = [
   }
   .v1-note__topics a:active {
     background: var(--bg-hover);
+  }
+
+  /* reply by email or on LinkedIn: small, quiet text links */
+  .v1-note__replies {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-6);
+    padding-block-start: var(--s-5);
+    border-block-start: 1px solid var(--border);
+  }
+  .v1-note__replies a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-1);
+    min-block-size: var(--tap);
+    color: var(--fg-2);
+    font: var(--t-ui);
+    transition: color var(--t-fast) var(--ease);
+  }
+  .v1-note__replies svg {
+    inline-size: 16px;
+    block-size: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.44;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .v1-note__replies a:active {
+    color: var(--fg);
   }
 
   /* the project the note is about: the one white panel above the text */
@@ -273,6 +341,12 @@ const around = [
     .v1-note__project:hover svg {
       color: var(--fg);
       translate: 3px 0;
+    }
+    .v1-note__replies a:hover {
+      color: var(--fg);
+      text-decoration: underline;
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 3px;
     }
     .v1-around a:hover .v1-around__title {
       text-decoration: underline;

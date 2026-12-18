@@ -1,0 +1,43 @@
+---
+import { features } from '../data/features';
+import { withBase } from '../lib/paths';
+import { notesPage } from '../versions/about';
+import { notFound, person } from '../versions/content';
+import { paths } from '../versions/v1/format';
+import Links from '../versions/v1/Links.astro';
+import Shell from '../versions/v1/Shell.astro';
+import Title from '../versions/v1/Title.astro';
+
+const base = import.meta.env.BASE_URL;
+const items = [
+  { label: notesPage.title, href: withBase(paths.notes, base) },
+  { label: 'Projects', href: withBase(paths.projects, base) },
+  ...(features.log ? [{ label: 'Log', href: withBase(paths.log, base) }] : []),
+  { label: 'Home', href: withBase(paths.home, base) },
+];
+---
+
+<Shell
+  title={`Not found - ${person.name}`}
+  description={notFound.line}
+  path="/404/"
+  noindex
+>
+  <div class="v1-404">
+    <Title lead={notFound.lead} rest={notFound.rest} />
+    <p class="v1-404__line">{notFound.line}</p>
+  </div>
+  <Links {items} />
+</Shell>
+
+<style>
+  .v1-404 {
+    display: grid;
+    gap: var(--s-4);
+  }
+  .v1-404__line {
+    color: var(--fg-2);
+    font: var(--t-lead);
+    text-wrap: pretty;
+  }
+</style>
