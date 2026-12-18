@@ -59,9 +59,14 @@ const picked = showcase.filter((p) => p.repo).map((p) => p.repo);
 const topic = await gh(
   `search/repositories?q=user:${OWNER}+topic:showcase&sort=updated`,
 );
-const extra = (topic?.items ?? [])
-  .map((r) => r.full_name)
-  .filter((full) => !picked.includes(full));
+// Public, non-fork repos only: a local token can see private repos too.
+// If GitHub is down, keep the last good list.
+const extra = topic
+  ? topic.items
+      .filter((r) => !r.private && !r.fork && !r.archived)
+      .map((r) => r.full_name)
+      .filter((full) => !picked.includes(full))
+  : (previous.extra ?? []);
 
 const projects = {};
 for (const full of [...picked, ...extra]) {

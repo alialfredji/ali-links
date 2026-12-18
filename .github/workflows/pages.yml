@@ -38,10 +38,15 @@ jobs:
         uses: actions/configure-pages@v6
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Block private drafts and rules
+        run: pnpm guard
       - name: Pull latest projects and essays
         run: pnpm sync
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Show what the sync found
+        run: |
+          node -e 'const l=require("./src/data/live.json");console.log("synced", l.syncedAt, "projects", Object.keys(l.projects).length, "tagged showcase:", (l.extra||[]).join(", ")||"none")'
       - name: Validate and build
         run: pnpm validate
       - name: Upload GitHub Pages artifact
@@ -60,3 +65,23 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+  # Nightly: list public repos that are not on the site yet in one issue.
+  new-repos:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Update the "New repos to consider" issue
+        run: node scripts/new-repos.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

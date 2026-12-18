@@ -4,7 +4,9 @@
  * vault (see the research notes in the PR). Lines marked CHECK need Ali's OK.
  */
 import live from '../data/live.json';
-import { showcase, ventures } from '../data/showcase';
+import { ventures } from '../data/showcase';
+// Hand-written rows plus repos tagged `showcase` on GitHub.
+import { projects as showcase } from '../data/projects';
 
 export { showcase, ventures, live };
 
