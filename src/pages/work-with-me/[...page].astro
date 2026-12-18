@@ -1,0 +1,306 @@
+---
+import { features, pageIf } from '../../data/features';
+import { person, workWithMe } from '../../versions/content';
+import { paths } from '../../versions/v1/format';
+import Links from '../../versions/v1/Links.astro';
+import Section from '../../versions/v1/Section.astro';
+import Shell from '../../versions/v1/Shell.astro';
+import Title from '../../versions/v1/Title.astro';
+
+export function getStaticPaths() {
+  return pageIf(features.workWithMe);
+}
+
+const open = workWithMe.offers.filter((offer) => offer.status === 'open');
+const later = workWithMe.offers.filter((offer) => offer.status !== 'open');
+
+/** Arrow paths: out of the site, or on to another page here. */
+const arrow = (href: string) =>
+  href.startsWith('http') || href.startsWith('mailto:')
+    ? 'M7 17 17 7M8 7h9v9'
+    : 'M5 12h14M13 6l6 6-6 6';
+const leaves = (href: string) => href.startsWith('http');
+---
+
+<Shell
+  title={`${workWithMe.title} - ${person.name}`}
+  description={workWithMe.lead}
+  path={paths.workWithMe}
+  current="work-with-me"
+>
+  <div class="v1-wwm">
+    <Title lead={`${workWithMe.title}.`} rest={workWithMe.headline} />
+    <p class="v1-wwm__lead">{workWithMe.lead}</p>
+  </div>
+
+  {
+    open.map((offer) => (
+      <section class="v1-open" aria-labelledby={`offer-${offer.id}`}>
+        <div class="v1-open__head">
+          <h2 class="v1-open__name" id={`offer-${offer.id}`}>
+            {offer.name}
+          </h2>
+          <span class="v1-status v1-status--open">{offer.statusLabel}</span>
+        </div>
+        <p class="v1-open__for">{offer.for}</p>
+        <p class="v1-open__body">{offer.body}</p>
+        <div class="v1-open__actions">
+          <a
+            class="btn btn--primary btn--wide v1-open__cta"
+            href={offer.cta.href}
+            target={leaves(offer.cta.href) ? '_blank' : undefined}
+            rel={leaves(offer.cta.href) ? 'noopener noreferrer' : undefined}
+          >
+            <span>{offer.cta.label}</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d={arrow(offer.cta.href)} />
+            </svg>
+          </a>
+          {offer.secondary && (
+            <a
+              class="v1-textlink"
+              href={offer.secondary.href}
+              target={leaves(offer.secondary.href) ? '_blank' : undefined}
+              rel={
+                leaves(offer.secondary.href) ? 'noopener noreferrer' : undefined
+              }
+            >
+              <span>{offer.secondary.label}</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={arrow(offer.secondary.href)} />
+              </svg>
+            </a>
+          )}
+        </div>
+      </section>
+    ))
+  }
+
+  <ul class="v1-later">
+    {
+      later.map((offer) => (
+        <li class="v1-later__row">
+          <div class="v1-later__head">
+            <h2 class="v1-later__name" id={`offer-${offer.id}`}>
+              {offer.name}
+            </h2>
+            <span class="v1-status">{offer.statusLabel}</span>
+          </div>
+          <p class="v1-later__for">{offer.for}</p>
+          <p class="v1-later__body">{offer.body}</p>
+          <a
+            class="v1-textlink v1-textlink--quiet"
+            href={offer.cta.href}
+            target={leaves(offer.cta.href) ? '_blank' : undefined}
+            rel={leaves(offer.cta.href) ? 'noopener noreferrer' : undefined}
+            aria-describedby={`offer-${offer.id}`}
+          >
+            <span>{offer.cta.label}</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d={arrow(offer.cta.href)} />
+            </svg>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+  <Section heading={workWithMe.help}>
+    <div class="v1-wwm__help">
+      <Links items={[workWithMe.helpCta]} />
+    </div>
+  </Section>
+</Shell>
+
+<style>
+  .v1-wwm {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .v1-wwm__lead {
+    color: var(--fg-2);
+    font: var(--t-lead);
+    text-wrap: pretty;
+  }
+  .v1-wwm__help {
+    margin-block-start: var(--s-3);
+  }
+
+  /* ---------- status chips: green means open, grey means later ---------- */
+
+  .v1-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    block-size: 22px;
+    padding-inline: var(--s-2);
+    border-radius: var(--r-pill);
+    background: var(--bg-hover);
+    color: var(--fg-2);
+    font: var(--t-label);
+    white-space: nowrap;
+  }
+  .v1-status--open {
+    background: var(--green-soft);
+    color: var(--green);
+  }
+  .v1-status--open::before {
+    content: '';
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  /* ---------- the open offer: the one panel on the page ---------- */
+
+  .v1-open {
+    display: grid;
+    gap: var(--s-3);
+    padding: var(--s-6) var(--s-5) var(--s-5);
+    border-radius: var(--r-lg);
+    background: var(--bg-subtle);
+  }
+  .v1-open__head,
+  .v1-later__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+  }
+  .v1-open__name {
+    font: var(--t-h2);
+    letter-spacing: var(--track-head);
+    text-wrap: balance;
+  }
+  .v1-open__for {
+    color: var(--fg-2);
+    font: var(--t-ui);
+  }
+  .v1-open__body {
+    max-inline-size: 60ch;
+    font: 400 17px/1.6 var(--font-sans);
+    text-wrap: pretty;
+  }
+  .v1-open__actions {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-2);
+    margin-block-start: var(--s-3);
+  }
+  .v1-open__cta svg,
+  .v1-textlink svg {
+    inline-size: 20px;
+    block-size: 20px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.44;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: translate var(--t-fast) var(--ease);
+  }
+
+  /* a link with an arrow, no box */
+  .v1-textlink {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-block-size: var(--tap);
+    border-radius: var(--r-sm);
+    font: 500 16px/24px var(--font-sans);
+  }
+  .v1-textlink svg {
+    color: var(--fg-3);
+  }
+  .v1-textlink--quiet {
+    color: var(--fg-2);
+    font: var(--t-ui);
+  }
+  .v1-textlink:active {
+    opacity: 0.6;
+  }
+
+  /* ---------- the later offers: open rows, muted ---------- */
+
+  .v1-later {
+    border-block: 1px solid var(--border);
+  }
+  .v1-later__row {
+    display: grid;
+    gap: var(--s-2);
+    padding-block: var(--s-6) var(--s-3);
+  }
+  .v1-later__row:not(:first-child) {
+    border-block-start: 1px solid var(--border);
+  }
+  .v1-later__name {
+    color: var(--fg-2);
+    font: 500 17px/24px var(--font-sans);
+    text-wrap: balance;
+  }
+  .v1-later__for,
+  .v1-later__body {
+    max-inline-size: 60ch;
+    color: var(--fg-2);
+    text-wrap: pretty;
+  }
+  .v1-later__for {
+    font: var(--t-small);
+  }
+  .v1-later__body {
+    font: var(--t-body);
+  }
+  .v1-later__row .v1-textlink {
+    justify-self: start;
+  }
+
+  @media (hover: hover) {
+    .v1-open__cta:hover svg,
+    .v1-textlink:hover svg {
+      translate: 3px 0;
+    }
+    .v1-open__cta[target='_blank']:hover svg,
+    .v1-textlink[target='_blank']:hover svg {
+      translate: 2px -2px;
+    }
+    .v1-textlink:hover {
+      color: var(--fg);
+    }
+    .v1-textlink:hover span {
+      text-decoration: underline;
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 3px;
+    }
+    .v1-textlink:hover svg {
+      color: var(--fg);
+    }
+  }
+
+  @media (min-width: 640px) {
+    .v1-open {
+      padding: var(--s-8);
+    }
+    .v1-open__actions {
+      grid-template-columns: auto auto;
+      align-items: center;
+      justify-content: start;
+      gap: var(--s-6);
+    }
+    .v1-open__cta {
+      inline-size: auto;
+      min-inline-size: 300px;
+      gap: var(--s-6);
+    }
+    .v1-later__row {
+      grid-template-columns: 200px minmax(0, 1fr);
+      column-gap: var(--s-6);
+      padding-block: var(--s-6);
+    }
+    .v1-later__head {
+      grid-row: 1 / span 3;
+      flex-direction: column;
+      align-items: start;
+    }
+  }
+</style>
