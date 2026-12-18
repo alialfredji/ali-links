@@ -6,6 +6,16 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { createPublisher, webUrl } from '../admin/publish.mjs';
 
+// CI runners have no git identity; the throwaway test repos need one to commit.
+for (const [key, value] of Object.entries({
+  GIT_AUTHOR_NAME: 'Test',
+  GIT_AUTHOR_EMAIL: 'test@example.com',
+  GIT_COMMITTER_NAME: 'Test',
+  GIT_COMMITTER_EMAIL: 'test@example.com',
+})) {
+  process.env[key] ??= value;
+}
+
 const ROOT = path.resolve(import.meta.dirname, '..');
 const temps: string[] = [];
 const tmp = () => {
