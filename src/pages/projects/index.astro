@@ -1,0 +1,62 @@
+---
+import { withBase } from '../../lib/paths';
+import { person, showcase, ventures } from '../../versions/content';
+import { paths, projectFacts } from '../../versions/v1/format';
+import Item from '../../versions/v1/Item.astro';
+import List from '../../versions/v1/List.astro';
+import Section from '../../versions/v1/Section.astro';
+import Shell from '../../versions/v1/Shell.astro';
+import Title from '../../versions/v1/Title.astro';
+
+const base = import.meta.env.BASE_URL;
+const rest = 'Things I made because I needed them.';
+---
+
+<Shell
+  title={`Projects - ${person.name}`}
+  description={rest}
+  path={paths.projects}
+  current="projects"
+>
+  <div class="v1-projects">
+    <Title lead="Projects." {rest} />
+    <List>
+      {
+        showcase.map((project) => (
+          <Item
+            name={project.name}
+            kind={project.kind}
+            line={project.line}
+            meta={projectFacts(project.repo)}
+            href={withBase(paths.project(project.slug), base)}
+            phoneMeta="below"
+          />
+        ))
+      }
+    </List>
+  </div>
+
+  <Section heading="Companies and writing">
+    <List>
+      {
+        ventures.map((venture) => (
+          <Item
+            name={venture.name}
+            kind={venture.role}
+            line={venture.line}
+            meta={[venture.years]}
+            href={venture.url}
+            phoneMeta="below"
+          />
+        ))
+      }
+    </List>
+  </Section>
+</Shell>
+
+<style>
+  .v1-projects {
+    display: grid;
+    gap: var(--s-4);
+  }
+</style>

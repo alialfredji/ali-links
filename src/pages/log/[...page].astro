@@ -1,0 +1,180 @@
+---
+import { features, pageIf } from '../../data/features';
+import { getNotes } from '../../lib/notes';
+import { withBase } from '../../lib/paths';
+import { person } from '../../versions/content';
+import Facts from '../../versions/v1/Facts.astro';
+import { formatDay, paths } from '../../versions/v1/format';
+import Item from '../../versions/v1/Item.astro';
+import List from '../../versions/v1/List.astro';
+import {
+  buildLog,
+  byMonth,
+  logFilters,
+  logKindLabel,
+} from '../../versions/v1/log';
+import Section from '../../versions/v1/Section.astro';
+import Shell from '../../versions/v1/Shell.astro';
+import Title from '../../versions/v1/Title.astro';
+
+export function getStaticPaths() {
+  return pageIf(features.log);
+}
+
+const base = import.meta.env.BASE_URL;
+const entries = buildLog(await getNotes());
+const months = byMonth(entries);
+const rest = 'What I shipped, wrote and learned lately.';
+const lead =
+  'Everything I put out, newest first. Apps and releases, notes, essays and new things I tried.';
+
+/** Only offer the kinds there is something for, with a count each. */
+const counts = new Map<string, number>();
+for (const entry of entries)
+  counts.set(entry.kind, (counts.get(entry.kind) ?? 0) + 1);
+const filters = logFilters.filter((f) => counts.has(f.kind));
+// the four biggest kinds, so the counts sit on one row
+const facts = filters
+  .filter((f) => f.kind !== 'learned')
+  .map((f) => ({
+    label: f.label,
+    value: String(counts.get(f.kind)),
+  }));
+
+const href = (path?: string) =>
+  path && !path.startsWith('http') ? withBase(path, base) : path;
+---
+
+<Shell
+  title={`Log - ${person.name}`}
+  description={rest}
+  path={paths.log}
+  current="log"
+>
+  <div class="v1-log">
+    <Title lead="Log." {rest} />
+    <p class="v1-log__lead">{lead}</p>
+    <Facts items={facts} />
+
+    {
+      filters.length > 1 && (
+        <div class="v1-filter" role="group" aria-label="Show">
+          <button type="button" data-v1-kind="" aria-pressed="true">
+            All
+          </button>
+          {filters.map((f) => (
+            <button type="button" data-v1-kind={f.kind} aria-pressed="false">
+              {f.label}
+            </button>
+          ))}
+        </div>
+      )
+    }
+  </div>
+
+  {
+    months.map((month) => (
+      <div data-v1-month>
+        <Section heading={month.name}>
+          <List>
+            {month.entries.map((entry) => (
+              <Item
+                name={entry.text}
+                kind={logKindLabel[entry.kind]}
+                meta={[formatDay(entry.day)]}
+                href={href(entry.href)}
+                draft={entry.draft ?? false}
+                topics={[entry.kind]}
+                phoneMeta="below"
+              />
+            ))}
+          </List>
+        </Section>
+      </div>
+    ))
+  }
+</Shell>
+
+<script>
+  const buttons = [
+    ...document.querySelectorAll<HTMLButtonElement>('[data-v1-kind]'),
+  ];
+  const months = [...document.querySelectorAll<HTMLElement>('[data-v1-month]')];
+
+  function show(kind: string) {
+    const match = buttons.some((b) => b.dataset.v1Kind === kind) ? kind : '';
+    for (const button of buttons) {
+      button.setAttribute(
+        'aria-pressed',
+        String(button.dataset.v1Kind === match),
+      );
+    }
+    for (const month of months) {
+      let first = true;
+      for (const row of month.querySelectorAll<HTMLElement>('li')) {
+        const visible = !match || row.dataset.topics === match;
+        row.hidden = !visible;
+        row.toggleAttribute('data-first', visible && first);
+        if (visible) first = false;
+      }
+      // a month with nothing left goes away with its rows
+      month.hidden = first;
+    }
+    const url = new URL(location.href);
+    if (match) url.searchParams.set('show', match);
+    else url.searchParams.delete('show');
+    history.replaceState(history.state, '', url);
+  }
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => show(button.dataset.v1Kind ?? ''));
+  }
+  const start = new URL(location.href).searchParams.get('show');
+  if (start) show(start);
+</script>
+
+<style>
+  .v1-log {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .v1-log__lead {
+    margin-block-start: calc(var(--s-2) * -1);
+    color: var(--fg-2);
+    font: var(--t-lead);
+    text-wrap: pretty;
+  }
+
+  .v1-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .v1-filter button {
+    min-block-size: var(--tap);
+    padding-inline: var(--s-4);
+    border-radius: var(--r-md);
+    background: var(--bg-subtle);
+    font: var(--t-ui);
+    transition:
+      background-color var(--t-fast) var(--ease),
+      scale var(--t-fast) var(--ease);
+  }
+  .v1-filter button[aria-pressed='true'] {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .v1-filter button:active {
+    scale: 0.96;
+  }
+  @media (hover: hover) {
+    .v1-filter button[aria-pressed='false']:hover {
+      background: var(--bg-hover);
+    }
+  }
+
+  /* the first row left by a filter has no line above it */
+  [data-v1-month] :global(li[data-first]) {
+    border-block-start-color: transparent;
+  }
+</style>
