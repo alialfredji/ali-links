@@ -281,8 +281,8 @@ async function showList(tab) {
     view().innerHTML = `
       <header class="topbar">
         <h1>Notes</h1>
+        <a class="btn btn-ghost site-link" href="#/site">Site text</a>
         <div class="head-actions">
-          <a class="btn btn-ghost" href="#/site">Site text</a>
           <button type="button" class="btn btn-secondary" data-act="draft">${icon('sparkles', 16)}Draft with Claude</button>
           <button type="button" class="btn btn-primary" data-act="new">${icon('plus', 16)}New note<kbd class="kbd-inv">N</kbd></button>
         </div>
@@ -1117,9 +1117,8 @@ function markSiteDirty() {
   const btn = $('#site-save');
   btn.className = `btn ${n ? 'btn-primary' : 'btn-soft'}`;
   btn.disabled = !n;
-  btn.textContent = n
-    ? `Save and publish ${plural(n, 'change')}`
-    : 'No changes';
+  btn.textContent = n ? `Publish ${n}` : 'Saved';
+  btn.title = n ? `Save and publish ${plural(n, 'change')}` : '';
 }
 
 function filterSite(q) {
@@ -1145,8 +1144,7 @@ async function loadSiteFile(p, keepShip = false) {
       <header class="topbar ed-top">
         <a class="btn btn-ghost btn-icon" href="#/site" aria-label="Back to site text">${icon('arrow-left')}</a>
         <h1 class="sf-title">${esc(file.label)}</h1>
-        <span class="grow"></span>
-        <button type="button" id="site-save" class="btn btn-soft" disabled>No changes</button>
+        <button type="button" id="site-save" class="btn btn-soft" disabled>Saved</button>
       </header>
       <div id="ship-slot" class="ship-slot"></div>
       <p class="note-line">${esc(file.path)}. Only the words and switches can change here, never the code around them.</p>

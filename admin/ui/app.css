@@ -838,3 +838,9 @@ input[type='date'].input {
   resize: none;
   min-height: 44px;
 }
+.topbar .site-link {
+  margin-left: auto;
+}
+.ed-top .sf-title {
+  flex: 1;
+}
