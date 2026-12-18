@@ -1,11 +1,10 @@
-/* Base design tokens, v2. The look follows significa.co: an off-white page with white
+/* Base design tokens, v2. Ali's own design system: an off-white page with white
    panels, near-black ink, big bold headlines, 16px-radius controls, thin 1.2px icons,
    one yellow accent for focus and selection, calm 150ms motion.
    App mechanics (tab bar, sheets, density) still follow Vercel Geist and Linear.
    Copy this file into a new project as-is, then add project tokens below it.
 
    Font: Inter Tight for everything, numbers included (tabular figures, so digits line up).
-   Significa's own font is private; Inter Tight is the closest free match.
    A mono font is only for code blocks, never for numbers, times or IDs.
    - <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
    - npm i @fontsource-variable/inter-tight

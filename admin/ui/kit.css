@@ -1230,7 +1230,7 @@ kbd {
   background: var(--bg-subtle);
 }
 
-/* website v2 pieces (from significa.co) */
+/* website v2 pieces */
 .eyebrow-meta {
   font: var(--t-label);
   letter-spacing: var(--track-label);
