@@ -9,7 +9,9 @@ Notes are Markdown files. Drafts are private; published notes are public.
 
 - Drafts: `drafts/notes/<slug>.md` (git-ignored, never commit).
 - Published: `src/content/notes/<slug>.md`. Never write here. Ali publishes
-  from the admin (`pnpm admin`, then http://127.0.0.1:4401).
+  from the admin (`pnpm admin`, then http://127.0.0.1:4401). Publish runs the
+  checks, commits only that note and pushes to `main`; the site is live in
+  about a minute.
 
 ## Steps
 
@@ -26,7 +28,9 @@ Notes are Markdown files. Drafts are private; published notes are public.
 3. Write the draft to `drafts/notes/<slug>.md` with every source listed under
    `sources` (type, label, date, ref). Use his sentences. Never invent lived
    experience. Explain any name or tool the first time, for a stranger.
-4. Check: `NODE_ENV=production pnpm check` (validates the frontmatter) and
+4. Check: `NODE_ENV=production pnpm check` (validates the frontmatter),
+   `node scripts/lint-note.mjs drafts/notes/<slug>.md` (the hard rules that
+   block a publish; ignore its `sources` error, publish strips them) and
    the linter `~/.claude/skills/social-post/scripts/lint_post.py` for notes
    or `~/.claude/skills/substack-essay/scripts/lint_essay.py` for stories.
 5. Tell Ali the title, the slug and the sources, and that it is waiting in
