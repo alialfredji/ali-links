@@ -4,7 +4,6 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 
-// @ts-expect-error plain JS module
 import { createPublisher, webUrl } from '../admin/publish.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');

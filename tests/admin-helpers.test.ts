@@ -1,15 +1,10 @@
 import crypto from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 
-// @ts-expect-error plain JS module
 import { scanValues, applyChanges } from '../admin/site-text.mjs';
-// @ts-expect-error plain JS module
 import { createAccessCheck } from '../admin/access.mjs';
-// @ts-expect-error plain JS module
 import { lintNote } from '../scripts/lint-note.mjs';
-// @ts-expect-error plain JS module
 import { checkFile } from '../scripts/guard-commit.mjs';
-// @ts-expect-error plain JS module
 import { toConsider } from '../scripts/new-repos.mjs';
 import { withTopicProjects, kindOf } from '../src/data/projects';
 import type { ShowcaseProject } from '../src/data/showcase';
@@ -31,7 +26,7 @@ export const features = {
 describe('site text', () => {
   it('finds only values, never keys, types, imports or comments', () => {
     const v = scanValues(SRC);
-    expect(v.map((x: { value: unknown }) => x.value)).toEqual([
+    expect(v.map((x) => x.value)).toEqual([
       true,
       false,
       "It's mine",
@@ -39,7 +34,7 @@ describe('site text', () => {
       'first',
       'second',
     ]);
-    expect(v.map((x: { key: string }) => x.key)).toEqual([
+    expect(v.map((x) => x.key)).toEqual([
       'shop',
       'workWithMe',
       'title',
@@ -59,7 +54,7 @@ describe('site text', () => {
     expect(
       out.replace(/title: .*\n/, '').replace('shop: false', 'shop: true'),
     ).toBe(SRC.replace(/title: .*\n/, ''));
-    expect(scanValues(out)[2].value).toBe("Ali's new 'line'\nnext");
+    expect(scanValues(out)[2]?.value).toBe("Ali's new 'line'\nnext");
   });
 
   it('refuses the wrong type and unknown fields', () => {
