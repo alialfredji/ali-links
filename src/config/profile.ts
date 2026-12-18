@@ -7,7 +7,6 @@ import {
   siYoutube,
 } from 'simple-icons';
 
-// import modernBuilderBanner from '../assets/modern-builder-banner-short.png';
 import profilePic from '../assets/profile-portrait.png';
 
 export interface ProfileImage {
@@ -20,14 +19,6 @@ export interface SocialLink {
   label: string;
   href: string;
   icon: { path: string };
-}
-
-export interface PrimaryLink {
-  id: string;
-  label: string;
-  href?: string;
-  /** Renders an inline panel below the row instead of navigating away. */
-  expands?: 'newsletter';
 }
 
 export interface Newsletter {
@@ -50,16 +41,11 @@ export interface Company {
 
 export interface Profile {
   name: string;
-  headline: string;
   email: string;
   /** The studio Ali runs. Shown as a link and used in JSON-LD (`worksFor`). */
   company: Company;
-  bio?: readonly string[];
   image: ProfileImage;
-  // banner: ProfileImage;
   socials: readonly SocialLink[];
-  links: readonly PrimaryLink[];
-  newsletter: Newsletter;
 }
 
 const email = 'alfredjiali@gmail.com';
@@ -70,20 +56,12 @@ const linkedinIcon = {
 
 export const profile: Profile = {
   name: 'Ali Alfredji',
-  headline: `Tech Entrepreneur & Software Engineer`,
   email: email,
   company,
-  // bio: [
-  //   '10+ years building scalable products and systems across startups and enterprises. I help businesses operate better with AI, and apply the same practices to products, workflows, and internal systems.',
-  // ],
   image: {
     src: profilePic,
     alt: 'Ali Alfredji, black and white portrait',
   },
-  // banner: {
-  //   src: modernBuilderBanner,
-  //   alt: 'Modern Builder.',
-  // },
   socials: [
     {
       id: 'substack',
@@ -128,40 +106,4 @@ export const profile: Profile = {
     //   icon: siTiktok,
     // },
   ],
-  links: [
-    {
-      id: 'newsletter',
-      label: 'Join my community',
-      expands: 'newsletter',
-    },
-    {
-      id: 'studio',
-      label: `My studio: ${company.name}`,
-      href: company.url,
-    },
-    {
-      id: 'contact',
-      label: 'Email me',
-      href: `mailto:${email}`,
-    },
-    // {
-    //   id: 'book-call',
-    //   label: 'Book a 15-min call',
-    //   href: 'https://cal.com/alialfredji/15min',
-    // },
-    {
-      id: 'portfolio',
-      label: 'Portfolio',
-    },
-    {
-      id: 'about',
-      label: 'About me',
-    },
-  ],
-  newsletter: {
-    publicationUrl: 'https://alialf.substack.com',
-    subscribeUrl: 'https://alialf.substack.com/subscribe',
-    pitch:
-      'Practical field notes on building software, products, and workflows with AI. Future proof yourself to be relevant.',
-  },
 };
