@@ -174,7 +174,9 @@ function markdown(src) {
 
 /* ── state ───────────────────────────────────────────────── */
 const S = {
-  view: null, // 'list' | 'edit'
+  view: null, // 'list' | 'edit' | 'site' | 'site-file'
+  ship: null, // the last publish (checks, commit, push)
+  site: null,
   posts: [],
   projects: [],
   tab: 'drafts',
@@ -280,6 +282,7 @@ async function showList(tab) {
       <header class="topbar">
         <h1>Notes</h1>
         <div class="head-actions">
+          <a class="btn btn-ghost" href="#/site">Site text</a>
           <button type="button" class="btn btn-secondary" data-act="draft">${icon('sparkles', 16)}Draft with Claude</button>
           <button type="button" class="btn btn-primary" data-act="new">${icon('plus', 16)}New note<kbd class="kbd-inv">N</kbd></button>
         </div>
@@ -402,6 +405,7 @@ function renderEditor() {
           : `<button type="button" class="btn btn-secondary desk-only" data-act="unpublish">Unpublish</button>`
       }
     </header>
+    <div id="ship-slot" class="ship-slot"></div>
     ${p.error ? `<div class="verdict bad">${esc(p.error)}</div>` : ''}
     <div class="ed">
       <section class="ed-main">
@@ -450,7 +454,7 @@ function renderEditor() {
               ? `<button type="button" class="btn btn-primary btn-lg btn-block phone-only" data-act="publish">${icon('upload', 16)}Publish</button>
                  <div id="del-slot"><button type="button" class="btn btn-ghost btn-block danger" data-act="ask-delete">${icon('trash', 16)}Delete draft</button></div>`
               : `<button type="button" class="btn btn-secondary btn-lg btn-block" data-act="unpublish">Move back to drafts</button>
-                 <p class="note-line">Published notes show on the site after the next build.</p>`
+                 <p class="note-line">Saving a published note puts the change live. It runs the checks, commits and pushes to GitHub.</p>`
           }
         </section>
       </aside>
@@ -458,6 +462,7 @@ function renderEditor() {
 
   ed.saved = snapshot();
   markDirty();
+  if (S.ship) renderShip();
   const title = $('#f-title'),
     body = $('#f-body');
   requestAnimationFrame(() => [title, body, $('#f-summary')].forEach(grow));
@@ -473,6 +478,7 @@ function renderEditor() {
 }
 
 async function showEditor(slug) {
+  if (S.editor?.slug !== slug) S.ship = null;
   S.view = 'edit';
   view().innerHTML = `<div class="topbar"><span class="skel sk sk-40"></span></div><div class="paper"><span class="skel sk sk-title"></span><span class="skel sk sk-line"></span></div>`;
   try {
@@ -502,14 +508,15 @@ async function save({ quiet = false } = {}) {
     return false;
   }
   try {
-    const post = await api(`/api/posts/${encodeURIComponent(ed.slug)}`, {
-      method: 'PUT',
-      body: state,
-    });
+    const { ship, ...post } = await api(
+      `/api/posts/${encodeURIComponent(ed.slug)}`,
+      { method: 'PUT', body: state },
+    );
     ed.post = post;
     ed.saved = snapshot();
     markDirty();
-    if (!quiet) toast('Saved');
+    if (ship) watchShip(ship);
+    else if (!quiet) toast('Saved');
     return true;
   } catch (e) {
     toast(e.message);
@@ -521,12 +528,15 @@ async function publish() {
   const ed = S.editor;
   if (!(await save({ quiet: true }))) return;
   try {
-    ed.post = await api(`/api/posts/${encodeURIComponent(ed.slug)}/publish`, {
-      method: 'POST',
-      body: {},
-    });
+    const { ship, ...post } = await api(
+      `/api/posts/${encodeURIComponent(ed.slug)}/publish`,
+      { method: 'POST', body: {} },
+    );
+    ed.post = post;
+    S.ship = ship;
     renderEditor();
-    toast('Published. It shows on the site after the next build.');
+    history.replaceState(null, '', `#/edit/${ed.slug}`);
+    watchShip(ship);
   } catch (e) {
     toast(e.message);
   }
@@ -536,12 +546,14 @@ async function unpublish() {
   const ed = S.editor;
   if (!(await save({ quiet: true }))) return;
   try {
-    ed.post = await api(`/api/posts/${encodeURIComponent(ed.slug)}/unpublish`, {
-      method: 'POST',
-      body: {},
-    });
+    const { ship, ...post } = await api(
+      `/api/posts/${encodeURIComponent(ed.slug)}/unpublish`,
+      { method: 'POST', body: {} },
+    );
+    ed.post = post;
+    S.ship = ship;
     renderEditor();
-    toast('Moved back to drafts');
+    watchShip(ship);
   } catch (e) {
     toast(e.message);
   }
@@ -961,10 +973,226 @@ async function resumeJob() {
   }
 }
 
+/* ── ship status: checks, commit, push ───────────────────── */
+let shipTimer = null;
+
+function shipHtml(j) {
+  if (!j) return '';
+  if (j.status === 'running')
+    return `<div class="ship ship-run" role="status"><span class="pulse sm" aria-hidden="true"></span>
+      <span><b>${esc(j.label)}.</b> ${esc(j.stageText)}…</span><span class="num muted">${fmtTime(j.seconds || 0)}</span></div>`;
+  const warn = j.warnings?.length
+    ? `<p class="ship-warn">Worth a look: ${esc(j.warnings.join(' '))}</p>`
+    : '';
+  if (j.status === 'done')
+    return `<div class="verdict ok ship" role="status">
+      <p><b>${j.changed === false ? 'Nothing new to publish.' : 'Done. Live on the site in about a minute.'}</b>
+      ${j.commit ? (j.url ? `<a href="${esc(j.url)}" target="_blank" rel="noopener">Commit ${esc(j.commit)}</a>` : `Commit ${esc(j.commit)}`) : ''}</p>${warn}</div>`;
+  return `<div class="verdict bad ship" role="alert">
+    <p><b>${esc(j.error)}</b>${j.reverted ? ' Your files are back the way they were.' : ''}</p>
+    ${j.output ? `<details><summary>Details</summary><pre>${esc(j.output)}</pre></details>` : ''}
+    <button type="button" class="btn btn-soft" data-act="ship-ok">OK</button></div>`;
+}
+
+function renderShip() {
+  const slot = $('#ship-slot');
+  if (slot) slot.innerHTML = shipHtml(S.ship);
+}
+
+function watchShip(ship) {
+  S.ship = ship;
+  renderShip();
+  clearTimeout(shipTimer);
+  const tick = async () => {
+    try {
+      S.ship = await api(`/api/ships/${S.ship.id}`);
+    } catch (e) {
+      S.ship = { ...S.ship, status: 'failed', error: e.message };
+    }
+    renderShip();
+    if (S.ship.status === 'running') shipTimer = setTimeout(tick, 1200);
+    else shipDone(S.ship);
+  };
+  shipTimer = setTimeout(tick, 800);
+}
+
+async function shipDone(j) {
+  if (j.status === 'done') {
+    toast(j.changed === false ? 'Already live' : 'Live in about a minute');
+    return;
+  }
+  toast("That didn't go out.");
+  // A failed publish puts the note back as a draft: reload what is on disk.
+  // A failed edit of a live note keeps your text here, unsaved, to fix.
+  if (S.view === 'edit' && S.editor && j.reverted) {
+    try {
+      const post = await api(`/api/posts/${encodeURIComponent(S.editor.slug)}`);
+      if (post.draft !== S.editor.post.draft) {
+        S.editor.post = post;
+        renderEditor();
+      } else {
+        S.editor.saved = '';
+        markDirty();
+      }
+    } catch {}
+  }
+  // A failed site text save: the file is back as it was; keep the edits here.
+  if (S.view === 'site-file' && S.site && j.reverted) {
+    try {
+      S.site.file = await api(
+        `/api/site?path=${encodeURIComponent(S.site.path)}`,
+      );
+      markSiteDirty();
+    } catch {}
+  }
+}
+
+/* ── site text ───────────────────────────────────────────── */
+async function showSiteList() {
+  S.view = 'site';
+  S.editor = null;
+  S.site = null;
+  view().innerHTML = `
+    <header class="topbar">
+      <a class="btn btn-ghost btn-icon" href="#/" aria-label="Back to notes">${icon('arrow-left')}</a>
+      <h1>Site text</h1>
+    </header>
+    <p class="note-line">The words and on/off switches the site uses. Saving runs the checks, commits the file and pushes it, so it is live in about a minute and kept in git.</p>
+    <div id="site-files"><div class="group rows">${'<div class="row"><span class="skel sk sk-60"></span></div>'.repeat(3)}</div></div>`;
+  slideIn(view(), 1);
+  try {
+    const { files } = await api('/api/site');
+    const groups = [...new Set(files.map((f) => f.group))];
+    $('#site-files').innerHTML = files.length
+      ? groups
+          .map(
+            (g) => `<h2 class="group-label">${esc(g || 'Files')}</h2>
+          <div class="group rows">${files
+            .filter((f) => f.group === g)
+            .map(
+              (
+                f,
+              ) => `<a class="row enter" href="#/site/${encodeURIComponent(f.path)}">
+              <span class="row-main"><span class="row-title">${esc(f.label)}</span>
+              <span class="row-meta">${esc(f.path)}</span></span>${icon('chevron-right', 16)}</a>`,
+            )
+            .join('')}</div>`,
+          )
+          .join('')
+      : `<div class="empty"><p>No site text files found.</p></div>`;
+  } catch (e) {
+    $('#site-files').innerHTML =
+      `<div class="verdict bad">${esc(e.message)}</div>`;
+  }
+}
+
+function siteFieldHtml(f) {
+  const label = `${esc(f.key || 'Text')} <span class="muted num">line ${f.line}</span>`;
+  if (f.kind === 'boolean')
+    return `<label class="sf sf-bool" data-i="${f.index}">
+      <span class="sf-label">${label}</span>
+      <input type="checkbox" class="switch" data-i="${f.index}" ${f.value ? 'checked' : ''} aria-label="${esc(f.key || 'Switch')}"></label>`;
+  return `<div class="sf" data-i="${f.index}">
+    <label class="sf-label" for="sf-${f.index}">${label}</label>
+    <textarea class="input textarea" id="sf-${f.index}" data-i="${f.index}" rows="1">${esc(f.value)}</textarea></div>`;
+}
+
+function siteChanges() {
+  const st = S.site;
+  const changes = [];
+  for (const f of st.file.fields) {
+    const el = $(`[data-i="${f.index}"].switch, textarea[data-i="${f.index}"]`);
+    if (!el) continue;
+    const value = f.kind === 'boolean' ? el.checked : el.value;
+    if (value !== f.value) changes.push({ index: f.index, value });
+  }
+  return changes;
+}
+
+function markSiteDirty() {
+  const st = S.site;
+  if (!st) return;
+  const n = siteChanges().length;
+  st.dirty = n > 0;
+  const btn = $('#site-save');
+  btn.className = `btn ${n ? 'btn-primary' : 'btn-soft'}`;
+  btn.disabled = !n;
+  btn.textContent = n
+    ? `Save and publish ${plural(n, 'change')}`
+    : 'No changes';
+}
+
+function filterSite(q) {
+  const t = q.trim().toLowerCase();
+  for (const f of S.site.file.fields) {
+    const el = $(`.sf[data-i="${f.index}"]`);
+    if (!el) continue;
+    el.hidden = !!t && !`${f.key} ${f.value}`.toLowerCase().includes(t);
+  }
+}
+
+async function loadSiteFile(p, keepShip = false) {
+  S.view = 'site-file';
+  S.editor = null;
+  if (!keepShip) S.ship = null;
+  view().innerHTML = `<div class="topbar"><span class="skel sk sk-40"></span></div>`;
+  try {
+    const file = await api(`/api/site?path=${encodeURIComponent(p)}`);
+    S.site = { path: p, file, dirty: false };
+    const bools = file.fields.filter((f) => f.kind === 'boolean');
+    const texts = file.fields.filter((f) => f.kind === 'string');
+    view().innerHTML = `
+      <header class="topbar ed-top">
+        <a class="btn btn-ghost btn-icon" href="#/site" aria-label="Back to site text">${icon('arrow-left')}</a>
+        <h1 class="sf-title">${esc(file.label)}</h1>
+        <span class="grow"></span>
+        <button type="button" id="site-save" class="btn btn-soft" disabled>No changes</button>
+      </header>
+      <div id="ship-slot" class="ship-slot"></div>
+      <p class="note-line">${esc(file.path)}. Only the words and switches can change here, never the code around them.</p>
+      ${bools.length ? `<h2 class="group-label">On/off</h2><div class="group sf-group">${bools.map(siteFieldHtml).join('')}</div>` : ''}
+      ${
+        texts.length
+          ? `<div class="list-tools"><h2 class="group-label">Text</h2>
+        <label class="search">${icon('search', 16)}<input class="input" type="search" id="sf-q" placeholder="Find text" aria-label="Find text" autocomplete="off"></label></div>
+        <div class="group sf-group">${texts.map(siteFieldHtml).join('')}</div>`
+          : ''
+      }`;
+    $$('.sf textarea').forEach((t) => requestAnimationFrame(() => grow(t)));
+    $('#sf-q')?.addEventListener('input', (e) => filterSite(e.target.value));
+    if (S.ship) renderShip();
+    slideIn(view(), 1);
+  } catch (e) {
+    view().innerHTML = `<header class="topbar"><a class="btn btn-ghost btn-icon" href="#/site" aria-label="Back">${icon('arrow-left')}</a></header>
+      <div class="empty"><p>${esc(e.message)}</p></div>`;
+  }
+}
+
+async function saveSite() {
+  const st = S.site;
+  const changes = siteChanges();
+  if (!changes.length) return;
+  const btn = $('#site-save');
+  btn.disabled = true;
+  try {
+    const { ship, ...file } = await api('/api/site', {
+      method: 'PUT',
+      body: { path: st.path, hash: st.file.hash, changes },
+    });
+    st.file = file;
+    st.dirty = false;
+    markSiteDirty();
+    watchShip(ship);
+  } catch (e) {
+    btn.disabled = false;
+    toast(e.message);
+  }
+}
+
 /* ── events ──────────────────────────────────────────────── */
 document.addEventListener('click', async (e) => {
   const t = e.target.closest(
-    '[data-act],[data-tab],[data-mode],#save,#f-kind button,#f-topics .chip',
+    '[data-act],[data-tab],[data-mode],#save,#site-save,#f-kind button,#f-topics .chip',
   );
   if (!t) return;
   if (t.dataset.tab) {
@@ -982,6 +1210,7 @@ document.addEventListener('click', async (e) => {
   }
   if (t.dataset.mode) return setMode(t.dataset.mode);
   if (t.id === 'save') return save();
+  if (t.id === 'site-save') return saveSite();
   if (t.closest('#f-kind')) {
     $$('#f-kind button').forEach((b) =>
       b.setAttribute('aria-pressed', String(b === t)),
@@ -1024,6 +1253,9 @@ document.addEventListener('click', async (e) => {
       return S.job?.status === 'failed'
         ? openProgressSheet()
         : openProgressSheet();
+    case 'ship-ok':
+      S.ship = null;
+      return renderShip();
     case 'dismiss-job':
       S.job = null;
       return closeSheet();
@@ -1038,6 +1270,7 @@ document.addEventListener('keydown', (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
     e.preventDefault();
     if (S.view === 'edit') save();
+    if (S.view === 'site-file') saveSite();
     return;
   }
   if (e.metaKey || e.ctrlKey || e.altKey || sheetOpen()) return;
@@ -1059,9 +1292,17 @@ document.addEventListener('input', (e) => {
   markDirty();
 });
 document.addEventListener('change', (e) => inEditor(e) && markDirty());
+document.addEventListener('input', (e) => {
+  if (S.view !== 'site-file' || !e.target.matches?.('[data-i]')) return;
+  if (e.target.matches('textarea')) grow(e.target);
+  markSiteDirty();
+});
+document.addEventListener('change', (e) => {
+  if (S.view === 'site-file' && e.target.matches?.('.switch')) markSiteDirty();
+});
 
 addEventListener('beforeunload', (e) => {
-  if (S.editor?.dirty) {
+  if (S.editor?.dirty || (S.view === 'site-file' && S.site?.dirty)) {
     e.preventDefault();
     e.returnValue = '';
   }
@@ -1079,7 +1320,18 @@ async function route() {
     }
     toast('Saved');
   }
+  if (
+    S.view === 'site-file' &&
+    S.site?.dirty &&
+    !confirm('Leave without saving these changes?')
+  ) {
+    history.replaceState(null, '', lastHash);
+    return;
+  }
   lastHash = h;
+  if (h === '#/site') return showSiteList();
+  const sf = /^#\/site\/(.+)$/.exec(h);
+  if (sf) return loadSiteFile(decodeURIComponent(sf[1]));
   const m = /^#\/edit\/([a-z0-9-]+)$/.exec(h);
   if (m) {
     if (sheetOpen()) await closeSheet(true);

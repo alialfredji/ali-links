@@ -9,7 +9,9 @@
  *
  *   pnpm admin
  *
- * Env: ADMIN_PORT (4401), REPO_DIR, DRAFTS_DIR, VOICENOTES_DIR, ADMIN_ORIGIN.
+ * Env: ADMIN_PORT (4401), REPO_DIR, DRAFTS_DIR, VOICENOTES_DIR, ADMIN_ORIGIN,
+ * PUBLISH_BRANCH (main), PUBLISH_REMOTE (origin), PUBLISH_CHECK (pnpm check),
+ * ACCESS_TEAM_DOMAIN, ACCESS_AUD, ACCESS_EMAILS. See admin/README.md.
  */
 import http from 'node:http';
 import fs from 'node:fs/promises';
@@ -20,6 +22,16 @@ import crypto from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
+import { createPublisher, ShipError } from './publish.mjs';
+import {
+  scanValues,
+  applyChanges,
+  hashOf,
+  siteFiles,
+  isAllowedSiteFile,
+} from './site-text.mjs';
+import { accessConfig, createAccessCheck } from './access.mjs';
+import { lintNote } from '../scripts/lint-note.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const home = (p) =>
@@ -44,6 +56,48 @@ const ORIGINS = new Set([
 if (process.env.ADMIN_ORIGIN)
   ORIGINS.add(process.env.ADMIN_ORIGIN.replace(/\/$/, ''));
 const HOSTS = new Set([...ORIGINS].map((o) => new URL(o).host));
+
+// Production (a public ADMIN_ORIGIN) must also check Cloudflare Access tokens.
+const ACCESS = accessConfig();
+const checkAccess = ACCESS ? createAccessCheck(ACCESS) : null;
+if (
+  process.env.ADMIN_ORIGIN &&
+  !ACCESS &&
+  process.env.ADMIN_NO_ACCESS !== '1'
+) {
+  console.error(
+    'ADMIN_ORIGIN is set but Cloudflare Access is not (ACCESS_TEAM_DOMAIN, ACCESS_AUD). Refusing to start.',
+  );
+  process.exit(1);
+}
+
+/* ── publishing (git) ────────────────────────────────────── */
+const SITE_FILES_CONFIG = path.join(HERE, 'site-files.json');
+let siteFileList = [];
+const refreshSiteFiles = async () =>
+  (siteFileList = await siteFiles(REPO, SITE_FILES_CONFIG).catch(() => []));
+await refreshSiteFiles();
+
+const publisher = createPublisher({
+  repo: REPO,
+  branch: process.env.PUBLISH_BRANCH || 'main',
+  remote: process.env.PUBLISH_REMOTE || 'origin',
+  checkCmd: process.env.PUBLISH_CHECK ?? 'pnpm check',
+  extraAllowed: (rel) => isAllowedSiteFile(siteFileList, rel),
+});
+
+/** Optional outside voice linters (Ali's skills). Warnings only. */
+const LINTERS = {
+  note:
+    process.env.NOTE_LINTER ||
+    path.join(os.homedir(), '.claude/skills/social-post/scripts/lint_post.py'),
+  story:
+    process.env.STORY_LINTER ||
+    path.join(
+      os.homedir(),
+      '.claude/skills/substack-essay/scripts/lint_essay.py',
+    ),
+};
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -125,12 +179,29 @@ async function projects() {
     .catch(() => '');
   const start = src.indexOf('export const showcase');
   const block = start < 0 ? '' : src.slice(start, src.indexOf('\n];', start));
-  projectCache = [
+  const list = [
     ...block.matchAll(/slug:\s*'([^']+)',\s*name:\s*'([^']+)'/g),
   ].map((m) => ({
     slug: m[1],
     name: m[2],
   }));
+  // Repos tagged `showcase` on GitHub (written by `pnpm sync`).
+  try {
+    const live = JSON.parse(
+      await fs.readFile(path.join(REPO, 'src/data/live.json'), 'utf8'),
+    );
+    for (const full of live.extra || []) {
+      const slug = full
+        .split('/')
+        .pop()
+        .toLowerCase()
+        .replace(/[^a-z0-9-]+/g, '-');
+      if (!list.some((p) => p.slug === slug))
+        list.push({ slug, name: live.projects?.[full]?.name || slug });
+    }
+  } catch {}
+  projectCache = list;
+  setTimeout(() => (projectCache = null), 60_000).unref();
   return projectCache;
 }
 
@@ -784,6 +855,142 @@ const jobView = (j) => ({
   ...(j.error ? { error: j.error } : {}),
 });
 
+/* ── ship jobs: checks, commit, pull, push ───────────────── */
+const ships = new Map();
+const STAGES = {
+  branch: 'Checking the site folder',
+  checks: 'Running the checks',
+  commit: 'Committing',
+  pull: 'Bringing in the latest from GitHub',
+  push: 'Pushing to GitHub',
+};
+
+/** Voice and safety lint for the note files in a ship. Blocks on errors. */
+async function noteChecks(files) {
+  const warnings = [];
+  for (const rel of files) {
+    if (!rel.startsWith('src/content/notes/')) continue;
+    const text = await fs
+      .readFile(path.join(REPO, rel), 'utf8')
+      .catch(() => null);
+    if (text == null) continue; // a removed note
+    const res = lintNote(text);
+    if (res.errors.length)
+      throw new ShipError(
+        'checks',
+        `The note did not pass the voice check: ${res.errors.join(' ')}`,
+      );
+    warnings.push(...res.warnings);
+    // Ali's own linter, when it is on this computer. Never blocks.
+    let kind = 'note';
+    try {
+      kind = parseFile(text).data.kind === 'story' ? 'story' : 'note';
+    } catch {}
+    if (existsSync(LINTERS[kind])) {
+      try {
+        const { stdout } = await run(
+          'python3',
+          [LINTERS[kind], '--json', path.join(REPO, rel)],
+          { timeout: 30_000 },
+        );
+        const r = JSON.parse(stdout);
+        for (const f of r.findings || [])
+          if (f.severity !== 'low') warnings.push(`${f.why} ("${f.match}")`);
+      } catch {}
+    }
+  }
+  return warnings;
+}
+
+/**
+ * Start a ship in the background. `revert` runs when it fails before the
+ * commit, so the files on disk match git again.
+ */
+function startShip({ files, message, label, revert }) {
+  const job = {
+    id: crypto.randomUUID(),
+    status: 'running',
+    stage: 'branch',
+    label,
+    startedAt: Date.now(),
+    warnings: [],
+  };
+  ships.set(job.id, job);
+  publisher
+    .ship({
+      files,
+      message,
+      checks: [async (f) => (job.warnings = await noteChecks(f))],
+      onStage: (s) => (job.stage = s),
+    })
+    .then((r) => {
+      job.status = 'done';
+      Object.assign(job, { commit: r.short, url: r.url, changed: r.changed });
+    })
+    .catch(async (e) => {
+      job.status = 'failed';
+      job.error = e.message || 'Publishing failed.';
+      job.output = e.output || '';
+      job.stage = e.stage || job.stage;
+      const early = ['input', 'branch', 'checks'].includes(e.stage);
+      if (early && revert) {
+        try {
+          await revert();
+          job.reverted = true;
+        } catch (err) {
+          console.error('[ship] revert failed', err);
+        }
+      }
+      console.error(
+        `[ship ${job.id}] ${e.stage}: ${e.message}\n${e.output || ''}`,
+      );
+    })
+    .finally(() => (job.finishedAt = Date.now()));
+  return job;
+}
+
+const shipView = (j) => ({
+  id: j.id,
+  status: j.status,
+  stage: j.stage,
+  stageText: STAGES[j.stage] || '',
+  label: j.label,
+  seconds: Math.round(((j.finishedAt || Date.now()) - j.startedAt) / 1000),
+  warnings: j.warnings || [],
+  ...(j.commit ? { commit: j.commit, url: j.url, changed: j.changed } : {}),
+  ...(j.error
+    ? { error: j.error, output: j.output, reverted: !!j.reverted }
+    : {}),
+});
+
+const rel = (file) => path.relative(REPO, file).split(path.sep).join('/');
+
+/* ── site text ───────────────────────────────────────────── */
+async function siteFile(relPath) {
+  await refreshSiteFiles();
+  if (!isAllowedSiteFile(siteFileList, relPath))
+    throw notFound('That file can not be edited here.');
+  const full = path.join(REPO, relPath);
+  const text = await fs.readFile(full, 'utf8');
+  return { full, text, meta: siteFileList.find((f) => f.path === relPath) };
+}
+
+function siteFileView(relPath, meta, text) {
+  return {
+    path: relPath,
+    label: meta?.label || relPath,
+    group: meta?.group || '',
+    hash: hashOf(text),
+    fields: scanValues(text).map((v) => ({
+      index: v.index,
+      kind: v.kind,
+      key: v.key,
+      line: v.line,
+      value: v.value,
+    })),
+  };
+}
+
 /* ── HTTP ────────────────────────────────────────────────── */
 const STATIC = {
   '/': [path.join(UI, 'index.html'), 'text/html; charset=utf-8'],
@@ -875,8 +1082,22 @@ async function handleApi(req, res, url) {
       const body = await readJson(req);
       const data = await cleanData(body.data, { draft: p.draft });
       if (typeof body.body !== 'string') throw bad('The note body is missing.');
-      await writeAtomic(fileFor(slug, p.draft), serialize(data, body.body));
-      return send(res, 200, await readPost(slug, p.draft));
+      const file = fileFor(slug, p.draft);
+      const before = await fs.readFile(file, 'utf8');
+      const after = serialize(data, body.body);
+      await writeAtomic(file, after);
+      // A published note is live: an edit ships straight away.
+      let ship = null;
+      if (!p.draft && after !== before)
+        ship = shipView(
+          startShip({
+            files: [rel(file)],
+            message: `notes: edit "${data.title}"`,
+            label: 'Saving the edit to the site',
+            revert: () => writeAtomic(file, before),
+          }),
+        );
+      return send(res, 200, { ...(await readPost(slug, p.draft)), ship });
     }
     if (parts.length === 2 && m === 'DELETE') {
       const p = await readPost(slug, true);
@@ -895,22 +1116,112 @@ async function handleApi(req, res, url) {
       if (existsSync(fileFor(slug, false)))
         throw bad('A published note already has this name.');
       const data = await cleanData(p.data, { draft: false }); // drops sources
-      await writeAtomic(fileFor(slug, false), serialize(data, p.body));
-      await fs.unlink(fileFor(slug, true));
-      return send(res, 200, await readPost(slug, false));
+      const draftFile = fileFor(slug, true);
+      const pubFile = fileFor(slug, false);
+      const draftText = await fs.readFile(draftFile, 'utf8');
+      const text = serialize(data, p.body);
+      const lint = lintNote(text);
+      if (lint.errors.length)
+        throw bad(`Not published. ${lint.errors.join(' ')}`);
+      await writeAtomic(pubFile, text);
+      await fs.unlink(draftFile);
+      const ship = startShip({
+        files: [rel(pubFile)],
+        message: `notes: publish "${data.title}"`,
+        label: 'Publishing',
+        // Checks failed: back to a draft, sources and all.
+        revert: async () => {
+          await writeAtomic(draftFile, draftText);
+          await fs.unlink(pubFile).catch(() => {});
+        },
+      });
+      return send(res, 200, {
+        ...(await readPost(slug, false)),
+        ship: shipView(ship),
+      });
     }
     if (parts.length === 3 && m === 'POST' && parts[2] === 'unpublish') {
       const p = await readPost(slug, false);
       if (!p) throw notFound('That published note does not exist.');
       if (existsSync(fileFor(slug, true)))
         throw bad('A draft already has this name.');
-      await writeAtomic(
-        fileFor(slug, true),
-        await fs.readFile(fileFor(slug, false), 'utf8'),
-      );
-      await fs.unlink(fileFor(slug, false));
-      return send(res, 200, await readPost(slug, true));
+      const pubFile = fileFor(slug, false);
+      const draftFile = fileFor(slug, true);
+      const text = await fs.readFile(pubFile, 'utf8');
+      await writeAtomic(draftFile, text);
+      await fs.unlink(pubFile);
+      const ship = startShip({
+        files: [rel(pubFile)],
+        message: `notes: unpublish "${p.data.title || slug}"`,
+        label: 'Taking it off the site',
+        revert: async () => {
+          await writeAtomic(pubFile, text);
+          await fs.unlink(draftFile).catch(() => {});
+        },
+      });
+      return send(res, 200, {
+        ...(await readPost(slug, true)),
+        ship: shipView(ship),
+      });
     }
+  }
+  if (parts[0] === 'ships' && parts.length === 2 && m === 'GET') {
+    const job = ships.get(parts[1]);
+    if (!job)
+      throw notFound('That publish is gone. The server may have restarted.');
+    return send(res, 200, shipView(job));
+  }
+  if (parts[0] === 'status' && parts.length === 1 && m === 'GET') {
+    return send(res, 200, {
+      branch: publisher.branch,
+      remote: publisher.remote,
+      last: [...ships.values()].slice(-1).map(shipView)[0] || null,
+    });
+  }
+  if (parts[0] === 'site' && parts.length === 1 && m === 'GET') {
+    await refreshSiteFiles();
+    const p = url.searchParams.get('path');
+    if (!p) return send(res, 200, { files: siteFileList });
+    const { text, meta } = await siteFile(p);
+    return send(res, 200, siteFileView(p, meta, text));
+  }
+  if (parts[0] === 'site' && parts.length === 1 && m === 'PUT') {
+    const body = await readJson(req);
+    const relPath = String(body.path || '');
+    const { full, text, meta } = await siteFile(relPath);
+    if (body.hash !== hashOf(text))
+      throw new HttpError(
+        409,
+        'This file changed since you opened it. Reload and make the edit again.',
+      );
+    const changes = Array.isArray(body.changes) ? body.changes : [];
+    if (!changes.length) throw bad('Nothing changed.');
+    let next;
+    try {
+      next = applyChanges(text, changes, { json: relPath.endsWith('.json') });
+    } catch (e) {
+      throw bad(e.message);
+    }
+    // The new words follow the same hard rules as notes.
+    const newText = changes
+      .filter((c) => typeof c.value === 'string')
+      .map((c) => c.value)
+      .join('\n');
+    const hard = lintNote(`---\n---\n${newText}`).errors.filter(
+      (e) => !/sources list/.test(e),
+    );
+    if (hard.length) throw bad(`Not saved. ${hard.join(' ')}`);
+    await writeAtomic(full, next);
+    const ship = startShip({
+      files: [relPath],
+      message: `site: edit ${meta?.label || relPath}`,
+      label: 'Saving site text',
+      revert: () => writeAtomic(full, text),
+    });
+    return send(res, 200, {
+      ...siteFileView(relPath, meta, next),
+      ship: shipView(ship),
+    });
   }
   if (parts[0] === 'projects' && parts.length === 1 && m === 'GET')
     return send(res, 200, { projects: await projects() });
@@ -940,6 +1251,16 @@ const server = http.createServer(async (req, res) => {
     if (!HOSTS.has(req.headers.host || ''))
       throw new HttpError(403, 'Wrong host.');
     const url = new URL(req.url, `http://${req.headers.host}`);
+    if (url.pathname === '/healthz' && req.method === 'GET')
+      return send(res, 200, { ok: true });
+    // Production: every request needs a valid Cloudflare Access token.
+    if (checkAccess) {
+      try {
+        await checkAccess(req.headers['cf-access-jwt-assertion']);
+      } catch {
+        throw new HttpError(403, 'Sign in through Cloudflare Access.');
+      }
+    }
     if (!['GET', 'HEAD'].includes(req.method)) {
       // A web page elsewhere must not be able to change anything here.
       if (!ORIGINS.has(req.headers.origin || ''))
@@ -971,4 +1292,8 @@ server.listen(PORT, HOST, () => {
   console.log(`  drafts    ${DRAFTS}`);
   console.log(`  published ${PUBLISHED}`);
   console.log(`  voice     ${VOICE}`);
+  console.log(
+    `  publish   ${publisher.remote}/${publisher.branch} (checks: ${process.env.PUBLISH_CHECK ?? 'pnpm check'})`,
+  );
+  console.log(`  access    ${ACCESS ? ACCESS.team : 'off (local only)'}`);
 });
