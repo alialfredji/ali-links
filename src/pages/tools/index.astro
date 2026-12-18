@@ -1,5 +1,5 @@
 ---
-import { person, uses } from '../../versions/content';
+import { heads, person, uses } from '../../versions/content';
 import { paths } from '../../versions/v1/format';
 import Item from '../../versions/v1/Item.astro';
 import List from '../../versions/v1/List.astro';
@@ -7,8 +7,7 @@ import Section from '../../versions/v1/Section.astro';
 import Shell from '../../versions/v1/Shell.astro';
 import Title from '../../versions/v1/Title.astro';
 
-const lead = 'Tools I use.';
-const rest = 'The apps I open every day, and the ones I made for myself.';
+const { lead, rest } = heads.tools;
 ---
 
 <Shell

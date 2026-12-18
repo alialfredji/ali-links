@@ -1,6 +1,6 @@
 ---
 import { withBase } from '../../lib/paths';
-import { person, showcase, ventures } from '../../versions/content';
+import { heads, person, showcase, ventures } from '../../versions/content';
 import { paths, projectFacts } from '../../versions/v1/format';
 import Item from '../../versions/v1/Item.astro';
 import List from '../../versions/v1/List.astro';
@@ -9,7 +9,7 @@ import Shell from '../../versions/v1/Shell.astro';
 import Title from '../../versions/v1/Title.astro';
 
 const base = import.meta.env.BASE_URL;
-const rest = 'Things I made because I needed them.';
+const { lead, rest } = heads.projects;
 ---
 
 <Shell
@@ -19,7 +19,7 @@ const rest = 'Things I made because I needed them.';
   current="projects"
 >
   <div class="v1-projects">
-    <Title lead="Projects." {rest} />
+    <Title {lead} {rest} />
     <List>
       {
         showcase.map((project) => (
