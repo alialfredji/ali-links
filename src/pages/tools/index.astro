@@ -1,0 +1,31 @@
+---
+import { heads, person, uses } from '../../versions/content';
+import { paths } from '../../versions/v1/format';
+import Item from '../../versions/v1/Item.astro';
+import List from '../../versions/v1/List.astro';
+import Section from '../../versions/v1/Section.astro';
+import Shell from '../../versions/v1/Shell.astro';
+import Title from '../../versions/v1/Title.astro';
+
+const { lead, rest } = heads.tools;
+---
+
+<Shell
+  title={`Tools I use - ${person.name}`}
+  description={rest}
+  path={paths.tools}
+  current="tools"
+>
+  <Title {lead} {rest} />
+  {
+    uses.map((group) => (
+      <Section heading={group.group}>
+        <List>
+          {group.items.map((tool) => (
+            <Item name={tool.name} line={tool.role} split />
+          ))}
+        </List>
+      </Section>
+    ))
+  }
+</Shell>

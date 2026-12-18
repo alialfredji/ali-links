@@ -1,36 +1,53 @@
 ---
 /**
- * Version 1, "Signal". The page frame every v1 page shares: the portrait,
- * the page links, the theme toggle, the content column and the footer.
+ * The page frame every page shares: the portrait, the menu, the theme
+ * toggle, the content column and the footer.
  *
  * Phone: the portrait sits above the headline (home, about) or shrinks to an
- * avatar next to the name; the page links sit in one quiet row under it.
- * Desktop: portrait and page links stay in a sticky left column.
+ * avatar next to the name; the menu wraps into short rows under it.
+ * Desktop: portrait and menu stay in a sticky left column.
  */
 import { Picture } from 'astro:assets';
 import ThemeToggle from '../../components/ThemeToggle.astro';
 import { profile } from '../../config/profile';
+import { features } from '../../data/features';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { withBase } from '../../lib/paths';
-import { person, shop, workWithMe } from '../content';
-import ProtoBar from '../ProtoBar.astro';
+import { person } from '../content';
 import { paths } from './format';
+import { cardImagePath, shareCardFor } from '../../lib/share';
 
 type Page =
-  'home' | 'about' | 'projects' | 'notes' | 'uses' | 'work-with-me' | 'shop';
+  | 'home'
+  | 'about'
+  | 'projects'
+  | 'notes'
+  | 'log'
+  | 'work-with-me'
+  | 'shop'
+  | 'tools';
 
 interface Props {
   title: string;
   description: string;
-  /** Path below the site root, e.g. "/v1/about/". */
+  /** Path below the site root, e.g. "/about/". */
   path: string;
-  /** Which page link is marked as current. */
+  /** Which menu link is marked as current. */
   current?: Page | undefined;
   /** Phone only: show the bigger portrait instead of the avatar. */
   bigPortrait?: boolean;
+  /** Keep the page out of search results (the 404). */
+  noindex?: boolean;
 }
 
-const { title, description, path, current, bigPortrait = false } = Astro.props;
+const {
+  title,
+  description,
+  path,
+  current,
+  bigPortrait = false,
+  noindex = false,
+} = Astro.props;
 const base = import.meta.env.BASE_URL;
 const home = current === 'home';
 const big = home || bigPortrait;
@@ -39,22 +56,33 @@ const homeHref = withBase(paths.home, base);
 const year = new Date().getFullYear();
 const widths = [88, 132, 208, 312, 600, 900];
 
-const pages: { id: Page; label: string; href: string }[] = [
-  { id: 'home', label: 'Home', href: paths.home },
-  { id: 'about', label: 'About', href: paths.about },
-  { id: 'projects', label: 'Projects', href: paths.projects },
-  { id: 'notes', label: 'Notes', href: paths.notes },
-  { id: 'uses', label: 'Uses', href: paths.uses },
+/** The menu. A page behind a switch in features.ts drops out when it is off. */
+const pages: { id: Page; label: string; href: string; on: boolean }[] = [
+  { id: 'home', label: 'Home', href: paths.home, on: true },
+  { id: 'about', label: 'About', href: paths.about, on: true },
+  { id: 'projects', label: 'Projects', href: paths.projects, on: true },
+  { id: 'notes', label: 'Notes', href: paths.notes, on: true },
+  { id: 'log', label: 'Log', href: paths.log, on: features.log },
+  {
+    id: 'work-with-me',
+    label: 'Work with me',
+    href: paths.workWithMe,
+    on: features.workWithMe,
+  },
+  { id: 'shop', label: 'Shop', href: paths.shop, on: features.shop },
+  { id: 'tools', label: 'Tools I use', href: paths.tools, on: true },
 ];
+const menu = pages.filter((page) => page.on);
 
-/** Quieter pages, linked from the footer so the top row stays one line. */
-const morePages: { id: Page; label: string; href: string }[] = [
-  { id: 'work-with-me', label: workWithMe.title, href: paths.workWithMe },
-  { id: 'shop', label: shop.title, href: paths.shop },
-];
+// The page's share card, made at build time; the portrait when it has none.
+const card = noindex ? undefined : await shareCardFor(path);
+const image = card ? cardImagePath(card) : undefined;
+const imageAlt = card
+  ? [card.lead, card.rest].filter(Boolean).join(' ')
+  : undefined;
 ---
 
-<BaseLayout {title} {description} {canonicalPath} noindex>
+<BaseLayout {title} {description} {canonicalPath} {noindex} {image} {imageAlt}>
   <div class:list={['v1-shell', big && 'v1-shell--big']}>
     <header class="v1-rail">
       {
@@ -101,7 +129,7 @@ const morePages: { id: Page; label: string; href: string }[] = [
       <nav class="v1-nav" aria-label="Pages">
         <ul>
           {
-            pages.map((page) => (
+            menu.map((page) => (
               <li>
                 <a
                   href={withBase(page.href, base)}
@@ -122,23 +150,13 @@ const morePages: { id: Page; label: string; href: string }[] = [
 
     <footer class="v1-foot">
       <ul class="v1-foot__links">
-        {
-          morePages.map((page) => (
-            <li>
-              <a
-                href={withBase(page.href, base)}
-                aria-current={page.id === current ? 'page' : undefined}
-              >
-                {page.label}
-              </a>
-            </li>
-          ))
-        }
+        <li>
+          <a href={withBase(paths.rss, base)}>Follow with RSS</a>
+        </li>
       </ul>
       <p>© {year} {person.name}</p>
     </footer>
   </div>
-  <ProtoBar current={1} />
 </BaseLayout>
 
 <style>

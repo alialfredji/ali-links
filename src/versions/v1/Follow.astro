@@ -1,0 +1,38 @@
+---
+/**
+ * Ways to follow along. RSS gets everything new on the site: notes,
+ * projects and site updates. The newsletter is the longer essays.
+ */
+import { features } from '../../data/features';
+import { withBase } from '../../lib/paths';
+import { links, newsletter } from '../content';
+import { paths } from './format';
+import Links from './Links.astro';
+import Section from './Section.astro';
+
+const base = import.meta.env.BASE_URL;
+const items = [
+  { label: 'RSS feed', href: withBase(paths.rss, base) },
+  ...(features.newsletter
+    ? [{ label: `${newsletter.name} on Substack`, href: links.newsletter }]
+    : []),
+  { label: 'LinkedIn', href: links.linkedin },
+];
+---
+
+<Section heading="Follow">
+  <p class="v1-follow__line">
+    The RSS feed gets everything new here: notes, projects and site updates. Add
+    it to any feed reader.
+  </p>
+  <Links {items} />
+</Section>
+
+<style>
+  .v1-follow__line {
+    margin-block-end: var(--s-3);
+    color: var(--fg-2);
+    font: var(--t-body);
+    text-wrap: pretty;
+  }
+</style>

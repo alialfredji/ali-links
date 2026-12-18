@@ -81,18 +81,19 @@ export function isProjectStory(note: {
   );
 }
 
-/** Site paths for v1 pages, without the base. */
+/** Site paths, without the base. */
 export const paths = {
-  home: '/v1/',
-  about: '/v1/about/',
-  projects: '/v1/projects/',
-  notes: '/v1/notes/',
-  uses: '/v1/uses/',
-  workWithMe: '/v1/work-with-me/',
-  shop: '/v1/shop/',
-  project: (slug: string) => `/v1/projects/${slug}/`,
-  note: (id: string) => `/v1/notes/${id}/`,
-  shopItem: (slug: string) => `/v1/shop/${slug}/`,
+  home: '/',
+  about: '/about/',
+  projects: '/projects/',
+  notes: '/notes/',
+  log: '/log/',
+  tools: '/tools/',
+  workWithMe: '/work-with-me/',
+  shop: '/shop/',
+  rss: '/rss.xml',
+  project: (slug: string) => `/projects/${slug}/`,
+  note: (id: string) => `/notes/${id}/`,
 };
 
 /**

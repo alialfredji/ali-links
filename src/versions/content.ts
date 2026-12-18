@@ -1,7 +1,7 @@
 /**
- * Every word the five prototype versions use. Builders render this; they do
- * not write copy of their own. Facts come from Ali's essays, voice notes and
- * vault (see the research notes in the PR). Lines marked CHECK need Ali's OK.
+ * Most words on the site live here and in about.ts. Pages render this; they
+ * do not write copy of their own. Facts come from Ali's essays, voice notes
+ * and vault.
  */
 import live from '../data/live.json';
 import { ventures } from '../data/showcase';
@@ -29,85 +29,36 @@ export const person = {
   linkedinFollowers: '20K+',
 };
 
-/** Headline and intro per version. The name is the muted lead phrase. */
+/** Headlines of the list pages: grey lead, ink rest. */
+export const heads = {
+  projects: { lead: 'Projects.', rest: 'Things I made because I needed them.' },
+  log: { lead: 'Log.', rest: 'What I shipped, wrote and learned lately.' },
+  tools: {
+    lead: 'Tools I use.',
+    rest: 'The apps I open every day, and the ones I made for myself.',
+  },
+};
+
+/** The page for a link that goes nowhere. */
+export const notFound = {
+  lead: 'Not found.',
+  rest: 'This page isn’t here.',
+  line: 'Maybe it moved, or the link has a typo. These are good places to start.',
+};
+
+/** Under each note: ways to answer it. */
+export const noteReplies = {
+  email: 'Reply by email',
+  linkedin: 'Discuss on LinkedIn',
+};
+
+/** Home headline and intro. */
 export const intro = {
   v1: {
     headline: 'I build the systems businesses run on.',
     lead: 'I taught myself to code in 2015 to build a startup with my brother. Ten years on, I run ZAYL, a studio that builds software for businesses, and I still make a small app or tool for myself most weeks. I write about all of it in Modern Builder, my newsletter.',
   },
-  v2: {
-    headline: 'Always building something.',
-    lead: "Most of what I build starts with a problem of my own. Like my laptop stopping long coding jobs every time I closed the lid. This is everything I've made, newest first.",
-  },
-  v3: {
-    headline:
-      'In 2015 I wanted to start a software company. I couldn’t code, so I learned.',
-    lead: 'Ten years later I work as a senior engineer and run my own small studio, ZAYL. I still learn something new most weeks.',
-  },
-  /** Round 4. Notebook: the home is a stream of notes, essays and releases. */
-  v6: {
-    headline: 'This is my notebook. Everything I build and learn ends up here.',
-    lead: 'I’m Ali, a self-taught engineer and founder in Malmö. Below are my short notes, the longer essays from Modern Builder, and new versions of the apps I make. Newest first.',
-  },
-  /** Round 4. Index: an archive of everything since 2015. */
-  v7: {
-    headline:
-      'I’ve been making things since 2015. Here is all of it, in one list.',
-    lead: 'It starts with the company I learned to code for and goes up to the app I put out last week. Some are finished, some were experiments.',
-  },
 };
-
-/** The short story. Used by About pages and the Story version. */
-export const story = [
-  {
-    year: '2015',
-    title: 'The startup',
-    body: 'My brother and I started a company in influencer marketing that later became Mysocial. We couldn’t afford an engineer, so I became one. I learned from YouTube, from online courses and from a friend who became my mentor and answered far too many of my questions.',
-  },
-  {
-    year: '2017',
-    title: 'Engineering lead',
-    body: 'I grew from junior engineer to leading Mysocial’s engineering. The lesson I still write about most came from there. We kept building while our focus was spread across too many directions, when what mattered was understanding our customers.',
-  },
-  {
-    year: '2019',
-    title: 'Senior engineer',
-    // CHECK: names IKEA. Ali keeps IKEA out of his LinkedIn headline.
-    // CHECK: dropped "the backend behind kitchen planning" (IKEA work details stay private unless on LinkedIn).
-    body: 'I’ve also worked as a senior engineer at a transport startup, a music app and IKEA, on cloud and data systems.',
-  },
-  {
-    year: '2026',
-    title: 'ZAYL and Modern Builder',
-    body: 'I started ZAYL, a small studio that builds software for businesses. Most of them know what they need but have no time to set it up. Modern Builder, my newsletter, is where I write down what I learn while doing it.',
-  },
-  {
-    year: 'Now',
-    title: 'Side projects',
-    body: 'I still build something small most weeks, just for the joy of it. Lately that was Lidrun, a Mac app that keeps my coding tools running when I close the lid, and my first 3D videos in Blender.',
-  },
-];
-
-/** Career rows for About pages. CHECK: the employer names. */
-export const timeline = [
-  { years: '2026 to now', role: 'Founder', org: 'ZAYL' },
-  { years: '2024 to now', role: 'Senior software engineer', org: 'IKEA' },
-  {
-    years: '2023 to 2024',
-    role: 'Senior cloud and data engineer',
-    org: 'Moodagent',
-  },
-  {
-    years: '2019 to 2021',
-    role: 'Senior software engineer',
-    org: 'Passenger One',
-  },
-  {
-    years: '2015 to 2023',
-    role: 'Co-founder, then engineering lead',
-    org: 'Mysocial',
-  },
-];
 
 /**
  * Ali's principles, kept to what he has said or published in his own words
@@ -326,47 +277,9 @@ export const uses = [
   },
 ];
 
-/** Ways of working, for a How I work page. Quotes are Ali's own words. */
-export const howIWork = [
-  {
-    title: 'Ideas start as voice notes.',
-    body: 'On a walk or in the car. Later an AI coding tool turns the note into a task, asks me the questions I skipped, and builds a first version when I say go.',
-  },
-  {
-    title: 'Start with as little friction as possible.',
-    body: 'I keep the first step small, so I actually start. Often the first version is ready the same evening.',
-  },
-  {
-    title: 'Get it out, then improve it.',
-    body: '“This is the first version of it. We can always improve it, don’t get stuck.” I say that to myself most weeks.',
-  },
-  {
-    title: 'I review everything.',
-    body: 'AI tools write a lot of my code now. I read every change before it goes live, the way I’d review a colleague’s work, and I decide what ships.',
-  },
-  {
-    title: 'One look for everything.',
-    body: 'Every app and site I build starts from the same colours, fonts and parts, so I spend my time on the problem instead of the styling.',
-  },
-  {
-    title: 'Breaks are part of the work.',
-    body: 'I can sit for two or three hours without noticing. So I built an app that pulls my whole screen into a black hole until I step away.',
-  },
-];
-
-/** Work with me, adapted from the approved ZAYL lines. */
-export const work = {
-  title: 'Work with me',
-  line: 'I run ZAYL, a small studio in Malmö. We build the systems your business runs on.',
-  what: 'Products, internal tools, integrations, data and websites. AI where it helps, and sometimes no AI at all.',
-  who: 'Founders, teams of 4 to 100, and shop owners who know what they need but have no time to set it up.',
-  call: 'Book a free 30-minute call. Tell me what you need, and I’ll tell you what the next step is.',
-};
-
 /**
- * Round 5. Every way to work with Ali, on one page (/vX/work-with-me/).
- * Only the studio is open today. The other options are CONCEPTS: Ali wants to
- * offer them later. CHECK every line with Ali before anything goes live.
+ * Every way to work with Ali, on one page (/work-with-me/).
+ * Only the studio is open today. The others say "Coming later".
  */
 export type OfferStatus = 'open' | 'later';
 
@@ -386,8 +299,6 @@ export const workWithMe = {
   title: 'Work with me',
   headline: 'A few ways we can work together.',
   lead: 'Pick the one that fits what you need right now. If you’re not sure, send me a message and I’ll point you to the right one.',
-  concept:
-    'Concept page. Only the studio is open today. The other three are ideas for later.',
   offers: [
     {
       id: 'studio',
@@ -432,173 +343,57 @@ export const workWithMe = {
 };
 
 /**
- * Round 5 CONCEPT. A shop for digital things Ali makes, some paid, some free
- * for newsletter subscribers. Nothing is for sale: the items are examples
- * built from things he already made, and every price is a placeholder.
- * Pages: /vX/shop/ and /vX/shop/<slug>/.
+ * The shop. Nothing is for sale yet, so every item says "Coming soon".
+ * To add an item: add a row to `items`. Give it an `href` when it is ready
+ * (a Gumroad, Lemon Squeezy or Substack link) and a `price` if it costs
+ * money; the row then links there. `support` is the slot for a "buy me a
+ * coffee" link; it shows only when `href` is set.
  */
 export interface ShopItem {
-  slug: string;
   name: string;
   kind: 'Guide' | 'Checklist' | 'Kit' | 'Templates';
-  /** 'Free' for subscribers, or a placeholder price. */
-  price: string;
-  free: boolean;
+  /** One plain sentence: what you get. */
   line: string;
-  inside: string[];
-  /** Slug of the project in showcase.ts it comes from, if any. */
-  from?: string;
-  tone: 'sand' | 'sage' | 'sky' | 'blush' | 'lilac';
+  /** Where to get it. No href means "Coming soon". */
+  href?: string;
+  /** "Free", or a price like "$19". Shown only with an href. */
+  price?: string;
 }
 
 export const shop = {
   title: 'Shop',
-  headline: 'Things I made that you can use too.',
-  lead: 'Kits, templates and guides from my own work. Some cost a little. Some are free when you subscribe to my newsletter.',
-  concept:
-    'Concept page. Nothing is for sale yet. The items are examples and the prices are placeholders.',
-  freeTitle: 'Free when you subscribe',
-  freeLead:
-    'Subscribe to Modern Builder and you get these in your inbox, free.',
-  paidTitle: 'Kits and templates',
-  paidLead: 'Pay once and use them in your own projects.',
-  /** Labels for the item page. */
-  insideTitle: 'What you get',
-  fromTitle: 'Made from',
-  buyLabel: 'Buy',
-  freeLabel: 'Subscribe to get it free',
-  notYet: 'Not on sale yet. This is a concept.',
-  freeNote: 'Concept. Subscribing works today, but the file isn’t sent yet.',
-  back: 'All items',
+  headline: 'Small things I made that you can use too.',
+  lead: 'I want to share the checklists and guides I use in my own work. None of them are ready yet. Subscribe to my newsletter and you hear first when one is.',
+  listTitle: 'What’s coming',
+  soonLabel: 'Coming soon',
+  support: {
+    label: 'Buy me a coffee',
+    /** Empty until there is a real page for it. */
+    href: '',
+    line: 'If something I made helped you, you can buy me a coffee.',
+  },
   items: [
     {
-      slug: 'writing-rules',
       name: 'Writing that doesn’t sound like AI',
       kind: 'Checklist',
-      price: 'Free',
-      free: true,
       line: 'The list I check every post against before I publish it, with what to write instead.',
-      inside: [
-        'The words and patterns I cut',
-        'Before and after examples from my own posts',
-      ],
-      tone: 'sand',
     },
     {
-      slug: 'voice-note-to-app',
       name: 'From voice note to first version',
       kind: 'Guide',
-      price: 'Free',
-      free: true,
       line: 'How I turn a rough voice note into a first working version, step by step.',
-      inside: [
-        'The apps I use and how they connect',
-        'The questions I answer before anything gets built',
-        'A template for the idea note',
-      ],
-      tone: 'sage',
     },
     {
-      slug: 'agent-ready-repo',
-      name: 'Agent-ready repo checklist',
-      kind: 'Checklist',
-      price: 'Free',
-      free: true,
-      line: 'What I set up in a code project before I let a coding agent work in it.',
-      inside: ['A one-page checklist', 'Example files to copy'],
-      from: 'ai-native-kit',
-      tone: 'lilac',
-    },
-    {
-      slug: 'design-kit',
-      name: 'Design kit for AI-built pages',
-      kind: 'Kit',
-      price: '$29',
-      free: false,
-      line: 'The design rules and parts my coding tools use, with five example pages to start from.',
-      inside: [
-        'Colours, fonts and spacing, ready to drop in',
-        'Five example pages',
-        'A setup guide for Claude Code and Codex',
-        'Updates when the kit changes',
-      ],
-      from: 'base-design',
-      tone: 'sky',
-    },
-    {
-      slug: 'video-templates',
-      name: 'Product video templates',
-      kind: 'Templates',
-      price: '$39',
-      free: false,
-      line: 'Ready-made templates for product demos and explainers. Change the text and colours, then export an MP4.',
-      inside: [
-        'Templates for demos and explainers',
-        'A guide to make your first video in an afternoon',
-      ],
-      from: 'creator-video-studio',
-      tone: 'blush',
-    },
-    {
-      slug: 'my-setup',
       name: 'My AI coding setup',
       kind: 'Guide',
-      price: '$19',
-      free: false,
       line: 'The tools and settings behind how I build most weeks, with the files to copy into your own setup.',
-      inside: [
-        'Every tool I use and what it’s for',
-        'My settings files',
-        'The small apps I made to fill the gaps',
-      ],
-      tone: 'sand',
     },
-  ] satisfies ShopItem[],
+  ] satisfies ShopItem[] as ShopItem[],
 };
 
 /** Newsletter pitch. */
 export const newsletter = {
   name: 'Modern Builder',
-  // CHECK: dropped "every second Sunday". Recent essays came out on Sundays and Thursdays.
   pitch:
-    'My newsletter on Substack. I write about the things I build and what I learn from them, for founders, business owners and anyone building a product.',
+    'My newsletter on Substack. Every week or two I write about the things I build and what I learn from them, for founders, business owners and anyone building a product.',
 };
-
-/**
- * OLD (round 3). Notes now live as Markdown in src/content/notes and
- * drafts/notes; read them with src/lib/notes.ts. Kept until v2 and v3 move.
- * Short blog notes. DRAFTS written from Ali's voice notes (15 Dec, 9 Dec,
- * 2 Dec) to show what the blog could look like. Not published anywhere.
- */
-export const notes = [
-  {
-    slug: 'why-i-built-lidrun',
-    date: '2026-12-16',
-    title: 'Why I built Lidrun',
-    body: [
-      'I run Claude Code and Codex for hours at a time. Every time I closed my MacBook, the Mac went to sleep and the agent stopped. I came back to half-finished work.',
-      'So I built Lidrun. It keeps the Mac awake while an agent is working, then lets it sleep as soon as the work is done.',
-      'It’s free, signed by Apple, and the code is on GitHub. If your agents run long, try it and tell me what breaks.',
-    ],
-    href: 'https://zayl.dev/lidrun/',
-  },
-  {
-    slug: 'every-idea-starts-as-a-voice-note',
-    date: '2026-12-11',
-    title: 'Every idea starts as a voice note',
-    body: [
-      'I get most ideas when I’m away from the desk. So I record them, rough and half-finished.',
-      'An agent turns each note into an issue and asks me the questions I didn’t think about. When the answers are good enough, I say go, and it builds a first version I can review.',
-      'Most ideas die at the questions. That’s fine. The ones that survive get built.',
-    ],
-  },
-  {
-    slug: 'my-first-week-with-blender',
-    date: '2026-12-15',
-    title: 'My first evening with Blender',
-    body: [
-      'I had never opened Blender. This week I connected it to an agent, described what I wanted, and rendered five short test videos.',
-      'They’re rough. I want to make more.',
-    ],
-  },
-];

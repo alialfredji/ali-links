@@ -1,0 +1,207 @@
+---
+import { render } from 'astro:content';
+import { getStory, notesFor } from '../../../lib/notes';
+import { withBase } from '../../../lib/paths';
+import { projectPage } from '../../../versions/about';
+import { person, showcase } from '../../../versions/content';
+import Command from '../../../versions/v1/Command.astro';
+import Draft from '../../../versions/v1/Draft.astro';
+import Facts from '../../../versions/v1/Facts.astro';
+import {
+  formatDay,
+  liveProject,
+  paths,
+  type ShowcaseProject,
+} from '../../../versions/v1/format';
+import Item from '../../../versions/v1/Item.astro';
+import Links from '../../../versions/v1/Links.astro';
+import List from '../../../versions/v1/List.astro';
+import MoreRow from '../../../versions/v1/MoreRow.astro';
+import Prose from '../../../versions/v1/Prose.astro';
+import Section from '../../../versions/v1/Section.astro';
+import Shell from '../../../versions/v1/Shell.astro';
+import Title from '../../../versions/v1/Title.astro';
+
+export function getStaticPaths() {
+  return showcase.map((project, index) => ({
+    params: { slug: project.slug },
+    props: {
+      project,
+      next: showcase[(index + 1) % showcase.length]!,
+    },
+  }));
+}
+
+interface Props {
+  project: ShowcaseProject;
+  next: ShowcaseProject;
+}
+
+const { project, next } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const data = liveProject(project.repo);
+const story = await getStory(project.slug);
+const Story = story ? (await render(story)).Content : null;
+const notes = await notesFor(project.slug);
+
+const facts = [
+  { label: 'Type', value: project.kind },
+  ...(data?.release
+    ? [
+        {
+          label: 'Latest release',
+          value: `${data.release.tag}, ${formatDay(data.release.date)}`,
+        },
+      ]
+    : []),
+  ...(data?.createdAt
+    ? [{ label: 'Started', value: formatDay(data.createdAt) }]
+    : []),
+  ...(data?.pushedAt
+    ? [{ label: 'Last update', value: formatDay(data.pushedAt) }]
+    : []),
+  ...(data && data.stars > 0
+    ? [{ label: 'Stars', value: String(data.stars) }]
+    : []),
+];
+
+const tryLinks = [
+  ...(project.url ? [{ label: 'Visit the website', href: project.url }] : []),
+  ...(project.repo
+    ? [
+        {
+          label: 'View the code on GitHub',
+          href: `https://github.com/${project.repo}`,
+        },
+      ]
+    : []),
+  ...(project.essay ? [{ label: 'Read the essay', href: project.essay }] : []),
+];
+
+const releases = data?.releases ?? [];
+---
+
+<Shell
+  title={`${project.name} - ${person.name}`}
+  description={project.line}
+  path={paths.project(project.slug)}
+  current="projects"
+>
+  <div class="v1-project">
+    <Title lead={`${project.name}.`} rest={project.line} />
+    <Facts items={facts} />
+    {
+      (project.install || tryLinks.length > 0) && (
+        <div class="v1-project__try">
+          {project.install && (
+            <Command command={project.install} label="install command" />
+          )}
+          {tryLinks.length > 0 && <Links items={tryLinks} />}
+        </div>
+      )
+    }
+  </div>
+
+  {
+    Story ? (
+      <section class="v1-project__story">
+        <h2 class="v1-project__h">
+          {projectPage.storyTitle}
+          {story?.draft && <Draft />}
+        </h2>
+        <Prose>
+          <Story />
+        </Prose>
+      </section>
+    ) : (
+      project.why && (
+        <section class="v1-project__story">
+          <h2 class="v1-project__h">{projectPage.storyTitle}</h2>
+          <p class="v1-project__why">{project.why}</p>
+        </section>
+      )
+    )
+  }
+
+  {
+    releases.length > 0 && (
+      <Section heading={projectPage.logTitle}>
+        <List>
+          {releases.map((release) => (
+            <Item
+              name={release.tag}
+              meta={[formatDay(release.date)]}
+              href={release.url}
+            />
+          ))}
+        </List>
+      </Section>
+    )
+  }
+
+  {
+    notes.length > 0 && (
+      <Section heading={projectPage.notesTitle}>
+        <List>
+          {notes.map((note) => (
+            <Item
+              name={note.data.title}
+              line={note.data.summary}
+              meta={[formatDay(note.data.date)]}
+              href={withBase(paths.note(note.id), base)}
+              draft={note.draft}
+              phoneMeta="below"
+            />
+          ))}
+        </List>
+      </Section>
+    )
+  }
+
+  <nav class="v1-project__next" aria-label="More projects">
+    <ul>
+      <MoreRow
+        label={`Next project: ${next.name}`}
+        href={withBase(paths.project(next.slug), base)}
+      />
+      <MoreRow label="All projects" href={withBase(paths.projects, base)} />
+    </ul>
+  </nav>
+</Shell>
+
+<style>
+  .v1-project {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-8);
+  }
+  .v1-project__try {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-3);
+  }
+
+  .v1-project__story {
+    display: grid;
+    gap: var(--s-4);
+  }
+  .v1-project__h {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+    font: var(--t-h2);
+  }
+  .v1-project__why {
+    max-inline-size: 60ch;
+    font: 400 18px/1.6 var(--font-sans);
+    text-wrap: pretty;
+  }
+
+  .v1-project__next ul {
+    border-block: 1px solid var(--border);
+  }
+  .v1-project__next :global(li + li) {
+    border-block-start: 1px solid var(--border);
+  }
+</style>
