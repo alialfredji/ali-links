@@ -1,6 +1,5 @@
 /**
- * The About story, used by every round 4 version. Builders render this shape;
- * the copy pass owns the words. Lines marked CHECK need Ali's OK.
+ * The About page story. Pages render this shape; the words live here.
  */
 
 export const about = {
@@ -12,7 +11,6 @@ export const about = {
   /** For a stranger: who I am, what I do, in plain words. */
   intro: [
     'In 2015 I wanted to start a software company with my brother. I couldn’t code, and we couldn’t afford an engineer. So I learned, mostly in the evenings, with a lot of help from a mentor.',
-    // CHECK: "eight years" matches the timeline (Mysocial 2015 to 2023).
     'That company became Mysocial. I spent eight years there and grew into leading the engineering. Since then I’ve worked as a senior engineer at other companies, and in 2026 I started ZAYL, a small studio that builds software for businesses.',
     'I’m always making something. Most weeks it’s a small app I need myself, or an essay for Modern Builder, my newsletter. All of it ends up on this site.',
   ],
@@ -41,7 +39,6 @@ export const about = {
       body: [
         'A friend who was a senior engineer became my mentor. He wrote code side by side with me, showed me how real projects were set up, and sent me off to read the docs.',
         'I spent most evenings studying, with YouTube, online courses and a lot of searching. And I asked him far too many questions.',
-        // CHECK: "more than 100 million" is from your 15 May voice note. OK to publish?
         'The first big thing I worked on was a tool for brands to find and manage influencers, and the data system behind it. It went through more than 100 million Instagram profiles to find the influencers.',
       ],
     },
@@ -58,8 +55,7 @@ export const about = {
       title: 'Engineer at other companies',
       body: [
         'From 2019 I also worked outside Mysocial. First half time at Passenger One, a transport startup in Malmö, then at Moodagent, a music app in Copenhagen, on cloud and data.',
-        // CHECK: names IKEA. Ali keeps IKEA out of his LinkedIn headline.
-        'Since December 2024 I’ve been a senior software engineer at IKEA.',
+        'Since December 2024 I’ve worked as a senior software engineer.',
       ],
     },
     {
@@ -77,7 +73,7 @@ export const about = {
     body: [
       'Most of my days are engineering. The rest goes to ZAYL, my writing and whatever I’m building that week.',
       'Lately that’s Lidrun, a Mac app that keeps my coding tools running when I close the lid, and convos, which finds my old AI coding conversations. Both are free and on GitHub.',
-      'I also like trying things I’ve never done. This month I opened Blender for the first time and made five short 3D videos. Next I want to get better at speaking in front of a room.',
+      'I also like trying things I’ve never done. In December 2026 I opened Blender for the first time and made five short 3D videos. Next I want to get better at speaking in front of a room.',
       'I want it to stay fun. If an idea looks interesting, I build a rough first version and see where it goes.',
     ],
   },
