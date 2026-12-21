@@ -1,6 +1,6 @@
 ---
 import { features, pageIf } from '../../data/features';
-import { links, person, shop } from '../../versions/content';
+import { person, shop } from '../../versions/content';
 import { paths } from '../../versions/v1/format';
 import Item from '../../versions/v1/Item.astro';
 import Links from '../../versions/v1/Links.astro';
@@ -41,21 +41,12 @@ export function getStaticPaths() {
         ))
       }
     </List>
-    {
-      features.newsletter && (
-        <a
-          class="btn btn--primary btn--wide v1-shop__subscribe"
-          href={links.subscribe}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <span>Tell me when one is ready</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M7 17 17 7M8 7h9v9" />
-          </svg>
-        </a>
-      )
-    }
+    <a class="btn btn--primary btn--wide v1-shop__cta" href={shop.cta.href}>
+      <span>{shop.cta.label}</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M7 17 17 7M8 7h9v9"></path>
+      </svg>
+    </a>
   </Section>
 
   {
@@ -86,10 +77,10 @@ export function getStaticPaths() {
     font: var(--t-body);
     text-wrap: pretty;
   }
-  .v1-shop__subscribe {
+  .v1-shop__cta {
     margin-block-start: var(--s-4);
   }
-  .v1-shop__subscribe svg {
+  .v1-shop__cta svg {
     inline-size: 20px;
     block-size: 20px;
     flex: none;
@@ -101,12 +92,12 @@ export function getStaticPaths() {
     transition: translate var(--t-fast) var(--ease);
   }
   @media (hover: hover) {
-    .v1-shop__subscribe:hover svg {
+    .v1-shop__cta:hover svg {
       translate: 2px -2px;
     }
   }
   @media (min-width: 640px) {
-    .v1-shop__subscribe {
+    .v1-shop__cta {
       justify-self: start;
       inline-size: auto;
       min-inline-size: 320px;

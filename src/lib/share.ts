@@ -46,13 +46,14 @@ export async function shareCards(): Promise<ShareCard[]> {
     card(paths.about, about.headline.rest, about.headline.muted),
     card(paths.projects, heads.projects.rest, heads.projects.lead),
     card(paths.notes, notesPage.lead, `${notesPage.title}.`),
-    card(paths.tools, heads.tools.rest, heads.tools.lead),
   ];
   if (features.log) cards.push(card(paths.log, heads.log.rest, heads.log.lead));
   if (features.workWithMe)
     cards.push(
       card(paths.workWithMe, workWithMe.headline, `${workWithMe.title}.`),
     );
+  if (features.tools)
+    cards.push(card(paths.tools, heads.tools.rest, heads.tools.lead));
   if (features.shop)
     cards.push(card(paths.shop, shop.headline, `${shop.title}.`));
 

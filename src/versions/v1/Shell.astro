@@ -10,11 +10,12 @@
 import { Picture } from 'astro:assets';
 import ThemeToggle from '../../components/ThemeToggle.astro';
 import { profile } from '../../config/profile';
-import { features } from '../../data/features';
+import { features, showHidden } from '../../data/features';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { withBase } from '../../lib/paths';
 import { person } from '../content';
 import { paths } from './format';
+import Hidden from './Hidden.astro';
 import { cardImagePath, shareCardFor } from '../../lib/share';
 
 type Page =
@@ -46,7 +47,7 @@ const {
   path,
   current,
   bigPortrait = false,
-  noindex = false,
+  noindex: noindexProp = false,
 } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const home = current === 'home';
@@ -56,7 +57,8 @@ const homeHref = withBase(paths.home, base);
 const year = new Date().getFullYear();
 const widths = [88, 132, 208, 312, 600, 900];
 
-/** The menu. A page behind a switch in features.ts drops out when it is off. */
+/** The menu. A page behind a switch in features.ts drops out when
+ *  it is off, or shows a Hidden label in dev. */
 const pages: { id: Page; label: string; href: string; on: boolean }[] = [
   { id: 'home', label: 'Home', href: paths.home, on: true },
   { id: 'about', label: 'About', href: paths.about, on: true },
@@ -70,9 +72,11 @@ const pages: { id: Page; label: string; href: string; on: boolean }[] = [
     on: features.workWithMe,
   },
   { id: 'shop', label: 'Shop', href: paths.shop, on: features.shop },
-  { id: 'tools', label: 'Tools I use', href: paths.tools, on: true },
+  { id: 'tools', label: 'Tools I use', href: paths.tools, on: features.tools },
 ];
-const menu = pages.filter((page) => page.on);
+const menu = pages.filter((page) => page.on || showHidden);
+const hidden = pages.some((page) => page.id === current && !page.on);
+const noindex = noindexProp || hidden;
 
 // The page's share card, made at build time; the portrait when it has none.
 const card = noindex ? undefined : await shareCardFor(path);
@@ -136,6 +140,7 @@ const imageAlt = card
                   aria-current={page.id === current ? 'page' : undefined}
                 >
                   {page.label}
+                  {!page.on && <Hidden />}
                 </a>
               </li>
             ))
@@ -145,6 +150,13 @@ const imageAlt = card
     </header>
 
     <main id="main" class="v1-main">
+      {
+        hidden && (
+          <p class="v1-hidden-note">
+            <Hidden /> This page is switched off. It is not on the live site.
+          </p>
+        )
+      }
       <slot />
     </main>
 
@@ -248,6 +260,7 @@ const imageAlt = card
     position: relative;
     display: flex;
     align-items: center;
+    gap: var(--s-2);
     min-block-size: var(--tap);
     padding-inline: 10px;
     border-radius: var(--r-sm);
@@ -278,6 +291,15 @@ const imageAlt = card
     grid-template-columns: minmax(0, 1fr);
     gap: var(--s-12);
     min-inline-size: 0;
+  }
+
+  .v1-hidden-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2);
+    color: var(--fg-2);
+    font: var(--t-small);
   }
 
   .v1-foot {

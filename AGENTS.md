@@ -34,7 +34,7 @@ A reusable bilingual Astro landing page for a business, product, or public sourc
 
 ## Feature switches
 
-- `src/data/features.ts` holds on/off flags: `workWithMe`, `shop`, `log`, `now`, `likes`, `newsletter`.
+- `src/data/features.ts` holds on/off flags: `workWithMe`, `shop`, `tools`, `log`, `now`, `likes`, `newsletter`.
 - A page behind a flag is named `[...page].astro` and uses `getStaticPaths() { return pageIf(features.x) }`, so it is not built when off; the menu in `src/versions/v1/Shell.astro` drops it too.
 - Flip a flag and rebuild. Never delete a page to hide it.
 

@@ -1,4 +1,5 @@
 ---
+import { features, pageIf } from '../../data/features';
 import { heads, person, uses } from '../../versions/content';
 import { paths } from '../../versions/v1/format';
 import Item from '../../versions/v1/Item.astro';
@@ -7,7 +8,11 @@ import Section from '../../versions/v1/Section.astro';
 import Shell from '../../versions/v1/Shell.astro';
 import Title from '../../versions/v1/Title.astro';
 
-const { lead, rest } = heads.tools;
+export function getStaticPaths() {
+  return pageIf(features.tools);
+}
+
+const { lead, rest, intro } = heads.tools;
 ---
 
 <Shell
@@ -16,16 +21,31 @@ const { lead, rest } = heads.tools;
   path={paths.tools}
   current="tools"
 >
-  <Title {lead} {rest} />
+  <div class="v1-tools">
+    <Title {lead} {rest} />
+    <p class="v1-tools__lead">{intro}</p>
+  </div>
   {
     uses.map((group) => (
       <Section heading={group.group}>
         <List>
           {group.items.map((tool) => (
-            <Item name={tool.name} line={tool.role} split />
+            <Item name={tool.name} line={tool.role} href={tool.href} split />
           ))}
         </List>
       </Section>
     ))
   }
 </Shell>
+
+<style>
+  .v1-tools {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .v1-tools__lead {
+    color: var(--fg-2);
+    font: var(--t-lead);
+    text-wrap: pretty;
+  }
+</style>

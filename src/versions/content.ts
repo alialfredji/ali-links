@@ -21,6 +21,10 @@ export const links = {
   startHere: 'https://alialf.substack.com/p/start-here',
 };
 
+/** Opens an email to Ali with the subject filled in. */
+const emailAbout = (subject: string) =>
+  `${links.email}?subject=${encodeURIComponent(subject)}`;
+
 export const person = {
   name: 'Ali Alfredji',
   place: 'Malmö, Sweden',
@@ -36,6 +40,8 @@ export const heads = {
   tools: {
     lead: 'Tools I use.',
     rest: 'The apps I open every day, and the ones I made for myself.',
+    intro:
+      'I work on a Mac, so some of these only run there. Each name links to the tool, so you can get it too.',
   },
 };
 
@@ -199,26 +205,41 @@ export const now = [
   },
 ];
 
-/** What he uses. Short, factual roles only. CHECK: add hardware. */
+/** What he uses. Short, factual roles only. Each links to the tool. */
 export const uses = [
   {
     group: 'Every day',
     items: [
       {
         name: 'Warp',
+        href: 'https://www.warp.dev',
         role: 'My terminal, where I type commands. Most days start here.',
       },
       {
         name: 'Claude Code',
+        href: 'https://claude.com/product/claude-code',
         role: 'An AI coding tool. It writes most of my code now, and I review it.',
       },
       {
         name: 'Raycast',
+        href: 'https://www.raycast.com',
         role: 'Mac launcher. I’ve built a few extensions for it.',
       },
-      { name: 'Obsidian', role: 'Notes, plans and everything I learn.' },
-      { name: 'Voicenotes', role: 'Most of my ideas start as a voice note.' },
-      { name: 'Chrome', role: 'Browser.' },
+      {
+        name: 'Obsidian',
+        href: 'https://obsidian.md/download',
+        role: 'Notes, plans and everything I learn.',
+      },
+      {
+        name: 'Voicenotes',
+        href: 'https://voicenotes.com',
+        role: 'Most of my ideas start as a voice note.',
+      },
+      {
+        name: 'Chrome',
+        href: 'https://www.google.com/chrome/',
+        role: 'Browser.',
+      },
     ],
   },
   {
@@ -226,22 +247,55 @@ export const uses = [
     items: [
       {
         name: 'Codex',
+        href: 'https://openai.com/codex/',
         role: 'OpenAI’s coding tool. I use it next to Claude Code.',
       },
-      { name: 'Orca', role: 'Runs several AI coding sessions side by side.' },
-      { name: 'GitHub', role: 'Where all my code lives.' },
-      { name: 'Cloudflare', role: 'Hosting and domains for my sites.' },
-      { name: 'OrbStack', role: 'Runs Docker on my Mac.' },
-      { name: 'Tailscale', role: 'Reach my home server from anywhere.' },
+      {
+        name: 'Orca',
+        href: 'https://orca.dev',
+        role: 'Runs several AI coding sessions side by side.',
+      },
+      {
+        name: 'GitHub',
+        href: 'https://github.com',
+        role: 'Where all my code lives.',
+      },
+      {
+        name: 'Cloudflare',
+        href: 'https://www.cloudflare.com',
+        role: 'Hosting and domains for my sites.',
+      },
+      {
+        name: 'OrbStack',
+        href: 'https://orbstack.dev',
+        role: 'Runs Docker on my Mac.',
+      },
+      {
+        name: 'Tailscale',
+        href: 'https://tailscale.com/download',
+        role: 'Reach my home server from anywhere.',
+      },
     ],
   },
   {
     group: 'Writing and planning',
     items: [
-      { name: 'Substack', role: 'Home of Modern Builder.' },
-      { name: 'Todoist', role: 'Tasks.' },
-      { name: 'tldraw', role: 'Sketching ideas before I build them.' },
-      { name: 'Buffer', role: 'Schedules my posts.' },
+      {
+        name: 'Substack',
+        href: 'https://substack.com',
+        role: 'Home of Modern Builder.',
+      },
+      { name: 'Todoist', href: 'https://www.todoist.com', role: 'Tasks.' },
+      {
+        name: 'tldraw',
+        href: 'https://www.tldraw.com',
+        role: 'Sketching ideas before I build them.',
+      },
+      {
+        name: 'Buffer',
+        href: 'https://buffer.com',
+        role: 'Schedules my posts.',
+      },
     ],
   },
   {
@@ -249,28 +303,38 @@ export const uses = [
     items: [
       {
         name: 'Lidrun',
+        href: '/projects/lidrun/',
         role: 'Keeps my coding tools running when I close the lid.',
       },
       {
         name: 'convos',
+        href: '/projects/convos/',
         role: 'Finds and reopens old AI coding conversations.',
       },
-      { name: 'Focused Break', role: 'Makes me take my breaks.' },
+      {
+        name: 'Focused Break',
+        href: '/projects/focused-break/',
+        role: 'Makes me take my breaks.',
+      },
       {
         name: 'Voicenotes Controls',
+        href: '/projects/voicenotes-controls/',
         role: 'Records voice notes from Raycast.',
       },
       {
         name: 'Browser History',
+        href: '/projects/browser-history/',
         role: 'Finds any page I visited, in any browser.',
       },
       // CHECK: Ali uses these daily?
       {
         name: 'Reading Shelf',
+        href: '/projects/reading-shelf/',
         role: 'My read-later list. Claude adds to it for me.',
       },
       {
         name: 'Ask Claude for Raycast',
+        href: '/projects/ask-claude-raycast/',
         role: 'Quick answers from Claude without leaving what I’m doing.',
       },
     ],
@@ -308,7 +372,7 @@ export const workWithMe = {
       for: 'For founders and teams who need software built.',
       body: 'My studio, ZAYL, builds the systems a business runs on. Products, internal tools, integrations and websites.',
       cta: { label: 'Book a free 30-minute call', href: links.call },
-      secondary: { label: 'See ZAYL Tech', href: links.studio },
+      secondary: { label: 'See ZAYL', href: links.studio },
     },
     {
       id: 'one-to-one',
@@ -317,7 +381,10 @@ export const workWithMe = {
       statusLabel: 'Coming later',
       for: 'For anyone stuck on one problem.',
       body: 'One hour with me on a video call. Bring the thing you’re stuck on, and leave with your next step.',
-      cta: { label: 'Tell me when it opens', href: links.subscribe },
+      cta: {
+        label: 'Email me about a 1:1 call',
+        href: emailAbout('A 1:1 call'),
+      },
     },
     {
       id: 'coaching',
@@ -326,7 +393,7 @@ export const workWithMe = {
       statusLabel: 'Coming later',
       for: 'For people who want to build their own apps with AI coding tools.',
       body: 'A few sessions over a few weeks, on your own project. I show you how I build, and you do the building.',
-      cta: { label: 'Tell me when it opens', href: links.subscribe },
+      cta: { label: 'Email me about coaching', href: emailAbout('Coaching') },
     },
     {
       id: 'teaching',
@@ -335,11 +402,14 @@ export const workWithMe = {
       statusLabel: 'Coming later',
       for: 'For teams, schools and meetups.',
       body: 'I show how I go from an idea to a working app in one session. Then everyone tries it on an idea of their own.',
-      cta: { label: 'Tell me when it opens', href: links.subscribe },
+      cta: {
+        label: 'Email me about a workshop or talk',
+        href: emailAbout('Workshops and talks'),
+      },
     },
   ] satisfies Offer[],
   help: 'Not sure which one fits?',
-  helpCta: { label: 'Send me a message', href: links.email },
+  helpCta: { label: 'Email alfredjiali@gmail.com', href: links.email },
 };
 
 /**
@@ -363,9 +433,10 @@ export interface ShopItem {
 export const shop = {
   title: 'Shop',
   headline: 'Small things I made that you can use too.',
-  lead: 'I want to share the checklists and guides I use in my own work. None of them are ready yet. Subscribe to my newsletter and you hear first when one is.',
+  lead: 'I want to share the checklists and guides I use in my own work. None of them are ready yet. If you want one, email me and I’ll tell you when it is.',
   listTitle: 'What’s coming',
   soonLabel: 'Coming soon',
+  cta: { label: 'Email me about one', href: emailAbout('Shop') },
   support: {
     label: 'Buy me a coffee',
     /** Empty until there is a real page for it. */

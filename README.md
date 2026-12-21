@@ -22,7 +22,7 @@ Run `pnpm validate` before you push.
 - **Drafts**: `drafts/notes/`. Git ignores this folder, so drafts never reach GitHub. Run `SHOW_DRAFTS=1 pnpm dev` to see them on the site.
 - **Projects**: `src/data/showcase.ts`. Add a row, or add the topic `showcase` to a public repo on GitHub. `pnpm sync` (and the nightly build) pulls releases, stars and dates into `src/data/live.json`.
 - **Words on the pages**: `src/versions/content.ts` and `src/versions/about.ts`.
-- **On/off switches**: `src/data/features.ts`. Flip a value and rebuild. A page that is off is not built and leaves the menu.
+- **On/off switches**: `src/data/features.ts`. Flip a value and rebuild. A page that is off is not on the live site. `pnpm dev` still shows it with a Hidden label, and so does a build with `SHOW_HIDDEN=1`.
 - **Look**: `src/styles/tokens.css` and `DESIGN.md`.
 
 ## Admin
