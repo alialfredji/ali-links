@@ -84,4 +84,4 @@ All optional, set as environment variables:
 ## Production
 
 `DEPLOY-MAC13.md`: mac13 behind Cloudflare Access, updating itself from
-`main` every 5 minutes. Prepared, not deployed yet.
+`main` every 5 minutes. Live since 21 Dec 2026.
