@@ -38,3 +38,10 @@ Run `pnpm validate` before you push.
 ## Analytics
 
 Cloudflare Web Analytics. No cookies. The build reads the site token from `PUBLIC_CF_ANALYTICS_TOKEN`. Without it, the site has no analytics at all.
+
+## Docs
+
+- [Original starter notes](docs/astro-brand-starter.md): languages, SEO, deployment setup.
+- [Images](docs/images.md)
+- [Design](DESIGN.md)
+- [Decisions](docs/decisions/README.md)

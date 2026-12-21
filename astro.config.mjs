@@ -11,7 +11,10 @@ export default defineConfig({
   trailingSlash: 'always',
   vite: {
     server: {
-      allowedHosts: ['tunnel-4321.alfredji.com'],
+      // Extra hosts allowed in dev, for example a tunnel. Comma separated.
+      allowedHosts: (process.env.DEV_ALLOWED_HOSTS ?? '')
+        .split(',')
+        .filter(Boolean),
     },
   },
   integrations: [sitemap()],
