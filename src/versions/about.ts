@@ -10,8 +10,8 @@ export const about = {
   },
   /** For a stranger: who I am, what I do, in plain words. */
   intro: [
-    'In 2015 I wanted to start a software company with my brother. I couldn’t code, and we couldn’t afford an engineer. So I learned, mostly in the evenings, with a lot of help from a mentor.',
-    'That company became Mysocial. I spent 8 years there and grew into leading the engineering. I’ve also worked as a senior engineer at other companies, and in 2026 I started ZAYL, an AI-native studio getting businesses and professionals up to speed with AI, software and data.',
+    'In 2015 I wanted to start a software company with my brother. I couldn’t code, and we couldn’t afford an engineer. So I taught myself to code with some support from my former colleague and mentor, Marco.',
+    'That company became Mysocial. I spent 8 years there and grew into leading the engineering. I’ve also worked as a senior engineer at other companies like IKEA, Moodagent and Passenger One, and in 2026 I started ZAYL, an AI-native studio getting businesses and professionals up to speed with AI, software and data.',
     'I’m always making and learning something. Sometimes it’s a new small app for myself, other times an essay for Modern Builder, my newsletter. Most of it ends up on this site.',
   ],
   /** The story, oldest first. `body` is short paragraphs. */
@@ -36,7 +36,7 @@ export const about = {
       period: '2017',
       title: 'Learning on the job',
       body: [
-        'A friend who was a senior engineer became my mentor. He wrote code side by side with me, showed me how real projects were set up, and sent me off to read the docs.',
+        'My mentor was Marco, a senior engineer. He wrote code side by side with me, showed me how real projects were set up, and sent me off to read the docs.',
         'I spent most evenings studying, with YouTube, online courses and a lot of searching. And I asked him far too many questions.',
         'The first big thing I worked on was a tool for brands to find and manage influencers, and the data system behind it. It went through more than 100 million Instagram profiles to find the influencers.',
       ],
@@ -53,7 +53,7 @@ export const about = {
       period: '2019',
       title: 'Engineer at other companies',
       body: [
-        'From 2019 I also worked outside Mysocial. First half time at Passenger One, a transport startup in Malmö, then at Moodagent, a music app in Copenhagen, on cloud and data.',
+        'From 2019 to 2021 I also worked half time at Passenger One, a transport startup in Malmö. In 2023 I went to Moodagent, a music app in Copenhagen, and worked on cloud and data.',
         'Since December 2024 I’ve worked as a senior software engineer.',
       ],
     },

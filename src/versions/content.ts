@@ -62,7 +62,7 @@ export const noteReplies = {
 export const intro = {
   v1: {
     headline: 'I build the systems businesses run on.',
-    lead: 'I taught myself to code in 2015 to build a startup with my brother. More than 10 years later, I run ZAYL, an AI-native studio getting businesses up to speed with AI, software and data. On the side I build apps and tools for myself, experimenting and learning constantly.',
+    lead: 'I taught myself to code in 2015 to build a startup with my brother. More than 10 years later, I run ZAYL, an AI-native studio getting businesses and professionals up to speed with AI, software and data. On the side I build apps and tools for myself, experimenting and learning daily.',
   },
 };
 
@@ -367,7 +367,7 @@ export const workWithMe = {
       name: 'Build it with my studio',
       status: 'open',
       statusLabel: 'Open now',
-      for: 'For businesses that want help with AI, software or data.',
+      for: 'For businesses and professionals who want help with AI, software or data.',
       body: 'My studio, ZAYL, sets up AI for your team and builds custom AI, websites, products and internal tools. We also connect your systems and take over things you’ve already started.',
       cta: { label: 'Book a first call', href: links.call },
       secondary: { label: 'See ZAYL', href: links.studio },
