@@ -1,18 +1,21 @@
 ---
 /**
- * Ways to follow along. RSS gets everything new on the site: notes,
- * projects and site updates. The newsletter is the longer essays.
+ * "Follow" in the menu. Opens a side panel with the ways to follow along: the
+ * RSS feed (everything new here), the newsletter and LinkedIn. Desktop: slides
+ * in from the right. Phone: a sheet from the bottom. Without JavaScript the
+ * link goes straight to the feed.
  */
+import { siteConfig } from '../../config/site';
 import { features } from '../../data/features';
 import { withBase } from '../../lib/paths';
 import { links, newsletter } from '../content';
 import { paths } from './format';
 import Links from './Links.astro';
-import Section from './Section.astro';
 
 const base = import.meta.env.BASE_URL;
+const feed = withBase(paths.rss, base);
+const feedUrl = `https://${siteConfig.productionHostname}${feed}`;
 const items = [
-  { label: 'RSS feed', href: withBase(paths.rss, base) },
   ...(features.newsletter
     ? [{ label: `${newsletter.name} on Substack`, href: links.newsletter }]
     : []),
@@ -20,19 +23,186 @@ const items = [
 ];
 ---
 
-<Section heading="Follow">
-  <p class="v1-follow__line">
-    The RSS feed gets everything new here: notes, projects and site updates. Add
-    it to any feed reader.
-  </p>
-  <Links {items} />
-</Section>
+<a
+  class="v1-follow__open"
+  href={feed}
+  data-follow-open
+  aria-haspopup="dialog"
+  aria-controls="follow-panel">Follow</a
+>
+
+<dialog
+  class="v1-follow"
+  id="follow-panel"
+  aria-labelledby="follow-title"
+  data-follow-panel
+>
+  <div class="v1-follow__inner">
+    <div class="v1-follow__head">
+      <h2 id="follow-title">Follow</h2>
+      <button type="button" data-follow-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="v1-follow__feed">
+      <h3>RSS feed</h3>
+      <p>
+        Gets everything new here: notes, projects and site updates. Copy the
+        address and add it to any feed reader.
+      </p>
+      <code>{feedUrl}</code>
+      <button
+        type="button"
+        class="btn btn--primary"
+        data-follow-copy={feedUrl}
+        aria-live="polite">Copy address</button
+      >
+    </div>
+
+    <Links {items} />
+  </div>
+</dialog>
+
+<script>
+  const panel = document.querySelector<HTMLDialogElement>(
+    '[data-follow-panel]',
+  );
+  const opener =
+    document.querySelector<HTMLAnchorElement>('[data-follow-open]');
+  const copy = panel?.querySelector<HTMLButtonElement>('[data-follow-copy]');
+
+  opener?.addEventListener('click', (event) => {
+    // Cmd-click and friends still open the feed itself.
+    if (!panel || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    panel.showModal();
+  });
+  panel
+    ?.querySelector('[data-follow-close]')
+    ?.addEventListener('click', () => panel.close());
+  // A click on the dimmed page behind the panel closes it.
+  panel?.addEventListener('click', (event) => {
+    if (event.target === panel) panel.close();
+  });
+  copy?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(copy.dataset.followCopy ?? '');
+      copy.textContent = 'Copied';
+    } catch {
+      copy.textContent = 'Select the address above to copy it';
+    }
+    window.setTimeout(() => (copy.textContent = 'Copy address'), 2000);
+  });
+</script>
 
 <style>
-  .v1-follow__line {
-    margin-block-end: var(--s-3);
+  .v1-follow {
+    inline-size: min(400px, 100%);
+    block-size: 100dvh;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: 0;
+    background: var(--bg);
+    color: var(--fg);
+    box-shadow: var(--shadow-modal);
+    overscroll-behavior: contain;
+  }
+  .v1-follow::backdrop {
+    background: var(--overlay);
+  }
+  :global(html:has(.v1-follow[open])) {
+    overflow: hidden;
+  }
+
+  .v1-follow__inner {
+    display: grid;
+    gap: var(--s-6);
+    padding: var(--s-6);
+    padding-block-end: max(var(--s-6), var(--safe-bottom));
+  }
+  .v1-follow__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .v1-follow__head h2 {
+    font: var(--t-h1);
+  }
+  .v1-follow__head button {
+    display: grid;
+    place-items: center;
+    inline-size: var(--tap);
+    block-size: var(--tap);
+    margin-inline-end: -10px;
+    border-radius: var(--r-pill);
+    color: var(--fg-2);
+  }
+  .v1-follow__head svg {
+    inline-size: 20px;
+    block-size: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.44;
+    stroke-linecap: round;
+  }
+
+  .v1-follow__feed {
+    display: grid;
+    gap: var(--s-3);
+  }
+  .v1-follow__feed h3 {
+    margin: 0;
+    font: 500 17px/24px var(--font-sans);
+  }
+  .v1-follow__feed p {
     color: var(--fg-2);
     font: var(--t-body);
     text-wrap: pretty;
+  }
+  .v1-follow__feed code {
+    overflow-wrap: anywhere;
+    padding: var(--s-3);
+    border-radius: var(--r-md);
+    background: var(--bg-hover);
+    font: var(--t-small);
+    user-select: all;
+  }
+
+  @media (hover: hover) {
+    .v1-follow__head button:hover {
+      background: var(--bg-hover);
+      color: var(--fg);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .v1-follow[open] {
+      animation: v1-follow-in var(--t-sheet) var(--ease-out);
+    }
+  }
+  @keyframes v1-follow-in {
+    from {
+      translate: 100% 0;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .v1-follow {
+      inline-size: 100%;
+      block-size: fit-content;
+      max-block-size: 90dvh;
+      margin: auto 0 0;
+      border-radius: var(--r-xl) var(--r-xl) 0 0;
+    }
+    @keyframes v1-follow-in {
+      from {
+        translate: 0 100%;
+      }
+    }
   }
 </style>

@@ -15,6 +15,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { withBase } from '../../lib/paths';
 import { person } from '../content';
 import { paths } from './format';
+import Follow from './Follow.astro';
 import Hidden from './Hidden.astro';
 import { cardImagePath, shareCardFor } from '../../lib/share';
 
@@ -145,6 +146,7 @@ const imageAlt = card
               </li>
             ))
           }
+          <li><Follow /></li>
         </ul>
       </nav>
     </header>
@@ -161,11 +163,6 @@ const imageAlt = card
     </main>
 
     <footer class="v1-foot">
-      <ul class="v1-foot__links">
-        <li>
-          <a href={withBase(paths.rss, base)}>Follow with RSS</a>
-        </li>
-      </ul>
       <p>© {year} {person.name}</p>
     </footer>
   </div>
@@ -256,7 +253,7 @@ const imageAlt = card
     display: flex;
     flex-wrap: wrap;
   }
-  .v1-nav a {
+  .v1-nav li > :global(a) {
     position: relative;
     display: flex;
     align-items: center;
@@ -268,10 +265,10 @@ const imageAlt = card
     font: var(--t-ui);
     transition: color var(--t-fast) var(--ease);
   }
-  .v1-nav a[aria-current='page'] {
+  .v1-nav li > a[aria-current='page'] {
     color: var(--fg);
   }
-  .v1-nav a[aria-current='page']::after {
+  .v1-nav li > a[aria-current='page']::after {
     content: '';
     position: absolute;
     inset-inline: 10px;
@@ -280,7 +277,7 @@ const imageAlt = card
     border-radius: 2px;
     background: var(--accent);
   }
-  .v1-nav a:active {
+  .v1-nav li > :global(a:active) {
     opacity: 0.6;
   }
 
@@ -311,36 +308,12 @@ const imageAlt = card
     color: var(--fg-3);
     font: var(--t-small);
   }
-  /* the same quiet links as the top row, one step smaller */
-  .v1-foot__links {
-    display: flex;
-    flex-wrap: wrap;
-    margin-inline-start: -10px;
-  }
-  .v1-foot__links a {
-    display: flex;
-    align-items: center;
-    min-block-size: var(--tap);
-    padding-inline: 10px;
-    border-radius: var(--r-sm);
-    color: var(--fg-2);
-    font: var(--t-ui);
-    transition: color var(--t-fast) var(--ease);
-  }
-  .v1-foot__links a[aria-current='page'] {
-    color: var(--fg);
-  }
-  .v1-foot__links a:active {
-    opacity: 0.6;
-  }
-
   a.v1-id:active {
     opacity: 0.6;
   }
 
   @media (hover: hover) {
-    .v1-nav a:hover,
-    .v1-foot__links a:hover {
+    .v1-nav li > :global(a:hover) {
       color: var(--fg);
     }
     a.v1-id:hover .v1-id__name {
@@ -405,15 +378,15 @@ const imageAlt = card
       display: grid;
       justify-items: start;
     }
-    .v1-nav a {
+    .v1-nav li > :global(a) {
       min-block-size: 36px;
       padding-inline: 0;
       font: 400 17px/24px var(--font-sans);
     }
-    .v1-nav a[aria-current='page'] {
+    .v1-nav li > a[aria-current='page'] {
       font-weight: 500;
     }
-    .v1-nav a[aria-current='page']::after {
+    .v1-nav li > a[aria-current='page']::after {
       inset-inline: 0;
       inset-block-end: 4px;
     }
