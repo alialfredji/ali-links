@@ -306,7 +306,7 @@ const imageAlt = card
     display: grid;
     gap: var(--s-2);
     margin-block-start: var(--s-6);
-    padding-block-start: var(--s-3);
+    padding-block: var(--s-3) max(var(--s-16), var(--safe-bottom));
     border-block-start: 1px solid var(--border);
     color: var(--fg-3);
     font: var(--t-small);
@@ -425,6 +425,7 @@ const imageAlt = card
     .v1-foot {
       grid-column: 2;
       margin-block-start: var(--s-16);
+      padding-block-end: var(--s-24);
     }
   }
 
