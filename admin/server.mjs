@@ -83,6 +83,7 @@ const publisher = createPublisher({
   branch: process.env.PUBLISH_BRANCH || 'main',
   remote: process.env.PUBLISH_REMOTE || 'origin',
   checkCmd: process.env.PUBLISH_CHECK ?? 'pnpm check',
+  formatCmd: 'pnpm exec prettier --write',
   extraAllowed: (rel) => isAllowedSiteFile(siteFileList, rel),
 });
 

@@ -16,7 +16,7 @@ Then I noticed that sometimes I just want the video, or the transcript of a vide
 
 I started with YouTube and got that working first. Then every platform got its own GitHub issue and branch, with a preview link to try it. Coding agents, AI tools that write and test code, built each one. I opened the preview, tried real links and approved before anything was merged.
 
-It was tedious. At one point I had eight pull requests going at the same time and notifications in several places, and I didn't know where I should be looking. I felt I needed one board to look at.
+It was tedious. At one point I had 8 pull requests going at the same time and notifications in several places, and I didn't know where I should be looking. I felt I needed one board to look at.
 
 I first ran the agents through one setup and got really frustrated. Then I moved the work to Orca, an app for running many coding agents side by side, and it worked much, much better.
 
@@ -36,4 +36,4 @@ npx playwright install chromium
 npm run dev
 ```
 
-Then open http://127.0.0.1:5173.
+Then open `http://127.0.0.1:5173`.

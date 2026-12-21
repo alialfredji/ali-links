@@ -50,7 +50,7 @@ const items = [
     <div class="v1-follow__feed">
       <h3>RSS feed</h3>
       <p>
-        Gets everything new here: notes, projects and site updates. Copy the
+        Gets everything new here: notes, projects, releases and essays. Copy the
         address and add it to any feed reader.
       </p>
       <code>{feedUrl}</code>
@@ -83,9 +83,19 @@ const items = [
   panel
     ?.querySelector('[data-follow-close]')
     ?.addEventListener('click', () => panel.close());
-  // A click on the dimmed page behind the panel closes it.
+  // A click on the dimmed page behind the panel closes it. It must also start
+  // there, so dragging to select the address never closes the panel.
+  let startedOutside = false;
+  panel?.addEventListener('pointerdown', (event) => {
+    const box = panel.getBoundingClientRect();
+    startedOutside =
+      event.clientX < box.left ||
+      event.clientX > box.right ||
+      event.clientY < box.top ||
+      event.clientY > box.bottom;
+  });
   panel?.addEventListener('click', (event) => {
-    if (event.target === panel) panel.close();
+    if (event.target === panel && startedOutside) panel.close();
   });
   copy?.addEventListener('click', async () => {
     try {

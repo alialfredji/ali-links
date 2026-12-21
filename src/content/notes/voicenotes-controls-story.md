@@ -35,4 +35,4 @@ The fix was to accept any 2.4 version, while still checking that every button it
 
 ## Who it's for
 
-People who use Voicenotes and Raycast on a Mac. It has nine commands and needs macOS 14 or newer and Node.js. It isn't in the Raycast Store, so you install it from the GitHub release with one script. It's unofficial and not made by Voicenotes or Raycast.
+People who use Voicenotes and Raycast on a Mac. It has 9 commands and needs macOS 14 or newer and Node.js. It isn't in the Raycast Store, so you install it from the GitHub release with one script. It's unofficial and not made by Voicenotes or Raycast.

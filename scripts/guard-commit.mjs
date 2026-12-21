@@ -65,6 +65,10 @@ function main() {
   const banned = all
     ? []
     : bannedWords(git('rev-parse', '--show-toplevel').trim());
+  if (!all && !banned.length)
+    console.warn(
+      'guard: no private word list (drafts/banned-words.txt), so names are not checked.',
+    );
   const found = [];
   for (const file of files) {
     let content = null;

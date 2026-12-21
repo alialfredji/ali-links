@@ -59,6 +59,7 @@ export function webUrl(remoteUrl) {
  * @param {string} [o.remote]    remote name (default origin)
  * @param {(rel:string)=>boolean} [o.extraAllowed] more paths that may be committed
  * @param {string} [o.checkCmd]  shell-free command run before commit, e.g. "pnpm check"; "" skips
+ * @param {string} [o.formatCmd] shell-free command that formats the files in place before the checks; "" skips
  */
 export function createPublisher({
   repo,
@@ -66,6 +67,7 @@ export function createPublisher({
   remote = 'origin',
   extraAllowed = () => false,
   checkCmd = 'pnpm check',
+  formatCmd = '',
 }) {
   const git = (...args) => sh('git', ['-C', repo, ...args]);
   let queue = Promise.resolve();
@@ -77,6 +79,22 @@ export function createPublisher({
       return false;
     if (/^drafts\//.test(norm) || /(^|\/)\.env/.test(norm)) return false;
     return NOTE.test(norm) || extraAllowed(norm);
+  }
+
+  /** The deploy fails on badly formatted files, so tidy them before the commit. */
+  async function format(files) {
+    const present = files.filter((f) => existsSync(path.join(repo, f)));
+    if (!formatCmd || !present.length) return;
+    const [cmd, ...args] = formatCmd.split(/\s+/).filter(Boolean);
+    try {
+      await sh(cmd, [...args, ...present], { cwd: repo });
+    } catch (e) {
+      throw new ShipError(
+        'checks',
+        'Could not format the text. Nothing was committed.',
+        e.output || e.message,
+      );
+    }
   }
 
   async function runChecks(files, extraChecks) {
@@ -125,6 +143,7 @@ export function createPublisher({
       );
 
     onStage('checks');
+    await format(files);
     await runChecks(files, checks);
 
     onStage('commit');

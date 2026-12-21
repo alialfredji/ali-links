@@ -55,20 +55,20 @@ export const notFound = {
 /** Under each note: ways to answer it. */
 export const noteReplies = {
   email: 'Reply by email',
-  linkedin: 'Discuss on LinkedIn',
+  linkedin: 'Message me on LinkedIn',
 };
 
 /** Home headline and intro. */
 export const intro = {
   v1: {
     headline: 'I build the systems businesses run on.',
-    lead: 'I taught myself to code in 2015 to build a startup with my brother. Ten years on, I run ZAYL, a studio that builds software for businesses, and I still make a small app or tool for myself most weeks. I write about all of it in Modern Builder, my newsletter.',
+    lead: 'I taught myself to code in 2015 to build a startup with my brother. More than 10 years later, I run ZAYL, an AI-native studio getting businesses up to speed with AI, software and data. On the side I build apps and tools for myself, experimenting and learning constantly.',
   },
 };
 
 /**
  * Ali's principles, kept to what he has said or published in his own words
- * (voice notes, Start Here, the 6 Dec essay). CHECK: the list was cut from 7.
+ * (voice notes, Start Here, the 6 Dec essay).
  */
 export const principles = [
   'Build a first version, then improve it. Don’t get stuck.',
@@ -106,7 +106,7 @@ export const log = [
   {
     date: '2026-12-15',
     kind: 'Learned',
-    text: 'Opened Blender for the first time and rendered five short 3D videos.',
+    text: 'Opened Blender for the first time and rendered 5 short 3D videos.',
   },
   {
     date: '2026-12-15',
@@ -122,7 +122,7 @@ export const log = [
   {
     date: '2026-12-09',
     kind: 'Shipped',
-    text: 'convos 0.6.0. It finds old AI coding conversations, and now installs with one command.',
+    text: 'convos 0.6.0. It shows where each AI coding conversation started, and can search inside all of them.',
     href: 'https://github.com/alialfredji/convos',
   },
   {
@@ -185,7 +185,7 @@ export const log = [
 export const now = [
   {
     label: 'Building',
-    text: 'ZAYL, my studio. We build the systems businesses run on.',
+    text: 'ZAYL, my studio. We set up AI for teams and build the tools and websites they need.',
     href: 'https://zayl.tech',
   },
   {
@@ -198,7 +198,6 @@ export const now = [
     text: '3D in Blender, and speaking in front of a room.',
   },
   { label: 'Reading', text: 'The 5 Types of Wealth by Sahil Bloom.' },
-  // CHECK: family is "selective" in Ali's sharing rules.
   {
     label: 'Away from the screen',
     text: 'Football, hiking and time with my family.',
@@ -326,7 +325,6 @@ export const uses = [
         href: '/projects/browser-history/',
         role: 'Finds any page I visited, in any browser.',
       },
-      // CHECK: Ali uses these daily?
       {
         name: 'Reading Shelf',
         href: '/projects/reading-shelf/',
@@ -362,16 +360,16 @@ export interface Offer {
 export const workWithMe = {
   title: 'Work with me',
   headline: 'A few ways we can work together.',
-  lead: 'Pick the one that fits what you need right now. If you’re not sure, send me a message and I’ll point you to the right one.',
+  lead: 'My studio is open for work now. The rest comes later, but email me if you’re interested or not sure what fits.',
   offers: [
     {
       id: 'studio',
       name: 'Build it with my studio',
       status: 'open',
       statusLabel: 'Open now',
-      for: 'For founders and teams who need software built.',
-      body: 'My studio, ZAYL, builds the systems a business runs on. Products, internal tools, integrations and websites.',
-      cta: { label: 'Book a free 30-minute call', href: links.call },
+      for: 'For businesses that want help with AI, software or data.',
+      body: 'My studio, ZAYL, sets up AI for your team and builds custom AI, websites, products and internal tools. We also connect your systems and take over things you’ve already started.',
+      cta: { label: 'Book a first call', href: links.call },
       secondary: { label: 'See ZAYL', href: links.studio },
     },
     {
@@ -466,5 +464,5 @@ export const shop = {
 export const newsletter = {
   name: 'Modern Builder',
   pitch:
-    'My newsletter on Substack. Every week or two I write about the things I build and what I learn from them, for founders, business owners and anyone building a product.',
+    'My newsletter on Substack. Every 1-2 weeks I write about the things I build and what I learn from them, for founders, business owners and anyone building a product.',
 };

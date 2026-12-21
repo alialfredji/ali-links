@@ -239,4 +239,23 @@ describe('pre-commit hook', () => {
     ).toBe(true);
     expect(blocked('src/content/notes/ok.md', NOTE)).toBe(false);
   });
+
+  it('formats the files before the commit', async () => {
+    const { base, work } = setup();
+    const fmt = path.join(base, 'fmt.mjs');
+    writeFileSync(
+      fmt,
+      "import fs from 'node:fs';for (const f of process.argv.slice(2)) fs.writeFileSync(f, fs.readFileSync(f, 'utf8').trimEnd() + '\\n');",
+    );
+    const file = 'src/content/notes/a.md';
+    writeFileSync(path.join(work, file), `${NOTE}\n\n\n`);
+    const pub = createPublisher({
+      repo: work,
+      checkCmd: '',
+      formatCmd: `node ${fmt}`,
+    });
+    await pub.ship({ files: [file], message: 'publish' });
+    expect(git(work, 'show', `HEAD:${file}`)).toBe(NOTE.trim());
+    expect(git(work, 'status', '--porcelain')).toBe('');
+  });
 });

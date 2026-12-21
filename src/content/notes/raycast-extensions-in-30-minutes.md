@@ -15,4 +15,4 @@ Something that took 10 to 15 seconds to open can take 1 or 2 seconds now. That s
 
 It's also about clicks. Good user experience is about reducing the friction for people to get where they need to be. With Raycast I get there in one or two clicks, not ten.
 
-Two of mine are public. [Voicenotes Controls](https://github.com/alialfredji/voicenotes-controls) starts, saves and cancels my voice note recordings. [Lidrun](https://zayl.dev/lidrun/) has one that shows which coding agent is waiting for me and jumps to its tab.
+Some of mine are public. [Voicenotes Controls](https://github.com/alialfredji/voicenotes-controls) starts, saves and cancels my voice note recordings. [Browser History](https://github.com/alialfredji/browser-history-raycast) finds any page I visited, in any browser.

@@ -12,6 +12,7 @@
 
 html {
   background: var(--bg);
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -307,6 +308,9 @@ button {
   gap: var(--s-3);
   min-block-size: 0;
   overflow: hidden;
+  /* room for the focus ring, which overflow would cut */
+  margin-inline: -4px;
+  padding-inline: 4px;
 }
 .newsletter-panel[data-open] .newsletter-panel__inner {
   padding-block-start: var(--s-4);

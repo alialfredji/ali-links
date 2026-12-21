@@ -37,7 +37,7 @@ phone / laptop ──HTTPS──▶ Cloudflare Access (login) ──▶ Tunnel �
    if I made one, `drafts/banned-words.txt` (one word per line; the note
    linter and the hook block them):
    ```bash
-   scp ~/dev/projects/ali-links-drafts/PRIVATE-RULES.md mac13:dev/personal-server/apps/ali-links-admin/drafts/
+   scp ~/dev/projects/ali-links-drafts/{PRIVATE-RULES.md,banned-words.txt} mac13:dev/personal-server/apps/ali-links-admin/drafts/
    ```
 4. **Settings:** copy `admin/mac13/admin.env.example` to the secrets path,
    fill in the Access audience tag and my email, `chmod 600`.

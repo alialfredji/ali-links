@@ -11,7 +11,7 @@ I build a lot of small things with AI. Apps, pages, dashboards, tools I need for
 
 So in November I wrote down my own base design. Inter Tight for type, an off-white page, near-black text, one yellow accent and thin icons. It's packed as a skill, a set of instructions an agent reads before it starts. The rule is simple. If a project has no design guidelines of its own, the agent uses mine, whether it's on the web or on a phone.
 
-In December I gave it a second version. I wanted the type, the icons and the motion to feel better, with things that slide instead of jumping. I asked Claude to move my base design to that style and let me test it before we committed anything.
+In December I gave it a second version. I wanted the type, the icons and the motion to feel better, with things that slide instead of jumping. I asked Claude to make those changes and let me test them before we committed anything.
 
 The harder part was keeping it the same everywhere. The design was defined in multiple places. Claude Code on my laptop, Claude on the web and on my phone, and my other Mac. Now there is one version, and when it changes I update it in all of them.
 

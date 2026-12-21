@@ -27,7 +27,7 @@ Most of what came after was me running into a wall.
 
 In June I started using Cursor more, so I added it. Then opening a Cursor session did nothing. It had to resume through Cursor's own command line tool instead.
 
-At the end of June I wanted more than finding one conversation. I wanted to find all the sessions from the past week and dig into each one. So convos got exports made for agents. A short catalog, and a compact digest per session that is five to ten times smaller than the raw files, so an agent can read a week of work without choking on it.
+At the end of June I wanted more than finding one conversation. I wanted to find all the sessions from the past week and dig into each one. So convos got exports made for agents. A short catalog, and a compact digest per session that is 5 to 10 times smaller than the raw files, so an agent can read a week of work without choking on it.
 
 In July it learned to search inside the conversations, not only their titles. Every message and tool call goes into a full-text index on my Mac, so search stays fast. In August it got Codex.
 
@@ -37,7 +37,7 @@ In December it started crashing with "database is locked" when several copies ra
 
 It solved my own problem. I search old sessions to find the context I'm looking for. I ask an agent to use it and tell me what I worked on today, or to go through a whole week. It helps me find topics to write about. And it shows me where things went wrong with AI, so I can improve my workflows and the way I communicate with it.
 
-It supports seven tools now: Claude Code, Codex, Cursor, OpenCode, oh-my-pi, and GitHub Copilot in the terminal and in VS Code. It's free and open source, under the MIT licence.
+It supports 7 tools now: Claude Code, Codex, Cursor, OpenCode, oh-my-pi, and GitHub Copilot in the terminal and in VS Code. It's free and open source, under the MIT licence.
 
 ```sh
 brew install alialfredji/tap/convos
