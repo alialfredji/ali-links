@@ -1,0 +1,49 @@
+{
+  "files": [
+    {
+      "group": "Switches and data",
+      "glob": "src/data/*.ts",
+      "labels": {
+        "features.ts": "On/off switches",
+        "showcase.ts": "Projects and ventures"
+      }
+    },
+    {
+      "group": "Switches and data",
+      "glob": "src/data/*.json"
+    },
+    {
+      "group": "Site copy",
+      "glob": "src/content/site/*.ts"
+    },
+    {
+      "group": "Site copy",
+      "glob": "src/content/site/*.json"
+    },
+    {
+      "group": "Site copy",
+      "glob": "src/versions/*.ts",
+      "labels": {
+        "content.ts": "Site copy",
+        "about.ts": "About page"
+      }
+    },
+    {
+      "group": "Site copy",
+      "glob": "src/i18n/*.ts"
+    },
+    {
+      "group": "Settings",
+      "glob": "src/config/*.ts",
+      "labels": {
+        "site.ts": "Site settings",
+        "profile.ts": "Profile and links"
+      }
+    }
+  ],
+  "exclude": [
+    "src/data/live.json",
+    "src/data/projects.ts",
+    "src/data/projects-skip.json"
+  ]
+}

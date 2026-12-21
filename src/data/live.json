@@ -1,0 +1,420 @@
+{
+  "syncedAt": "2026-12-17T23:26:12.376Z",
+  "projects": {
+    "alialfredji/lidrun": {
+      "name": "lidrun",
+      "description": "Keeps Claude Code and Codex running when you close your macbook lid",
+      "homepage": "https://zayl.dev/lidrun/",
+      "language": "Swift",
+      "topics": [],
+      "createdAt": "2026-12-15T09:08:36Z",
+      "pushedAt": "2026-12-16T10:07:02Z",
+      "stars": 0,
+      "release": {
+        "tag": "v0.4.2",
+        "date": "2026-12-15T13:39:14Z"
+      },
+      "releases": [
+        {
+          "tag": "v0.4.2",
+          "name": "lidrun 0.4.2",
+          "date": "2026-12-15T13:39:14Z",
+          "url": "https://github.com/alialfredji/lidrun/releases/tag/v0.4.2"
+        },
+        {
+          "tag": "v0.4.1",
+          "name": "lidrun 0.4.1",
+          "date": "2026-12-15T11:35:04Z",
+          "url": "https://github.com/alialfredji/lidrun/releases/tag/v0.4.1"
+        },
+        {
+          "tag": "v0.4.0",
+          "name": "lidrun 0.4.0",
+          "date": "2026-12-15T11:11:45Z",
+          "url": "https://github.com/alialfredji/lidrun/releases/tag/v0.4.0"
+        },
+        {
+          "tag": "v0.3.0",
+          "name": "lidrun 0.3.0",
+          "date": "2026-12-15T10:07:16Z",
+          "url": "https://github.com/alialfredji/lidrun/releases/tag/v0.3.0"
+        },
+        {
+          "tag": "v0.2.0",
+          "name": "lidrun 0.2.0",
+          "date": "2026-12-15T09:31:16Z",
+          "url": "https://github.com/alialfredji/lidrun/releases/tag/v0.2.0"
+        }
+      ]
+    },
+    "alialfredji/convos": {
+      "name": "convos",
+      "description": "Search & resume your AI coding conversations across every tool, from one terminal command",
+      "homepage": null,
+      "language": "TypeScript",
+      "topics": [],
+      "createdAt": "2026-06-03T13:21:52Z",
+      "pushedAt": "2026-12-09T20:47:07Z",
+      "stars": 0,
+      "release": {
+        "tag": "v0.6.0",
+        "date": "2026-12-09T20:47:20Z"
+      },
+      "releases": [
+        {
+          "tag": "v0.6.0",
+          "name": "convos v0.6.0",
+          "date": "2026-12-09T20:47:20Z",
+          "url": "https://github.com/alialfredji/convos/releases/tag/v0.6.0"
+        },
+        {
+          "tag": "v0.5.1",
+          "name": "convos v0.5.1",
+          "date": "2026-08-18T14:13:41Z",
+          "url": "https://github.com/alialfredji/convos/releases/tag/v0.5.1"
+        },
+        {
+          "tag": "v0.5.0",
+          "name": "convos v0.5.0",
+          "date": "2026-08-18T14:08:13Z",
+          "url": "https://github.com/alialfredji/convos/releases/tag/v0.5.0"
+        }
+      ]
+    },
+    "alialfredji/focused-break": {
+      "name": "focused-break",
+      "description": "A native macOS focus timer with visible desktop break reminders. SwiftUI, Metal, and local-only settings.",
+      "homepage": null,
+      "language": "Swift",
+      "topics": [
+        "break-reminder",
+        "focus",
+        "macos",
+        "productivity",
+        "swiftui"
+      ],
+      "createdAt": "2026-10-16T08:39:01Z",
+      "pushedAt": "2026-12-04T16:05:08Z",
+      "stars": 0,
+      "release": {
+        "tag": "v0.7.1",
+        "date": "2026-10-16T08:44:54Z"
+      },
+      "releases": [
+        {
+          "tag": "v0.7.1",
+          "name": "Focused Break v0.7.1",
+          "date": "2026-10-16T08:44:54Z",
+          "url": "https://github.com/alialfredji/focused-break/releases/tag/v0.7.1"
+        }
+      ]
+    },
+    "alialfredji/browser-history-raycast": {
+      "name": "browser-history-raycast",
+      "description": "Search Chrome, Arc, Brave and Safari history in Raycast, plus a bh CLI and Claude skill",
+      "homepage": null,
+      "language": "TypeScript",
+      "topics": [],
+      "createdAt": "2026-12-09T20:25:33Z",
+      "pushedAt": "2026-12-15T19:20:05Z",
+      "stars": 0,
+      "release": null,
+      "releases": []
+    },
+    "alialfredji/ask-claude-raycast": {
+      "name": "ask-claude-raycast",
+      "description": "Raycast Quick AI, AI commands and chat on your own Claude subscription, via the Claude Code CLI",
+      "homepage": null,
+      "language": "TypeScript",
+      "topics": [],
+      "createdAt": "2026-11-24T15:24:25Z",
+      "pushedAt": "2026-12-04T15:44:33Z",
+      "stars": 0,
+      "release": null,
+      "releases": []
+    },
+    "alialfredji/base-design": {
+      "name": "base-design",
+      "description": "Default design language for AI-built interfaces (Claude Code + Codex skill)",
+      "homepage": null,
+      "language": "CSS",
+      "topics": [],
+      "createdAt": "2026-11-19T00:50:38Z",
+      "pushedAt": "2026-12-15T11:41:31Z",
+      "stars": 0,
+      "release": null,
+      "releases": []
+    },
+    "alialfredji/reading-shelf": {
+      "name": "reading-shelf",
+      "description": "A private reading list web app with a Claude connector, for saving links and notes to read or listen to later.",
+      "homepage": null,
+      "language": "JavaScript",
+      "topics": [],
+      "createdAt": "2026-12-09T22:16:28Z",
+      "pushedAt": "2026-12-17T23:25:54Z",
+      "stars": 0,
+      "release": null,
+      "releases": []
+    },
+    "alialfredji/media-extractor-tool": {
+      "name": "media-extractor-tool",
+      "description": "Extract text, transcripts and media from public social links. YouTube supported; more platform adapters planned.",
+      "homepage": null,
+      "language": "TypeScript",
+      "topics": [],
+      "createdAt": "2026-11-09T12:10:07Z",
+      "pushedAt": "2026-12-16T11:46:16Z",
+      "stars": 0,
+      "release": null,
+      "releases": []
+    },
+    "alialfredji/creator-video-studio": {
+      "name": "creator-video-studio",
+      "description": "A multi-brand, agent-friendly video workspace for creators, product marketing, explainers and recorded content.",
+      "homepage": null,
+      "language": "TypeScript",
+      "topics": [],
+      "createdAt": "2026-10-14T20:31:41Z",
+      "pushedAt": "2026-12-04T15:45:08Z",
+      "stars": 0,
+      "release": null,
+      "releases": []
+    },
+    "alialfredji/tools": {
+      "name": "tools",
+      "description": "A collection of standalone developer utility tools. Each tool is a single vanilla HTML file",
+      "homepage": "https://zayl.dev/tools/",
+      "language": "HTML",
+      "topics": [],
+      "createdAt": "2026-02-08T23:06:26Z",
+      "pushedAt": "2026-12-16T10:07:35Z",
+      "stars": 0,
+      "release": null,
+      "releases": []
+    },
+    "alialfredji/focus-veil": {
+      "name": "focus-veil",
+      "description": "A native macOS menu bar utility that keeps the focused window clear while softly blurring and dimming the background.",
+      "homepage": null,
+      "language": "Swift",
+      "topics": [],
+      "createdAt": "2026-08-23T23:14:25Z",
+      "pushedAt": "2026-12-04T15:59:01Z",
+      "stars": 0,
+      "release": null,
+      "releases": []
+    },
+    "alialfredji/voicenotes-controls": {
+      "name": "voicenotes-controls",
+      "description": "Unofficial Raycast extension to start, save, and cancel recordings in the Voicenotes Mac app.",
+      "homepage": null,
+      "language": "Swift",
+      "topics": [],
+      "createdAt": "2026-11-07T21:56:57Z",
+      "pushedAt": "2026-12-04T15:44:57Z",
+      "stars": 0,
+      "release": {
+        "tag": "v0.2.0",
+        "date": "2026-11-11T23:17:07Z"
+      },
+      "releases": [
+        {
+          "tag": "v0.2.0",
+          "name": "Voicenotes Controls 0.2.0",
+          "date": "2026-11-11T23:17:07Z",
+          "url": "https://github.com/alialfredji/voicenotes-controls/releases/tag/v0.2.0"
+        },
+        {
+          "tag": "v0.1.0",
+          "name": "Voicenotes Controls 0.1.0",
+          "date": "2026-11-07T22:08:13Z",
+          "url": "https://github.com/alialfredji/voicenotes-controls/releases/tag/v0.1.0"
+        }
+      ]
+    },
+    "alialfredji/convos-raycast": {
+      "name": "convos-raycast",
+      "description": "Raycast extension: search and resume AI conversations via the convos CLI",
+      "homepage": null,
+      "language": "TypeScript",
+      "topics": [],
+      "createdAt": "2026-12-09T20:48:25Z",
+      "pushedAt": "2026-12-09T22:33:57Z",
+      "stars": 0,
+      "release": null,
+      "releases": []
+    },
+    "alialfredji/ai-native-kit": {
+      "name": "ai-native-kit",
+      "description": null,
+      "homepage": null,
+      "language": "JavaScript",
+      "topics": [],
+      "createdAt": "2026-11-18T12:41:41Z",
+      "pushedAt": "2026-12-04T15:44:40Z",
+      "stars": 0,
+      "release": null,
+      "releases": []
+    },
+    "alialfredji/substack-reply-inbox": {
+      "name": "substack-reply-inbox",
+      "description": "A small local inbox for replies and mentions on your Substack posts and notes.",
+      "homepage": null,
+      "language": "JavaScript",
+      "topics": [],
+      "createdAt": "2026-09-17T20:16:34Z",
+      "pushedAt": "2026-12-17T23:25:58Z",
+      "stars": 0,
+      "release": null,
+      "releases": []
+    },
+    "alialfredji/substack-api": {
+      "name": "substack-api",
+      "description": "Typed TypeScript client and read-only REST gateway over Substack's public, undocumented API — 26 verified routes with OpenAPI docs",
+      "homepage": null,
+      "language": "TypeScript",
+      "topics": [],
+      "createdAt": "2026-08-18T07:29:38Z",
+      "pushedAt": "2026-12-04T15:45:31Z",
+      "stars": 0,
+      "release": null,
+      "releases": []
+    },
+    "alialfredji/yt-transcript-mcp": {
+      "name": "yt-transcript-mcp",
+      "description": "MCP server that fetches YouTube video transcripts using yt-dlp",
+      "homepage": null,
+      "language": "TypeScript",
+      "topics": [
+        "mcp",
+        "mcp-server",
+        "youtube-downloader"
+      ],
+      "createdAt": "2026-02-10T21:51:33Z",
+      "pushedAt": "2026-12-04T16:00:56Z",
+      "stars": 0,
+      "release": null,
+      "releases": []
+    },
+    "alialfredji/lossless-opencode": {
+      "name": "lossless-opencode",
+      "description": "Lossless Context Management plugin for OpenCode — hierarchical DAG-based summarization with BM25 retrieval",
+      "homepage": null,
+      "language": "TypeScript",
+      "topics": [],
+      "createdAt": "2026-04-06T19:32:26Z",
+      "pushedAt": "2026-12-04T16:00:08Z",
+      "stars": 6,
+      "release": null,
+      "releases": []
+    },
+    "alialfredji/cc-switch": {
+      "name": "cc-switch",
+      "description": "Multi-provider model switching for Claude Code — Copilot, OpenAI, Ollama, OpenRouter and more",
+      "homepage": null,
+      "language": "TypeScript",
+      "topics": [
+        "ai",
+        "claude-code",
+        "cli",
+        "developer-tools",
+        "github-copilot",
+        "ollama",
+        "openai"
+      ],
+      "createdAt": "2026-03-20T11:57:45Z",
+      "pushedAt": "2026-12-04T16:00:22Z",
+      "stars": 0,
+      "release": null,
+      "releases": []
+    }
+  },
+  "extra": [],
+  "writing": [
+    {
+      "title": "What your email inbox costs you every morning",
+      "subtitle": "Make AI read your inbox before you do. A 15-minute setup that turns the AI you already pay for into a morning assistant.",
+      "url": "https://alialf.substack.com/p/what-your-email-inbox-costs-you-every",
+      "date": "2026-12-10T17:00:49.000Z",
+      "image": "https://substack-post-media.s3.amazonaws.com/public/images/e9a87950-6a07-4a1f-b09c-9c4c53fe20fd_2400x1260.png"
+    },
+    {
+      "title": "You can delegate thinking to AI. You still own the decision.",
+      "subtitle": "If I’d hand a task to a specialist and only judge the result, I’m now willing to hand the same task to AI.",
+      "url": "https://alialf.substack.com/p/you-can-delegate-thinking-to-ai-you",
+      "date": "2026-12-06T11:09:25.000Z",
+      "image": "https://substack-post-media.s3.amazonaws.com/public/images/659299ad-87d9-45ff-a0fe-a281ff1a76a9_1672x941.png"
+    },
+    {
+      "title": "Stop asking AI for summaries. Ask what to do next.",
+      "subtitle": "A simple way to make AI push you toward a decision.",
+      "url": "https://alialf.substack.com/p/stop-asking-ai-for-summaries-ask",
+      "date": "2026-11-29T11:08:29.000Z",
+      "image": "https://substack-post-media.s3.amazonaws.com/public/images/544ae815-21e1-4996-89ff-d572401af95a_1672x941.png"
+    },
+    {
+      "title": "I kept skipping my breaks. So I built something harder to ignore.",
+      "subtitle": "How a video of a black hole distorting someone’s screen inspired me to build a Mac app with AI, and what I tested and changed along the way.",
+      "url": "https://alialf.substack.com/p/i-kept-skipping-my-breaks-so-i-built",
+      "date": "2026-10-22T09:31:30.000Z",
+      "image": "https://substack-post-media.s3.amazonaws.com/public/images/ff48912d-d875-4367-bc01-22277cb165d1_1110x719.png"
+    },
+    {
+      "title": "The 4 levels of a business process",
+      "subtitle": "Before you hire someone to take over repetitive work, look at what a system could handle first.",
+      "url": "https://alialf.substack.com/p/the-4-levels-of-a-business-process",
+      "date": "2026-09-27T08:01:23.000Z",
+      "image": "https://substackcdn.com/image/fetch/$s_!4KkV!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F9febd15d-63d5-499b-8736-1d6fc36c5ac8_1536x1024.png"
+    },
+    {
+      "title": "Start Here",
+      "subtitle": "Practical experiments in building products, running better businesses, and doing more with AI.",
+      "url": "https://alialf.substack.com/p/start-here",
+      "date": "2026-09-20T16:44:34.000Z",
+      "image": "https://substack-post-media.s3.amazonaws.com/public/images/92b611a5-3310-4a01-85cd-f18e20f7f98f_1672x941.png"
+    },
+    {
+      "title": "Before you let AI work, let it interview you",
+      "subtitle": "A simple habit for anyone tired of getting a finished result from AI that misses the point",
+      "url": "https://alialf.substack.com/p/before-you-let-ai-work-let-it-interview",
+      "date": "2026-09-01T10:56:34.000Z",
+      "image": "https://substackcdn.com/image/fetch/$s_!TuK1!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F44fbcb10-b24b-4147-ab9a-71bf1e4ddd47_1560x1008.png"
+    },
+    {
+      "title": "How I built my personal website from a note sketch",
+      "subtitle": "From a rough notebook sketch to a live website with AI in less than 3 hours. Here is the process, the instructions and the tools I used.",
+      "url": "https://alialf.substack.com/p/how-i-built-my-personal-website-from",
+      "date": "2026-08-27T08:01:27.000Z",
+      "image": "https://substackcdn.com/image/fetch/$s_!uJtt!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F11c9fc93-c933-4f99-b466-4962f4d6a3e5_1456x819.webp"
+    },
+    {
+      "title": "Why generalists win with AI",
+      "subtitle": "AI is changing what one person can take on when building products",
+      "url": "https://alialf.substack.com/p/why-generalists-win-with-ai",
+      "date": "2026-08-24T16:02:03.000Z",
+      "image": "https://substackcdn.com/image/fetch/$s_!3_Zx!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F6e78bcaf-25fc-4116-952d-1b41153b01db_1536x1024.png"
+    },
+    {
+      "title": "Stop being so afraid of vibe coding",
+      "subtitle": "I think we’re putting way too many rules between having an idea and actually seeing if it works.",
+      "url": "https://alialf.substack.com/p/stop-being-so-afraid-of-vibe-coding",
+      "date": "2026-08-20T08:05:20.000Z",
+      "image": "https://substackcdn.com/image/fetch/$s_!2Z6u!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F62ea2c21-6946-468e-8b3f-828a6c4e1bd0_1536x1024.png"
+    },
+    {
+      "title": "You are still the Driver (AI won't save you)",
+      "subtitle": "AI can take you very far, very fast, even when you’re heading in the wrong direction.",
+      "url": "https://alialf.substack.com/p/you-are-still-the-driver-ai-wont",
+      "date": "2026-08-09T14:55:32.000Z",
+      "image": "https://substackcdn.com/image/fetch/$s_!iYJo!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fa264473e-ee7f-45b1-a3e7-0baca6cccbf4_1672x941.png"
+    },
+    {
+      "title": "The AI speed trap",
+      "subtitle": "Three shifts for builders who feel behind, overwhelmed, or lost in the AI rush, starting with the one nobody wants to hear.",
+      "url": "https://alialf.substack.com/p/you-dont-have-an-ai-problem-you-have",
+      "date": "2026-07-15T08:01:52.000Z",
+      "image": "https://substackcdn.com/image/fetch/$s_!B3pb!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F08f0e317-b5fc-4cd9-9d58-6bcbeb644e19_1024x558.png"
+    }
+  ]
+}

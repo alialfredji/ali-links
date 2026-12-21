@@ -7,3 +7,6 @@ dist/
 .DS_Store
 coverage/
 plans/**/.plan-url
+
+# Private note drafts (written from voice notes). Never commit.
+drafts/

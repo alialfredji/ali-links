@@ -1,0 +1,11 @@
+#!/bin/sh
+# Draft-leak guard: blocks drafts/, PRIVATE-RULES, .env files and published
+# notes that still carry their private `sources:` list.
+# Installed by `pnpm install` (the `prepare` script sets core.hooksPath).
+set -eu
+root="$(git rev-parse --show-toplevel)"
+if ! command -v node >/dev/null 2>&1; then
+  echo 'Commit blocked: node is needed for the draft-leak guard.' >&2
+  exit 1
+fi
+node "$root/scripts/guard-commit.mjs"

@@ -1,0 +1,17 @@
+---
+/**
+ * Open rows split by hairlines. Children are Item and MoreRow.
+ * Not `li + li`: Astro prints a component's script after its first use,
+ * which lands between the first two rows.
+ */
+---
+
+<ul class="v1-list">
+  <slot />
+</ul>
+
+<style>
+  .v1-list > :global(li:not(:first-child)) {
+    border-block-start: 1px solid var(--border);
+  }
+</style>

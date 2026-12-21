@@ -16,20 +16,29 @@
     "test": "vitest run",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "validate": "pnpm format:check && pnpm check && pnpm test && pnpm build"
+    "validate": "pnpm format:check && pnpm check && pnpm test && pnpm build",
+    "sync": "node scripts/sync-content.mjs",
+    "admin": "node admin/server.mjs",
+    "prepare": "git config core.hooksPath .githooks || true",
+    "guard": "node scripts/guard-commit.mjs --all",
+    "lint:note": "node scripts/lint-note.mjs"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.3",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
     "@fontsource-variable/inter-tight": "^5.3.1",
-    "astro": "^7.1.6",
-    "sharp": "^0.35.3",
+    "@fontsource/inter-tight": "^5.3.1",
+    "astro": "^7.5.2",
+    "satori": "^0.67.1",
+    "sharp": "^0.35.6",
     "simple-icons": "^16.28.0"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
+    "@astrojs/check": "^0.9.12",
     "prettier": "^3.9.6",
     "prettier-plugin-astro": "^0.14.1",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.10",
+    "yaml": "^2.9.0"
   }
 }

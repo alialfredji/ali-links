@@ -1,0 +1,92 @@
+---
+/** The white panel of link rows, as on today's page. */
+interface Link {
+  label: string;
+  href: string;
+}
+interface Props {
+  items: readonly Link[];
+}
+const { items } = Astro.props;
+---
+
+<ul class="v1-links">
+  {
+    items.map((item) => {
+      const external = item.href.startsWith('http');
+      const leaves = external || item.href.startsWith('mailto:');
+      return (
+        <li>
+          <a
+            class="v1-links__row"
+            href={item.href}
+            target={external ? '_blank' : undefined}
+            rel={external ? 'noopener noreferrer' : undefined}
+            data-leaves={leaves ? '' : undefined}
+          >
+            <span>{item.label}</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d={leaves ? 'M7 17 17 7M8 7h9v9' : 'M5 12h14M13 6l6 6-6 6'}
+              />
+            </svg>
+          </a>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .v1-links {
+    overflow: hidden;
+    border-radius: var(--r-lg);
+    background: var(--bg-subtle);
+  }
+  .v1-links li + li {
+    border-block-start: 1px solid var(--border);
+  }
+  .v1-links__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    min-block-size: 60px;
+    padding-inline: var(--s-5);
+    font: 500 17px/24px var(--font-sans);
+    transition: background-color var(--t-fast) var(--ease);
+  }
+  .v1-links__row:active {
+    background: var(--bg-hover);
+  }
+  .v1-links__row:focus-visible {
+    position: relative;
+    border-radius: var(--r-lg);
+  }
+  .v1-links__row svg {
+    inline-size: 20px;
+    block-size: 20px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.44;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    color: var(--fg-3);
+    transition:
+      translate var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease);
+  }
+  @media (hover: hover) {
+    .v1-links__row:hover {
+      background: var(--bg-hover);
+    }
+    .v1-links__row:hover svg {
+      color: var(--fg);
+      translate: 3px 0;
+    }
+    .v1-links__row[data-leaves]:hover svg {
+      translate: 2px -2px;
+    }
+  }
+</style>

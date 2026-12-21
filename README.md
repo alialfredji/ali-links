@@ -1,45 +1,43 @@
-# ali-links
+# ali.alfredji.com
 
-My personal link page, live at https://ali.alfredji.com.
+My personal site. Who I am, what I build, and short notes on what I learn along the way.
 
-- One page with my profile, socials, newsletter and studio links.
-- Built with Astro as static HTML, no client framework.
-- Fork it if you want a simple, fast link page of your own.
+It is a static Astro site. GitHub Pages builds and publishes it from `main`.
 
-## Quick start
+## Run it
 
-Needs Node.js 24 and pnpm 10.
+You need Node.js 24 and pnpm 10.
 
 ```sh
 pnpm install
-pnpm dev
+pnpm dev        # local site at http://localhost:4321
+pnpm validate   # format, type checks, tests and a full build
 ```
 
-Run all local checks before pushing:
+Run `pnpm validate` before you push.
 
-```sh
-pnpm validate
-```
+## Where things live
 
-## Usage
+- **Notes**: one Markdown file each in `src/content/notes/`. The file name is the URL. A note with `kind: story` and a `project` is the story behind a project and shows on that project's page.
+- **Drafts**: `drafts/notes/`. Git ignores this folder, so drafts never reach GitHub. Run `SHOW_DRAFTS=1 pnpm dev` to see them on the site.
+- **Projects**: `src/data/showcase.ts`. Add a row, or add the topic `showcase` to a public repo on GitHub. `pnpm sync` (and the nightly build) pulls releases, stars and dates into `src/data/live.json`.
+- **Words on the pages**: `src/versions/content.ts` and `src/versions/about.ts`.
+- **On/off switches**: `src/data/features.ts`. Flip a value and rebuild. A page that is off is not on the live site. `pnpm dev` still shows it with a Hidden label, and so does a build with `SHOW_HIDDEN=1`.
+- **Look**: `src/styles/tokens.css` and `DESIGN.md`.
 
-- Profile, links and socials: `src/config/profile.ts`.
-- Site title, description and hostname: `src/config/site.ts`.
-- Colors, type and spacing: `src/styles/tokens.css`.
-- Images go in `src/assets/` and render through `ResponsiveImage.astro`.
+## Admin
 
-| Command         | Purpose                         |
-| --------------- | ------------------------------- |
-| `pnpm dev`      | Start local development         |
-| `pnpm check`    | Type-check Astro and TypeScript |
-| `pnpm test`     | Run unit tests                  |
-| `pnpm build`    | Build production output         |
-| `pnpm format`   | Format supported files          |
-| `pnpm validate` | Run all required local checks   |
+`pnpm admin` starts a small local app for writing and publishing notes. See `admin/README.md`.
 
-## Deploy
+## What the build makes
 
-The GitHub Pages workflow in `.github/workflows/pages.yml` builds `dist/` on every push to `main`.
+- `/rss.xml`: everything new on the site. Notes, new projects, releases and essays.
+- `/og/...png`: a share image for every note, project and main page, made at build time.
+- `/404.html`, `/sitemap-index.xml`, `/robots.txt` and `/llms.txt`.
+
+## Analytics
+
+Cloudflare Web Analytics. No cookies. The build reads the site token from `PUBLIC_CF_ANALYTICS_TOKEN`. Without it, the site has no analytics at all.
 
 ## Docs
 

@@ -1,0 +1,27 @@
+---
+/** The one h1 of a page: grey lead phrase, ink rest. */
+interface Props {
+  lead?: string | undefined;
+  rest: string;
+}
+const { lead, rest } = Astro.props;
+---
+
+<h1 class="v1-title">
+  {
+    lead && (
+      <>
+        <span class="muted">{lead}</span>{' '}
+      </>
+    )
+  }
+  {rest}
+</h1>
+
+<style>
+  .v1-title {
+    font: var(--t-display);
+    letter-spacing: var(--track-head);
+    text-wrap: balance;
+  }
+</style>

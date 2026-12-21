@@ -1,0 +1,419 @@
+---
+/**
+ * The page frame every page shares: the portrait, the menu, the theme
+ * toggle, the content column and the footer.
+ *
+ * Phone: the portrait sits above the headline (home, about) or shrinks to an
+ * avatar next to the name; the menu wraps into short rows under it.
+ * Desktop: portrait and menu stay in a sticky left column.
+ */
+import { Picture } from 'astro:assets';
+import ThemeToggle from '../../components/ThemeToggle.astro';
+import { profile } from '../../config/profile';
+import { features, showHidden } from '../../data/features';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../lib/paths';
+import { person } from '../content';
+import { paths } from './format';
+import Follow from './Follow.astro';
+import Hidden from './Hidden.astro';
+import { cardImagePath, shareCardFor } from '../../lib/share';
+
+type Page =
+  | 'home'
+  | 'about'
+  | 'projects'
+  | 'notes'
+  | 'log'
+  | 'work-with-me'
+  | 'shop'
+  | 'tools';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Path below the site root, e.g. "/about/". */
+  path: string;
+  /** Which menu link is marked as current. */
+  current?: Page | undefined;
+  /** Phone only: show the bigger portrait instead of the avatar. */
+  bigPortrait?: boolean;
+  /** Keep the page out of search results (the 404). */
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  path,
+  current,
+  bigPortrait = false,
+  noindex: noindexProp = false,
+} = Astro.props;
+const base = import.meta.env.BASE_URL;
+const home = current === 'home';
+const big = home || bigPortrait;
+const canonicalPath = withBase(path, base);
+const homeHref = withBase(paths.home, base);
+const year = new Date().getFullYear();
+const widths = [88, 132, 208, 312, 600, 900];
+
+/** The menu. A page behind a switch in features.ts drops out when
+ *  it is off, or shows a Hidden label in dev. */
+const pages: { id: Page; label: string; href: string; on: boolean }[] = [
+  { id: 'home', label: 'Home', href: paths.home, on: true },
+  { id: 'about', label: 'About', href: paths.about, on: true },
+  { id: 'projects', label: 'Projects', href: paths.projects, on: true },
+  { id: 'notes', label: 'Notes', href: paths.notes, on: true },
+  { id: 'log', label: 'Log', href: paths.log, on: features.log },
+  {
+    id: 'work-with-me',
+    label: 'Work with me',
+    href: paths.workWithMe,
+    on: features.workWithMe,
+  },
+  { id: 'shop', label: 'Shop', href: paths.shop, on: features.shop },
+  { id: 'tools', label: 'Tools I use', href: paths.tools, on: features.tools },
+];
+const menu = pages.filter((page) => page.on || showHidden);
+const hidden = pages.some((page) => page.id === current && !page.on);
+const noindex = noindexProp || hidden;
+
+// The page's share card, made at build time; the portrait when it has none.
+const card = noindex ? undefined : await shareCardFor(path);
+const image = card ? cardImagePath(card) : undefined;
+const imageAlt = card
+  ? [card.lead, card.rest].filter(Boolean).join(' ')
+  : undefined;
+---
+
+<BaseLayout {title} {description} {canonicalPath} {noindex} {image} {imageAlt}>
+  <div class:list={['v1-shell', big && 'v1-shell--big']}>
+    <header class="v1-rail">
+      {
+        home ? (
+          <div class="v1-id">
+            <span class="v1-portrait">
+              <Picture
+                src={profile.image.src}
+                alt={profile.image.alt}
+                formats={['avif', 'webp']}
+                {widths}
+                sizes="(min-width: 960px) 300px, 104px"
+                quality={82}
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+              />
+            </span>
+          </div>
+        ) : (
+          <a class="v1-id" href={homeHref}>
+            <span class="v1-portrait">
+              <Picture
+                src={profile.image.src}
+                alt=""
+                formats={['avif', 'webp']}
+                {widths}
+                sizes={
+                  big
+                    ? '(min-width: 960px) 300px, 104px'
+                    : '(min-width: 960px) 96px, 44px'
+                }
+                quality={82}
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+              />
+            </span>
+            <span class="v1-id__name">{person.name}</span>
+          </a>
+        )
+      }
+      <ThemeToggle />
+      <nav class="v1-nav" aria-label="Pages">
+        <ul>
+          {
+            menu.map((page) => (
+              <li>
+                <a
+                  href={withBase(page.href, base)}
+                  aria-current={page.id === current ? 'page' : undefined}
+                >
+                  {page.label}
+                  {!page.on && <Hidden />}
+                </a>
+              </li>
+            ))
+          }
+          <li><Follow /></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main" class="v1-main">
+      {
+        hidden && (
+          <p class="v1-hidden-note">
+            <Hidden /> This page is switched off. It is not on the live site.
+          </p>
+        )
+      }
+      <slot />
+    </main>
+
+    <footer class="v1-foot">
+      <p>© {year} {person.name}</p>
+    </footer>
+  </div>
+</BaseLayout>
+
+<style>
+  .v1-shell {
+    display: grid;
+    gap: var(--s-8);
+    max-inline-size: 680px;
+    margin-inline: auto;
+    padding-block-start: max(var(--s-10), var(--safe-top));
+    padding-inline: max(20px, var(--safe-left)) max(20px, var(--safe-right));
+  }
+
+  /* ---------- portrait, name, toggle, page links ---------- */
+
+  .v1-rail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'id toggle'
+      'nav nav';
+    align-items: center;
+    row-gap: var(--s-4);
+  }
+  .v1-shell--big .v1-rail {
+    align-items: start;
+    row-gap: var(--s-5);
+  }
+
+  .v1-id {
+    grid-area: id;
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    justify-self: start;
+    border-radius: var(--r-md);
+    font: 500 17px/24px var(--font-sans);
+  }
+  .v1-shell--big a.v1-id {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .v1-portrait {
+    position: relative;
+    display: block;
+    flex: none;
+    inline-size: 44px;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--r-md);
+    background: #f2f2f2;
+    view-transition-name: v1-portrait;
+  }
+  .v1-shell--big .v1-portrait {
+    inline-size: 104px;
+    border-radius: var(--r-xl);
+  }
+  .v1-portrait :global(img) {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    /* the source is shoulders-up; zoom in a little so the face reads when small */
+    scale: 1.22;
+    transform-origin: 50% 40%;
+  }
+
+  .v1-rail :global(.theme-toggle) {
+    grid-area: toggle;
+    position: static;
+    margin-inline-end: -12px;
+  }
+  .v1-shell--big .v1-rail :global(.theme-toggle) {
+    margin-block-start: -8px;
+  }
+
+  /* One quiet row of text links. The current page is ink with a yellow bar. */
+  .v1-nav {
+    grid-area: nav;
+    /* the first link's text lines up with the column edge */
+    margin-inline-start: -10px;
+  }
+  .v1-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .v1-nav li > :global(a) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-block-size: var(--tap);
+    padding-inline: 10px;
+    border-radius: var(--r-sm);
+    color: var(--fg-2);
+    font: var(--t-ui);
+    transition: color var(--t-fast) var(--ease);
+  }
+  .v1-nav li > a[aria-current='page'] {
+    color: var(--fg);
+  }
+  .v1-nav li > a[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    inset-inline: 10px;
+    inset-block-end: 8px;
+    block-size: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+  .v1-nav li > :global(a:active) {
+    opacity: 0.6;
+  }
+
+  /* ---------- content ---------- */
+
+  .v1-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-12);
+    min-inline-size: 0;
+  }
+
+  .v1-hidden-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2);
+    color: var(--fg-2);
+    font: var(--t-small);
+  }
+
+  .v1-foot {
+    display: grid;
+    gap: var(--s-2);
+    margin-block-start: var(--s-6);
+    padding-block: var(--s-3) max(var(--s-16), var(--safe-bottom));
+    border-block-start: 1px solid var(--border);
+    color: var(--fg-3);
+    font: var(--t-small);
+  }
+  a.v1-id:active {
+    opacity: 0.6;
+  }
+
+  @media (hover: hover) {
+    .v1-nav li > :global(a:hover) {
+      color: var(--fg);
+    }
+    a.v1-id:hover .v1-id__name {
+      text-decoration: underline;
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 3px;
+    }
+  }
+
+  /* ---------- desktop: portrait and page links in a left column ---------- */
+
+  @media (min-width: 960px) {
+    .v1-shell {
+      grid-template-columns: 300px minmax(0, 640px);
+      gap: 0 clamp(56px, 7vw, 112px);
+      justify-content: center;
+      max-inline-size: var(--wrap);
+      padding-block-start: var(--s-24);
+      padding-inline: 48px;
+    }
+
+    .v1-rail {
+      display: block;
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      align-self: start;
+    }
+
+    .v1-id,
+    .v1-shell--big a.v1-id {
+      display: grid;
+      justify-self: stretch;
+      gap: var(--s-4);
+      border-radius: var(--r-xl);
+    }
+    /* reading pages: a small portrait, so the text leads */
+    .v1-portrait {
+      inline-size: 96px;
+      border-radius: var(--r-lg);
+    }
+    /* home and about: the full portrait */
+    .v1-shell--big .v1-portrait {
+      inline-size: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: var(--r-xl);
+    }
+    .v1-shell--big .v1-portrait :global(img) {
+      scale: 1;
+    }
+
+    .v1-rail :global(.theme-toggle),
+    .v1-shell--big .v1-rail :global(.theme-toggle) {
+      position: fixed;
+      margin: 0;
+    }
+
+    .v1-nav {
+      margin-block-start: var(--s-6);
+      margin-inline-start: 0;
+    }
+    .v1-nav ul {
+      display: grid;
+      justify-items: start;
+    }
+    .v1-nav li > :global(a) {
+      min-block-size: 36px;
+      padding-inline: 0;
+      font: 400 17px/24px var(--font-sans);
+    }
+    .v1-nav li > a[aria-current='page'] {
+      font-weight: 500;
+    }
+    .v1-nav li > a[aria-current='page']::after {
+      inset-inline: 0;
+      inset-block-end: 4px;
+    }
+
+    .v1-main {
+      grid-column: 2;
+      gap: var(--s-16);
+    }
+    .v1-foot {
+      grid-column: 2;
+      margin-block-start: var(--s-16);
+      padding-block-end: var(--s-24);
+    }
+  }
+
+  /* the column only sticks when the window is tall enough to show all of it */
+  @media (min-width: 960px) and (min-height: 880px) {
+    .v1-rail {
+      position: sticky;
+      inset-block-start: var(--s-24);
+    }
+  }
+
+  /* the portrait glides between its sizes when you move between pages */
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+  }
+</style>

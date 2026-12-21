@@ -1,16 +1,143 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import ProfileLinks from '../components/ProfileLinks.astro';
-import { siteConfig } from '../config/site';
+import { features } from '../data/features';
+import { getNotes } from '../lib/notes';
 import { withBase } from '../lib/paths';
+import {
+  intro,
+  links,
+  live,
+  person,
+  showcase,
+  workWithMe,
+} from '../versions/content';
+import {
+  coverThumb,
+  formatDay,
+  notePath,
+  paths,
+  projectFacts,
+} from '../versions/v1/format';
+import Item from '../versions/v1/Item.astro';
+import Links from '../versions/v1/Links.astro';
+import List from '../versions/v1/List.astro';
+import MoreRow from '../versions/v1/MoreRow.astro';
+import Section from '../versions/v1/Section.astro';
+import Shell from '../versions/v1/Shell.astro';
+import Socials from '../versions/v1/Socials.astro';
+import Subscribe from '../versions/v1/Subscribe.astro';
+import Title from '../versions/v1/Title.astro';
 
-const canonicalPath = withBase('/', import.meta.env.BASE_URL);
+const base = import.meta.env.BASE_URL;
+const building = showcase.slice(0, 3);
+const notes = (await getNotes()).slice(0, 3);
+const writing = [...live.writing]
+  .sort((a, b) => b.date.localeCompare(a.date))
+  .slice(0, 3);
 ---
 
-<BaseLayout
-  title={siteConfig.title}
-  description={siteConfig.description}
-  {canonicalPath}
+<Shell
+  title={person.name}
+  description={intro.v1.lead}
+  path={paths.home}
+  current="home"
 >
-  <ProfileLinks />
-</BaseLayout>
+  <div class="v1-intro">
+    <Title lead={`${person.name}.`} rest={intro.v1.headline} />
+    <p class="v1-lead">{intro.v1.lead}</p>
+    <Socials />
+  </div>
+
+  <nav class="v1-actions" aria-label="Primary links">
+    {features.newsletter && <Subscribe />}
+    <Links
+      items={[
+        ...(features.workWithMe
+          ? [
+              {
+                label: workWithMe.title,
+                href: withBase(paths.workWithMe, base),
+              },
+            ]
+          : []),
+        { label: 'Book a first call', href: links.call },
+        { label: 'Email me', href: links.email },
+      ]}
+    />
+  </nav>
+
+  <Section heading="Building">
+    <List>
+      {
+        building.map((project) => (
+          <Item
+            name={project.name}
+            line={project.line}
+            meta={projectFacts(project.repo)}
+            href={withBase(paths.project(project.slug), base)}
+          />
+        ))
+      }
+      <MoreRow label="All projects" href={withBase(paths.projects, base)} />
+    </List>
+  </Section>
+
+  {
+    notes.length > 0 && (
+      <Section heading="Notes">
+        <List>
+          {notes.map((note) => (
+            <Item
+              name={note.data.title}
+              line={note.data.summary}
+              meta={[formatDay(note.data.date)]}
+              href={withBase(notePath(note), base)}
+              draft={note.draft}
+              phoneMeta="below"
+            />
+          ))}
+          <MoreRow label="All notes" href={withBase(paths.notes, base)} />
+        </List>
+      </Section>
+    )
+  }
+
+  <Section heading="Writing">
+    <List>
+      {
+        writing.map((essay) => (
+          <Item
+            name={essay.title}
+            meta={[formatDay(essay.date)]}
+            href={essay.url}
+            image={
+              essay.image ? { src: coverThumb(essay.image), alt: '' } : null
+            }
+            phoneMeta="below"
+          />
+        ))
+      }
+      <MoreRow label="All essays" href={links.newsletter} />
+    </List>
+  </Section>
+</Shell>
+
+<style>
+  .v1-intro {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .v1-lead {
+    color: var(--fg-2);
+    font: var(--t-lead);
+    text-wrap: pretty;
+  }
+  .v1-intro :global(.v1-socials) {
+    margin-block-start: var(--s-3);
+  }
+  .v1-actions {
+    display: grid;
+    gap: var(--s-3);
+    /* sits closer to the intro than the sections below sit to each other */
+    margin-block-start: calc(var(--s-4) * -1);
+  }
+</style>

@@ -12,6 +12,7 @@
 
 html {
   background: var(--bg);
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -307,6 +308,9 @@ button {
   gap: var(--s-3);
   min-block-size: 0;
   overflow: hidden;
+  /* room for the focus ring, which overflow would cut */
+  margin-inline: -4px;
+  padding-inline: 4px;
 }
 .newsletter-panel[data-open] .newsletter-panel__inner {
   padding-block-start: var(--s-4);
@@ -477,4 +481,60 @@ button {
     color: var(--fg);
     translate: 2px -2px;
   }
+}
+
+/* Code blocks in notes: switch Shiki to its dark colours with the site. */
+:root[data-theme='dark'] .astro-code,
+:root[data-theme='dark'] .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+  font-style: var(--shiki-dark-font-style) !important;
+  font-weight: var(--shiki-dark-font-weight) !important;
+  text-decoration: var(--shiki-dark-text-decoration) !important;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .astro-code,
+  :root:not([data-theme='light']) .astro-code span {
+    color: var(--shiki-dark) !important;
+    background-color: var(--shiki-dark-bg) !important;
+    font-style: var(--shiki-dark-font-style) !important;
+    font-weight: var(--shiki-dark-font-weight) !important;
+    text-decoration: var(--shiki-dark-text-decoration) !important;
+  }
+}
+
+/* A long line in a code block scrolls inside the block instead of
+   stretching the column it sits in. */
+.astro-code {
+  contain: inline-size;
+  overflow-x: auto;
+}
+
+/* Copy button on code blocks (added by BaseLayout's script). */
+.code-block {
+  display: flex;
+  align-items: flex-start;
+}
+.code-block > pre {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+.code-copy {
+  flex: none;
+  min-block-size: 44px;
+  margin: 6px 6px 6px 0;
+  padding-inline: 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--fg-2);
+  font: 500 14px/1 var(--font-sans);
+  cursor: pointer;
+}
+.code-copy:hover {
+  color: var(--fg);
+}
+.code-copy:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
 }

@@ -1,0 +1,230 @@
+---
+/**
+ * One row in a list: a name, an optional kind or Draft chip next to it, a
+ * meta fact on the right, one line of text under it and an optional small
+ * picture on the left. With `href` the whole row is the link.
+ */
+import Draft from './Draft.astro';
+
+interface Props {
+  name: string;
+  kind?: string | undefined;
+  line?: string | undefined;
+  meta?: readonly string[] | undefined;
+  href?: string | undefined;
+  /** Shows the Draft chip. */
+  draft?: boolean;
+  /** A small cover picture (remote URL) on the left. */
+  image?: { src: string; alt: string } | null | undefined;
+  /** Extra data attributes for the row, e.g. topics for a filter. */
+  topics?: readonly string[] | undefined;
+  /** Where the meta sits on a phone. On desktop it is always top right. */
+  phoneMeta?: 'top' | 'below';
+  /** Desktop: name left, line right, on one row. */
+  split?: boolean;
+}
+
+const {
+  name,
+  kind,
+  line,
+  meta = [],
+  href,
+  draft = false,
+  image,
+  topics,
+  phoneMeta = 'top',
+  split = false,
+} = Astro.props;
+
+const Tag = href ? 'a' : 'div';
+const external = Boolean(href?.startsWith('http'));
+---
+
+<li
+  class:list={[
+    'v1-item',
+    `v1-item--meta-${phoneMeta}`,
+    split && 'v1-item--split',
+    image && 'v1-item--thumb',
+  ]}
+  data-topics={topics?.join('|')}
+>
+  <Tag
+    class="v1-item__body"
+    {href}
+    target={external ? '_blank' : undefined}
+    rel={external ? 'noopener noreferrer' : undefined}
+  >
+    {
+      image && (
+        <span class="v1-item__thumb">
+          <img
+            src={image.src}
+            alt={image.alt}
+            width="192"
+            height="120"
+            loading="lazy"
+            decoding="async"
+          />
+        </span>
+      )
+    }
+    <span class="v1-item__head">
+      <span class="v1-item__name">{name}</span>
+      {kind && <span class="v1-item__kind">{kind}</span>}
+      {draft && <Draft />}
+    </span>
+    {
+      meta.length > 0 && (
+        <span class="v1-item__meta">
+          {meta.map((fact) => (
+            <span>{fact}</span>
+          ))}
+        </span>
+      )
+    }
+    {line && <span class="v1-item__line">{line}</span>}
+  </Tag>
+</li>
+
+<style>
+  .v1-item__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'head meta'
+      'line line';
+    column-gap: var(--s-4);
+    align-items: baseline;
+    padding-block: var(--s-4);
+    border-radius: var(--r-sm);
+  }
+
+  .v1-item__head {
+    grid-area: head;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-1) var(--s-2);
+    min-inline-size: 0;
+  }
+  .v1-item__head :global(.v1-draft) {
+    align-self: center;
+  }
+  .v1-item__name {
+    font: 500 17px/24px var(--font-sans);
+    text-wrap: balance;
+  }
+  .v1-item__kind {
+    color: var(--fg-2);
+    font: 400 15px/24px var(--font-sans);
+  }
+
+  .v1-item__meta {
+    grid-area: meta;
+    display: flex;
+    gap: var(--s-3);
+    color: var(--fg-2);
+    font: var(--t-small);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .v1-item__line {
+    grid-area: line;
+    margin-block-start: 2px;
+    color: var(--fg-2);
+    font: var(--t-body);
+    text-wrap: pretty;
+  }
+
+  /* ---------- small cover picture on the left ---------- */
+
+  .v1-item__thumb {
+    grid-area: thumb;
+    align-self: start;
+    overflow: hidden;
+    inline-size: 88px;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--r-sm);
+    background: var(--bg-hover);
+  }
+  .v1-item__thumb img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    transition: scale var(--t-media) var(--ease-out);
+  }
+  .v1-item--thumb .v1-item__body,
+  .v1-item--thumb.v1-item--meta-below .v1-item__body {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'thumb head'
+      'thumb line'
+      'thumb meta';
+    column-gap: var(--s-4);
+    align-items: start;
+  }
+  .v1-item--thumb .v1-item__meta {
+    margin-block-start: var(--s-1);
+  }
+
+  @media (min-width: 640px) {
+    .v1-item--thumb .v1-item__body,
+    .v1-item--thumb.v1-item--meta-below .v1-item__body {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        'thumb head meta'
+        'thumb line line';
+      align-items: baseline;
+    }
+    .v1-item__thumb {
+      inline-size: 112px;
+    }
+    .v1-item--thumb .v1-item__meta {
+      margin-block-start: 0;
+    }
+  }
+
+  a.v1-item__body:active {
+    opacity: 0.6;
+  }
+
+  @media (hover: hover) {
+    a.v1-item__body:hover .v1-item__name {
+      text-decoration: underline;
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 3px;
+    }
+    a.v1-item__body:hover .v1-item__thumb img {
+      scale: 1.03;
+    }
+  }
+
+  /* ---------- phone: where the meta goes ---------- */
+
+  @media (max-width: 639px) {
+    .v1-item--meta-below .v1-item__body {
+      grid-template-areas:
+        'head head'
+        'line line'
+        'meta meta';
+    }
+    .v1-item--meta-below .v1-item__meta {
+      margin-block-start: var(--s-1);
+    }
+  }
+
+  /* ---------- desktop: name left, line right ---------- */
+
+  @media (min-width: 640px) {
+    .v1-item--split .v1-item__body {
+      grid-template-columns: 220px minmax(0, 1fr);
+      grid-template-areas: 'head line';
+    }
+    .v1-item--split .v1-item__line {
+      margin-block-start: 0;
+    }
+  }
+</style>

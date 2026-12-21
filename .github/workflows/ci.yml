@@ -21,4 +21,6 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Block private drafts and rules
+        run: pnpm guard
       - run: pnpm validate

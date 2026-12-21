@@ -1,0 +1,84 @@
+---
+/** A command people copy, with a Copy button. */
+interface Props {
+  command: string;
+  /** What the command does, read after "Copy" by screen readers. */
+  label?: string;
+}
+const { command, label = 'command' } = Astro.props;
+---
+
+<div class="v1-cmd">
+  <code>{command}</code>
+  <button type="button" class="v1-cmd__copy" data-v1-copy={command}>
+    <span data-v1-copy-label>Copy</span>
+    <span class="visually-hidden"> {label}</span>
+  </button>
+</div>
+
+<script>
+  document
+    .querySelectorAll<HTMLButtonElement>('[data-v1-copy]')
+    .forEach((button) => {
+      const label = button.querySelector<HTMLElement>('[data-v1-copy-label]');
+      let reset = 0;
+
+      button.addEventListener('click', async () => {
+        const text = button.dataset.v1Copy ?? '';
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          // Clipboard blocked: select the command so it can be copied by hand.
+          const code = button.parentElement?.querySelector('code');
+          if (code) getSelection()?.selectAllChildren(code);
+          return;
+        }
+        if (!label) return;
+        label.textContent = 'Copied';
+        window.clearTimeout(reset);
+        reset = window.setTimeout(() => (label.textContent = 'Copy'), 1600);
+      });
+    });
+</script>
+
+<style>
+  .v1-cmd {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    padding-inline-start: var(--s-5);
+    border-radius: var(--r-lg);
+    background: var(--bg-subtle);
+  }
+  .v1-cmd code {
+    flex: 1;
+    min-inline-size: 0;
+    padding-block: 18px;
+    overflow-x: auto;
+    font: 14px/20px var(--font-mono);
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  .v1-cmd__copy {
+    flex: none;
+    min-inline-size: 76px;
+    min-block-size: var(--tap);
+    margin: var(--s-2);
+    padding-inline: var(--s-3);
+    border-radius: var(--r-md);
+    background: var(--bg);
+    font: var(--t-ui);
+    transition:
+      background-color var(--t-fast) var(--ease),
+      scale var(--t-fast) var(--ease);
+  }
+  .v1-cmd__copy:active {
+    scale: 0.96;
+    background: var(--bg-hover);
+  }
+  @media (hover: hover) {
+    .v1-cmd__copy:hover {
+      background: var(--bg-hover);
+    }
+  }
+</style>

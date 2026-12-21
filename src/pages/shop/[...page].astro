@@ -1,0 +1,106 @@
+---
+import { features, pageIf } from '../../data/features';
+import { person, shop } from '../../versions/content';
+import { paths } from '../../versions/v1/format';
+import Item from '../../versions/v1/Item.astro';
+import Links from '../../versions/v1/Links.astro';
+import List from '../../versions/v1/List.astro';
+import Section from '../../versions/v1/Section.astro';
+import Shell from '../../versions/v1/Shell.astro';
+import Title from '../../versions/v1/Title.astro';
+
+export function getStaticPaths() {
+  return pageIf(features.shop);
+}
+---
+
+<Shell
+  title={`${shop.title} - ${person.name}`}
+  description={shop.lead}
+  path={paths.shop}
+  current="shop"
+>
+  <div class="v1-shop">
+    <Title lead={`${shop.title}.`} rest={shop.headline} />
+    <p class="v1-shop__lead">{shop.lead}</p>
+  </div>
+
+  <Section heading={shop.listTitle}>
+    <List>
+      {
+        shop.items.map((item) => (
+          <Item
+            name={item.name}
+            kind={item.kind}
+            line={item.line}
+            meta={
+              item.href ? (item.price ? [item.price] : []) : [shop.soonLabel]
+            }
+            href={item.href}
+          />
+        ))
+      }
+    </List>
+    <a class="btn btn--primary btn--wide v1-shop__cta" href={shop.cta.href}>
+      <span>{shop.cta.label}</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M7 17 17 7M8 7h9v9"></path>
+      </svg>
+    </a>
+  </Section>
+
+  {
+    shop.support.href && (
+      <Section heading={shop.support.label}>
+        <p class="v1-shop__intro">{shop.support.line}</p>
+        <Links
+          items={[{ label: shop.support.label, href: shop.support.href }]}
+        />
+      </Section>
+    )
+  }
+</Shell>
+
+<style>
+  .v1-shop {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .v1-shop__lead {
+    color: var(--fg-2);
+    font: var(--t-lead);
+    text-wrap: pretty;
+  }
+  .v1-shop__intro {
+    margin-block-end: var(--s-2);
+    color: var(--fg-2);
+    font: var(--t-body);
+    text-wrap: pretty;
+  }
+  .v1-shop__cta {
+    margin-block-start: var(--s-4);
+  }
+  .v1-shop__cta svg {
+    inline-size: 20px;
+    block-size: 20px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.44;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: translate var(--t-fast) var(--ease);
+  }
+  @media (hover: hover) {
+    .v1-shop__cta:hover svg {
+      translate: 2px -2px;
+    }
+  }
+  @media (min-width: 640px) {
+    .v1-shop__cta {
+      justify-self: start;
+      inline-size: auto;
+      min-inline-size: 320px;
+    }
+  }
+</style>
