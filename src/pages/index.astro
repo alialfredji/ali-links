@@ -7,6 +7,7 @@ import {
   links,
   live,
   person,
+  seo,
   showcase,
   workWithMe,
 } from '../versions/content';
@@ -36,8 +37,8 @@ const writing = [...live.writing]
 ---
 
 <Shell
-  title={person.name}
-  description={intro.v1.lead}
+  title={seo.home.title}
+  description={seo.home.description}
   path={paths.home}
   current="home"
 >

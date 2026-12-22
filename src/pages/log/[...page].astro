@@ -2,7 +2,7 @@
 import { features, pageIf } from '../../data/features';
 import { getNotes } from '../../lib/notes';
 import { withBase } from '../../lib/paths';
-import { heads, person } from '../../versions/content';
+import { heads, person, seo } from '../../versions/content';
 import Facts from '../../versions/v1/Facts.astro';
 import { formatDay, paths } from '../../versions/v1/format';
 import Item from '../../versions/v1/Item.astro';
@@ -47,7 +47,7 @@ const href = (path?: string) =>
 
 <Shell
   title={`Log - ${person.name}`}
-  description={rest}
+  description={seo.log.description}
   path={paths.log}
   current="log"
 >

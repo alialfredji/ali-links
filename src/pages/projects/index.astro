@@ -1,6 +1,6 @@
 ---
 import { withBase } from '../../lib/paths';
-import { heads, person, showcase, ventures } from '../../versions/content';
+import { heads, person, seo, showcase, ventures } from '../../versions/content';
 import { paths, projectFacts } from '../../versions/v1/format';
 import Item from '../../versions/v1/Item.astro';
 import List from '../../versions/v1/List.astro';
@@ -14,7 +14,7 @@ const { lead, rest } = heads.projects;
 
 <Shell
   title={`Projects - ${person.name}`}
-  description={rest}
+  description={seo.projects.description}
   path={paths.projects}
   current="projects"
 >
