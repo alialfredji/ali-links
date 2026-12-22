@@ -21,8 +21,11 @@ All optional, set as environment variables:
 - `ADMIN_PORT`: port, default `4401`. It only listens on 127.0.0.1.
 - `REPO_DIR`: the site repo, default the repo this folder sits in.
 - `DRAFTS_DIR`: where drafts live, default `<repo>/drafts/notes`.
-- `VOICENOTES_DIR`: voice note transcripts, default
-  `~/Obsidian/Default/daily-voicenotes`.
+- `VOICENOTES_TOKEN`: the Voicenotes key. With it the admin pulls new voice
+  notes straight from Voicenotes (at most once a minute, when you search them)
+  into `<repo>/drafts/voicenotes`, which git ignores.
+- `VOICENOTES_DIR`: where voice note transcripts are read, default
+  `<repo>/drafts/voicenotes` with a key, else `~/Obsidian/Default/daily-voicenotes`.
 - `ADMIN_ORIGIN`: an extra allowed origin, for example the public admin URL
   in production. When set, Cloudflare Access must be set too.
 - `PUBLISH_BRANCH`: the branch Publish pushes to, default `main`.
