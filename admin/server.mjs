@@ -104,6 +104,12 @@ const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const KINDS = ['note', 'story'];
 const TOPICS = ['Building', 'Tools', 'Business', 'Writing', 'Life'];
+
+/** The starting topics plus every topic a note already uses. */
+async function knownTopics() {
+  const used = (await listPosts()).flatMap((p) => p.topics);
+  return [...new Set([...TOPICS, ...used])];
+}
 const JOB_TIMEOUT = 8 * 60 * 1000;
 const FIELD_ORDER = [
   'title',
@@ -579,6 +585,7 @@ async function buildPrompt({ ask, kind, project, voice, sessions }) {
     proj
       ? `Project: ${proj.slug} (${proj.name})`
       : 'Project: none. Leave the project line out.',
+    `Topics to pick from: ${(await knownTopics()).join(', ')}`,
     '',
     "Ali's ask, in his words:",
     '',
@@ -617,9 +624,18 @@ async function buildPrompt({ ask, kind, project, voice, sessions }) {
     }
     job.push(sourceBlock({ type: 'session', ref: id }, text), '');
   }
-  job.push(
-    'Now write the note from these sources and reply with the complete Markdown file only.',
-  );
+  if (!voice.length && !sessions.length)
+    job.push(
+      'No sources were picked. Write only from what Ali says in his ask above.',
+      'Do not invent facts, numbers, names, dates or events he did not give.',
+      'Leave the `sources` and `origin` lines out.',
+      '',
+      'Now write the note from his ask and reply with the complete Markdown file only.',
+    );
+  else
+    job.push(
+      'Now write the note from these sources and reply with the complete Markdown file only.',
+    );
   parts.push(job.join('\n'));
   return parts.join('\n\n---\n\n');
 }
@@ -753,8 +769,9 @@ async function runJob(job, input) {
   if (input.project) raw.project = input.project;
   else delete raw.project;
   if (!raw.date) raw.date = today();
+  const topics = await knownTopics();
   raw.topics = (Array.isArray(raw.topics) ? raw.topics : []).filter((t) =>
-    TOPICS.includes(t),
+    topics.includes(t),
   );
   let data;
   try {
@@ -780,11 +797,14 @@ async function runJob(job, input) {
       return known ? { ...known, ...s, ref, type: known.type } : null;
     })
     .filter(Boolean);
-  if (!used.length)
+  const picked = input.voice.length + input.sessions.length;
+  if (picked && !used.length)
     throw new Error(
       'Claude did not list which sources it used, so the draft was not saved. Try again.',
     );
-  data.sources = [...new Map(used.map((s) => [s.ref, s])).values()];
+  if (used.length)
+    data.sources = [...new Map(used.map((s) => [s.ref, s])).values()];
+  else delete data.sources;
   const body = parsed.body.trim();
   if (words(body) < 20)
     throw new Error(
@@ -809,8 +829,6 @@ async function startJob(body) {
     throw bad(`Unknown project "${project}".`);
   const vn = Array.isArray(body.voicenotes) ? body.voicenotes : [];
   const ss = Array.isArray(body.sessions) ? body.sessions : [];
-  if (!vn.length && !ss.length)
-    throw bad('Pick at least one voice note or session.');
   if (vn.length > 10 || ss.length > 10)
     throw bad('Pick at most 10 voice notes and 10 sessions.');
   const all = await voiceNotes();
