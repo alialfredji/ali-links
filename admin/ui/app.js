@@ -391,7 +391,13 @@ function renderEditor() {
         : [],
     )
     .join('');
-  const topics = [...new Set([...TOPICS, ...(d.topics || [])])];
+  const topics = [
+    ...new Set([
+      ...TOPICS,
+      ...S.posts.flatMap((p) => p.topics || []),
+      ...(d.topics || []),
+    ]),
+  ];
   view().innerHTML = `
     <header class="topbar ed-top">
       <a class="btn btn-ghost btn-icon" href="#/${p.draft ? '' : 'published'}" aria-label="Back to notes">${icon('arrow-left')}</a>
@@ -438,7 +444,8 @@ function renderEditor() {
             <div class="field"><span class="label" id="l-topics">Topics</span>
               <div class="chip-wrap" role="group" aria-labelledby="l-topics" id="f-topics">
                 ${topics.map((t) => `<button type="button" class="chip" data-v="${esc(t)}" aria-pressed="${(d.topics || []).includes(t)}">${esc(t)}</button>`).join('')}
-              </div></div>
+              </div>
+              <input class="input" id="f-topic-new" type="text" maxlength="30" placeholder="Add a topic, then press Enter" aria-label="New topic" enterkeyhint="done" autocomplete="off"></div>
             <div class="field"><label class="label" for="f-summary">Summary</label>
               <textarea class="input textarea" id="f-summary" rows="2" placeholder="One line for lists and previews">${esc(d.summary)}</textarea></div>
             <div class="field"><label class="label" for="f-origin">Origin</label>
@@ -730,6 +737,7 @@ function dwFormHtml() {
           )
           .join('')}</select></div>
     </div>
+    <p class="label">Sources are optional. Without them Claude writes only from your words above.</p>
     ${pickerHtml('voicenotes', 'Voice notes', 'Search voice notes')}
     ${pickerHtml('sessions', 'Coding sessions', 'Search sessions')}`;
 }
@@ -812,10 +820,6 @@ async function startDraft() {
     $('#dw-ask').setAttribute('aria-invalid', 'true');
     $('#dw-ask').focus();
     toast('Say what the note should be about.');
-    return;
-  }
-  if (!dw.voicenotes.size && !dw.sessions.size) {
-    toast('Pick at least one voice note or session.');
     return;
   }
   const btn = $('[data-act="start"]');
@@ -1264,7 +1268,30 @@ document.addEventListener('click', async (e) => {
   }
 });
 
+/** Add a new topic chip from the editor's topic box. */
+function addTopic(input) {
+  const raw = input.value.replace(/\s+/g, ' ').trim();
+  if (!raw) return;
+  const name = raw[0].toUpperCase() + raw.slice(1);
+  const wrap = $('#f-topics');
+  const same = $$('.chip', wrap).find(
+    (c) => c.dataset.v.toLowerCase() === name.toLowerCase(),
+  );
+  if (same) same.setAttribute('aria-pressed', 'true');
+  else
+    wrap.insertAdjacentHTML(
+      'beforeend',
+      `<button type="button" class="chip" data-v="${esc(name)}" aria-pressed="true">${esc(name)}</button>`,
+    );
+  input.value = '';
+  markDirty();
+}
+
 document.addEventListener('keydown', (e) => {
+  if (e.target.id === 'f-topic-new' && e.key === 'Enter') {
+    e.preventDefault();
+    return addTopic(e.target);
+  }
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
     e.preventDefault();
     if (S.view === 'edit') save();
