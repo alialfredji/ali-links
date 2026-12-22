@@ -62,7 +62,7 @@ export const noteReplies = {
 export const intro = {
   v1: {
     headline: 'I’d rather build it than wait for it.',
-    lead: 'In 2015 my brother and I had a startup and couldn’t afford an engineer, so I taught myself to code. Today I run ZAYL, an AI-native studio getting businesses and professionals up to speed with AI, software and data. On the side I build my own apps and write Modern Builder, a newsletter about what I learn.',
+    lead: 'In 2015 my brother and I ran a startup and couldn’t afford an engineer, so I taught myself to code. Today I run ZAYL, an AI-native studio getting businesses and professionals up to speed with AI, software and data. On the side I build my own apps and write Modern Builder, a newsletter about what I learn.',
   },
 };
 
