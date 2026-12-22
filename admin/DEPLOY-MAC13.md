@@ -62,8 +62,8 @@ phone / laptop ──HTTPS──▶ Cloudflare Access (login) ──▶ Tunnel �
 ## Draft with Claude on mac13
 
 - `claude` is at `/Users/admin/.local/bin/claude` and logged in already.
-- Voice notes: the vault on mac13 has `~/Obsidian/Default/daily-voicenotes`
-  (set in the env file).
+- Voice notes: pulled straight from Voicenotes with `VOICENOTES_TOKEN` (env
+  file) into `drafts/voicenotes`. Obsidian is not used.
 - `convos` is **not** on mac13 yet. Without it the sessions search says so
   and drafting from voice notes still works. To add it:
   `brew install alialfredji/tap/convos`. It only sees sessions run on mac13.

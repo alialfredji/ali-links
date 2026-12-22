@@ -31,6 +31,7 @@ import {
   isAllowedSiteFile,
 } from './site-text.mjs';
 import { accessConfig, createAccessCheck } from './access.mjs';
+import { syncVoicenotes } from './voicenotes.mjs';
 import { lintNote } from '../scripts/lint-note.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -42,8 +43,15 @@ const DRAFTS = path.resolve(
   home(process.env.DRAFTS_DIR || path.join(REPO, 'drafts/notes')),
 );
 const PUBLISHED = path.join(REPO, 'src/content/notes');
+const VOICE_TOKEN = process.env.VOICENOTES_TOKEN || '';
+// With a Voicenotes key the admin keeps its own copy of the voice notes.
 const VOICE = path.resolve(
-  home(process.env.VOICENOTES_DIR || '~/Obsidian/Default/daily-voicenotes'),
+  home(
+    process.env.VOICENOTES_DIR ||
+      (VOICE_TOKEN
+        ? path.join(REPO, 'drafts/voicenotes')
+        : '~/Obsidian/Default/daily-voicenotes'),
+  ),
 );
 const PORT = Number(process.env.ADMIN_PORT || 4401);
 const HOST = '127.0.0.1';
@@ -401,7 +409,9 @@ function parseVoice(file, text) {
     file.replace(/\.md$/, '').replace(/^\d{4}-\d{2}-\d{2}\s*/, '')
   ).trim();
   const date =
-    asDate(data.created_at) || /^(\d{4}-\d{2}-\d{2})/.exec(file)?.[1] || '';
+    asDate(data.created_at).slice(0, 10) ||
+    /^(\d{4}-\d{2}-\d{2})/.exec(file)?.[1] ||
+    '';
   const tIdx = body.search(/^##\s+Transcript/m);
   const transcript = (
     tIdx >= 0 ? body.slice(tIdx).replace(/^##\s+Transcript\s*/, '') : body
@@ -409,6 +419,26 @@ function parseVoice(file, text) {
     .replace(/\s+/g, ' ')
     .trim();
   return { file, date, title, transcript };
+}
+
+/* Fetch new voice notes from Voicenotes, at most once a minute. A slow or
+   failed fetch never blocks the picker for long: it then shows what is here. */
+let voiceSyncedAt = 0;
+let voiceSyncing = null;
+async function freshVoice() {
+  if (!VOICE_TOKEN || Date.now() - voiceSyncedAt < 60_000) return;
+  voiceSyncing ??= syncVoicenotes({ token: VOICE_TOKEN, dir: VOICE })
+    .then((n) => {
+      voiceSyncedAt = Date.now();
+      if (n) console.log(`voice notes: ${n} new or changed from Voicenotes`);
+    })
+    .catch((e) => {
+      // Try again in about 30 seconds; a stopped run goes on where it was.
+      voiceSyncedAt = Date.now() - 30_000;
+      console.error('voice notes sync stopped:', e.message);
+    })
+    .finally(() => (voiceSyncing = null));
+  await Promise.race([voiceSyncing, new Promise((r) => setTimeout(r, 5_000))]);
 }
 
 async function voiceNotes() {
@@ -457,6 +487,7 @@ async function searchVoice(q) {
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 8);
+  await freshVoice();
   const all = await voiceNotes();
   const hits = all.filter((n) => {
     if (!terms.length) return true;
@@ -1310,7 +1341,10 @@ server.listen(PORT, HOST, () => {
   console.log(`  repo      ${REPO}`);
   console.log(`  drafts    ${DRAFTS}`);
   console.log(`  published ${PUBLISHED}`);
-  console.log(`  voice     ${VOICE}`);
+  console.log(
+    `  voice     ${VOICE}${VOICE_TOKEN ? ' (synced from Voicenotes)' : ''}`,
+  );
+  freshVoice();
   console.log(
     `  publish   ${publisher.remote}/${publisher.branch} (checks: ${process.env.PUBLISH_CHECK ?? 'pnpm check'})`,
   );
