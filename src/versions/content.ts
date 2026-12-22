@@ -67,6 +67,27 @@ export const intro = {
 };
 
 /**
+ * What Google and link previews show for pages where the visible headline is
+ * too short or too long. Keep titles under 60 characters and descriptions
+ * between 70 and 160.
+ */
+export const seo = {
+  home: {
+    title: 'Ali Alfredji, engineer and founder of ZAYL',
+    description:
+      'Self-taught engineer in Malmö and founder of ZAYL, an AI-native studio. I help businesses and professionals get up to speed with AI, software and data.',
+  },
+  projects: {
+    description:
+      'Apps, tools and open source projects I built, from Lidrun to my Raycast extensions. What each one does and why I made it.',
+  },
+  log: {
+    description:
+      'What I shipped, wrote and learned lately, by date: new apps, project updates, essays and notes.',
+  },
+};
+
+/**
  * Ali's principles, kept to what he has said or published in his own words
  * (voice notes, Start Here, the 6 Dec essay).
  */
