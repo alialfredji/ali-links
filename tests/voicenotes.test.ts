@@ -24,6 +24,9 @@ describe('voicenotes sync', () => {
   it('names files by date and recording id only', () => {
     expect(voiceFileName(rec('ab/C1', 'x'))).toBe('2026-12-21 abC1.md');
     expect(voiceFileName({ title: 'no id' })).toBeNull();
+    expect(
+      voiceFileName({ recording_id: 'x1', created_at: '../../etc/x' }),
+    ).toBe('undated x1.md');
   });
 
   it('writes the transcript without HTML', () => {
