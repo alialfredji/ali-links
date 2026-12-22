@@ -14,7 +14,8 @@ const MAX_PAGES = 200;
 
 /** One file name per recording, so an edited note replaces its old file. */
 export function voiceFileName(r) {
-  const date = String(r.created_at || '').slice(0, 10) || 'undated';
+  const day = String(r.created_at || '').slice(0, 10);
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : 'undated';
   const id = String(r.recording_id || r.id || '').replace(
     /[^A-Za-z0-9_-]/g,
     '',
@@ -107,6 +108,7 @@ export async function syncVoicenotes({
       const name = voiceFileName(r);
       if (!name) continue;
       const file = path.join(dir, name);
+      if (path.dirname(path.resolve(file)) !== path.resolve(dir)) continue;
       const tmp = `${file}.${process.pid}.tmp`;
       await fs.writeFile(tmp, voiceMarkdown(r), 'utf8');
       await fs.rename(tmp, file);
