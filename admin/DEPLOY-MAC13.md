@@ -1,4 +1,4 @@
-# Admin on mac13 (not deployed yet)
+# Admin on mac13 (live since 21 Dec 2026)
 
 Run the notes admin on mac13 so I can publish from my phone. Only I get in,
 through Cloudflare Access. It keeps itself on the latest `main`.
@@ -24,13 +24,13 @@ phone / laptop ──HTTPS──▶ Cloudflare Access (login) ──▶ Tunnel �
 
 ## Steps (from this Mac)
 
-1. **Push rights for mac13.** It pushes to `main`, so it needs write access:
-   a deploy key with write access on the repo (Settings > Deploy keys), cloned
-   over SSH. If `main` gets branch protection that requires PRs, publishing
-   stops working; allow this key to bypass, or set `PUBLISH_BRANCH`.
+1. **Push rights for mac13.** It pushes to `main` over HTTPS with the `gh` login
+   already on mac13. If `main` gets branch protection that requires PRs,
+   publishing stops working; allow this login to bypass, or set
+   `PUBLISH_BRANCH`.
 2. **Clone and install:**
    ```bash
-   ssh mac13 'zsh -lc "cd ~/dev/personal-server/apps && git clone git@github.com:alialfredji/ali-links.git ali-links-admin && cd ali-links-admin && git config user.name \"Ali Alfredji\" && git config user.email <email> && pnpm install --frozen-lockfile"'
+   ssh mac13 'zsh -lc "cd ~/dev/personal-server/apps && git clone https://github.com/alialfredji/ali-links.git ali-links-admin && cd ali-links-admin && git config user.name \"Ali Alfredji\" && git config user.email <email> && pnpm install --frozen-lockfile"'
    ```
    `pnpm install` also turns on the draft-leak pre-commit hook.
 3. **Private files** (never in git): copy `drafts/PRIVATE-RULES.md` and,
