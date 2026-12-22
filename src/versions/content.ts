@@ -61,8 +61,8 @@ export const noteReplies = {
 /** Home headline and intro. */
 export const intro = {
   v1: {
-    headline: 'I build the systems businesses run on.',
-    lead: 'I taught myself to code in 2015 to build a startup with my brother. More than 10 years later, I run ZAYL, an AI-native studio getting businesses and professionals up to speed with AI, software and data. On the side I build apps and tools for myself, experimenting and learning daily.',
+    headline: 'I’d rather build it than wait for it.',
+    lead: 'In 2015 my brother and I had a startup and couldn’t afford an engineer, so I taught myself to code. Today I run ZAYL, an AI-native studio getting businesses and professionals up to speed with AI, software and data. On the side I build my own apps and write Modern Builder, a newsletter about what I learn.',
   },
 };
 
